@@ -575,6 +575,7 @@ html.light .sq{box-shadow:none}
 .wdays.next .wch b,.wdays.next .wch span{font-size:12px}
 .wcc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:8px;flex:1;align-content:start}
 .wdays.next .wcc{display:flex;flex-direction:column;gap:6px;padding:7px}
+.wrail[data-drop].over{outline-offset:-2px}
 [data-drop].over{outline:2px dashed var(--hl5);outline-offset:-4px;background:var(--surface2)}
 .wempty{border:1px dashed var(--line2);border-radius:10px;padding:16px 8px;font-size:12px;color:var(--faint);text-align:center}
 .wdays.next .wempty{border-radius:9px;padding:12px 8px}
@@ -1649,7 +1650,7 @@ function audHTML(t){
    replaces the tracker date in this hub only: the client tracker keeps its plan.
    Only function declarations and lets here, because this file runs before views.js. */
 const DEFAULT_CAP=30;   // hours a week for task work until the person sets their own
-let WDRAG=null,WIDS=null,WNAME='';   // WIDS: a client's slipped tasks, dragged by the rail box header
+let WDRAG=null,WIDS=null,WNAME='',WRAIL=false;   // WRAIL: the drag started in the Clients list   // WIDS: a client's slipped tasks, dragged by the rail box header
 
 /* Monday of the week on screen as "this week". At the weekend that is the coming one. */
 function wkBase(){const t=today(),dw=t.getDay(),mon=addD(t,-((dw+6)%7));return dw===0||dw===6?addD(mon,7):mon;}
@@ -1672,9 +1673,15 @@ function setCap(v){
   commit();toast('Saved: '+h+'h a week for task work');
 }
 
-/* Move a task to a working day (a Date), or back to its tracker date (null). */
+/* Move a task to a working day (a Date), back to its tracker date (null), or off the week
+   and back to the Clients list ('list', Nikki 1 Dec 2026: for a task put on a day by mistake). */
 function planTo(id,day){
   const t=findTask(id);if(!t)return;
+  if(day==='list'){
+    if(t.unplanned)return;
+    ov(id).plan={day:'list',by:author(),at:Date.now()};
+    commit();toast('Back on the Clients list, no day set');return;
+  }
   const tr=t.trkEnd?isoOf(t.trkEnd):'';
   let iso=day?isoOf(day):'';
   if(iso===tr)iso='';   // back on the tracker date: nothing to remember
@@ -1770,7 +1777,7 @@ function wkLane(t,base){
 const stTag=t=>t.status==='In Progress'?' <span class="tag blue">In progress</span>':t.status==='Blocked'?' <span class="tag red">Blocked</span>':'';
 const estTxt=t=>fEst(t.est)||'–';
 function wcardHTML(t,lane){
-  const showOwner=S.who==='Everyone',planned=!!(t.plan&&t.plan.day),small=lane==='next';
+  const showOwner=S.who==='Everyone',planned=!!(t.plan&&t.plan.day&&!t.unplanned),small=lane==='next';
   let btn='';
   if(lane==='later'){
     btn='<button type="button" class="wb" data-act="wk-this" title="Do it today">This wk</button>'+
@@ -1783,6 +1790,7 @@ function wcardHTML(t,lane){
       (t.stages?'':'<button type="button" class="wb ok" data-act="wk-done" title="Mark it done">&#10003;</button>');
   }
   if(planned)btn+='<button type="button" class="wb" data-act="wk-reset" title="Back to the tracker date'+(t.trkEnd?' ('+fD(t.trkEnd)+')':'')+'" aria-label="Back to the tracker date">&#8634;</button>';
+  btn+='<button type="button" class="wb" data-act="wk-unplan" title="Take it off the week and back to the Clients list">To list</button>';
   if(isLate(t))btn+='<button type="button" class="wb am" data-act="od-ask" title="Sends it to '+COORD+' to move the tracker date">Move date</button>';
   const st=stTag(t),moved=isLate(t)?'<span class="wmv slip">slipped from '+fD(t.slipFrom)+'</span>':planned?'<span class="wmv">'+(t.trkEnd?'moved from '+fD(t.trkEnd):'date set here')+'</span>':'';
   return '<div class="wcard'+(small?' sm':'')+(S.open===t.id?' sel':'')+'" draggable="true" data-id="'+esc(t.id)+'" data-act="open" title="Drag to another day, or click to open">'+
@@ -1799,9 +1807,9 @@ function tsq(t){const c=tyc(t);return c?'<i class="tsq'+c+'" title="'+esc(typeOf
    Rows drag onto a day. */
 function wrowHTML(t){
   const showOwner=S.who==='Everyone',slip=isLate(t);
-  const when=slip?'from '+fD(t.slipFrom):t.end?(dueIn(t)===0?'Today':DOW[t.end.getDay()]+' '+fD(t.end)):'No date';
+  const when=slip?'from '+fD(t.slipFrom):t.unplanned?'No day':t.end?(dueIn(t)===0?'Today':DOW[t.end.getDay()]+' '+fD(t.end)):'No date';
   return '<div class="wrow'+(S.open===t.id?' sel':'')+(slip?' slip':'')+'" draggable="true" data-id="'+esc(t.id)+'" title="Drag onto a day, or hover for buttons">'+
-    '<span class="wdue'+(slip?' slip':'')+'" title="'+(slip?'Slipped: rolled forward from '+fD(t.slipFrom):'Planned day')+'">'+when+'</span>'+
+    '<span class="wdue'+(slip?' slip':'')+'" title="'+(slip?'Slipped: rolled forward from '+fD(t.slipFrom):t.unplanned?'On the list with no day: drag it onto a day'+(t.trkEnd?' (tracker date '+fD(t.trkEnd)+')':''):'Planned day')+'">'+when+'</span>'+
     '<button type="button" class="wrt" data-act="open">'+esc(t.title)+stTag(t)+(showOwner?' '+av(t.owner,true):'')+'</button>'+
     '<span class="west'+(t.est?'':' none')+'">'+estTxt(t)+'</span>'+
     '<span class="w3">'+(slip?slipBtns(t,true):
@@ -1857,7 +1865,7 @@ function weekHTML(mine){
   const parked=mine.filter(t=>t.status==='Parked').length;
   const base=wkBase(),todayI=Math.round((today().getTime()-base.getTime())/864e5);
   const L={later:[],this:[[],[],[],[],[]],next:[[],[],[],[],[]]},slipped=open.filter(isLate);
-  open.forEach(t=>{const [l,c]=wkLane(t,base);if(c<0)L[l].push(t);else L[l][c].push(t);});
+  open.forEach(t=>{if(t.unplanned)return;const [l,c]=wkLane(t,base);if(c<0)L[l].push(t);else L[l][c].push(t);});
   L.later.sort(byDue);
   [L.this,L.next].forEach(w=>w.forEach(c=>c.sort((a,b)=>((b.status==='In Progress')-(a.status==='In Progress'))||byDue(a,b))));
   const cap=capOf(S.who),share=cap/5,sum=l=>l.reduce((a,t)=>a+(+t.est||0),0),flat=w=>[].concat.apply([],w);
@@ -1873,8 +1881,8 @@ function weekHTML(mine){
     '<div class="whx">'+cmenuHTML(mine)+wcapHTML(thisH,left,' left this week','var(--red)')+
       (me?'<label class="wcapset">Hours/wk <input type="number" min="1" max="80" step="0.5" data-sel="cap" value="'+cap+'" aria-label="Hours for task work a week"></label>'
         :'<span class="wcapset">Team <b>'+fTot(cap)+'</b>/wk</span>')+'</div></div>';
-  h+='<div class="wsplit"><aside class="wrail" aria-label="Clients"><div class="wrh"><i></i><b>Clients</b><small>'+open.length+' open'+(slipped.length?' · <em>'+slipped.length+' slipped</em>':'')+'</small></div>'+
-    '<div class="wrlist">'+railBoxesHTML(open)+'</div><div class="wrf" title="'+hint+'">Soonest go-live first; slipped tasks at the top of each client. Drag any task onto a day.</div></aside>';
+  h+='<div class="wsplit"><aside class="wrail" aria-label="Clients" data-drop="list"><div class="wrh"><i></i><b>Clients</b><small>'+open.length+' open'+(slipped.length?' · <em>'+slipped.length+' slipped</em>':'')+'</small></div>'+
+    '<div class="wrlist">'+railBoxesHTML(open)+'</div><div class="wrf" title="'+hint+'">Soonest go-live first; slipped tasks at the top of each client. Drag any task onto a day, or drag a card back here to take it off the week.</div></aside>';
   h+='<div class="wcals">';
   h+='<section class="wsec" title="'+hint+'"><div class="wsh"><i style="background:var(--red2)"></i><b>This week</b><span>'+range(addD(base,from),addD(base,4))+'</span>'+(past?'<span class="wpast">'+past+'</span>':'')+wcapHTML(thisH,left,' left','var(--text)')+'</div>'+
     '<div class="wdays this">'+thisIdx.map(i=>wdayHTML(addD(base,i),'this',L.this[i],i===todayI,share)).join('')+'</div></section>';
@@ -1895,6 +1903,7 @@ function laterRowHTML(t){
     '<div class="wlr"><button type="button" class="wb" data-act="wk-this" title="Do it today">This wk</button>'+
       '<button type="button" class="wb am" data-act="od-next" title="Move to Monday next week">Next wk</button>'+
       (planned?'<button type="button" class="wb" data-act="wk-reset" title="Back to the tracker date'+(t.trkEnd?' ('+fD(t.trkEnd)+')':'')+'" aria-label="Back to the tracker date">&#8634;</button>':'')+
+      '<button type="button" class="wb" data-act="wk-unplan" title="Take it off the week and back to the Clients list">To list</button>'+
       (S.who==='Everyone'?av(t.owner,true):'')+'<span class="west'+(t.est?'':' none')+'">'+estTxt(t)+'</span></div></div>';
 }
 
@@ -1905,13 +1914,14 @@ function planMany(ids,v,name){
   const now=Date.now();let n=0,day=null;
   ids.forEach(id=>{
     const t=findTask(id);if(!t||isDone(t))return;
+    if(v==='list'){if(!t.unplanned){ov(id).plan={day:'list',by:author(),at:now};n++;}return;}
     const d=v==='later'?laterDay(t):dOf(v);if(!d)return;
     const tr=t.trkEnd?isoOf(t.trkEnd):'';let iso=isoOf(d);if(iso===tr)iso='';
     ov(id).plan={day:iso,by:author(),at:now};n++;day=d;
   });
   if(!n)return;
   commit();
-  toast('Moved '+n+' '+name+' task'+(n===1?'':'s')+(v==='later'?' to Later':' to '+DOW[day.getDay()]+' '+fD(day)));
+  toast('Moved '+n+' '+name+' task'+(n===1?'':'s')+(v==='later'?' to Later':v==='list'?' back to the list':' to '+DOW[day.getDay()]+' '+fD(day)));
 }
 /* Drag a card to a day (or to Later). Whole cards drag; buttons still click. */
 function wClear(){document.querySelectorAll('[data-drop].over').forEach(z=>z.classList.remove('over'));}
@@ -1920,30 +1930,31 @@ document.addEventListener('dragstart',e=>{
   if(hd){
     try{WIDS=JSON.parse(hd.getAttribute('data-ids'));}catch(x){WIDS=null;}
     if(!WIDS||!WIDS.length){WIDS=null;return;}
-    WNAME=cLabel(hd.getAttribute('data-client'));WDRAG='client:'+hd.getAttribute('data-client');
+    WNAME=cLabel(hd.getAttribute('data-client'));WDRAG='client:'+hd.getAttribute('data-client');WRAIL=true;
     hd.closest('.odbox').classList.add('dragging');
     try{e.dataTransfer.setData('text/plain',WNAME);e.dataTransfer.effectAllowed='move';e.dataTransfer.setDragImage(hd.closest('.odbox'),24,20);}catch(x){}
     return;
   }
   const c=e.target.closest&&e.target.closest('.wcard,.wrow');if(!c)return;
-  WDRAG=c.getAttribute('data-id');c.classList.add('dragging');
+  WDRAG=c.getAttribute('data-id');WRAIL=!!c.closest('.wrail');c.classList.add('dragging');
   try{e.dataTransfer.setData('text/plain',WDRAG);e.dataTransfer.effectAllowed='move';}catch(x){}
 });
 document.addEventListener('dragend',()=>{document.querySelectorAll('.wcard.dragging,.wrow.dragging,.odbox.dragging').forEach(c=>c.classList.remove('dragging'));wClear();WDRAG=null;WIDS=null;if(S.reRender&&!DRAG)render();});
 document.addEventListener('dragover',e=>{
   if(!WDRAG)return;
   const z=e.target.closest&&e.target.closest('[data-drop]');
-  wClear();if(!z)return;
+  wClear();if(!z||(WRAIL&&z.getAttribute('data-drop')==='list'))return;
   e.preventDefault();e.dataTransfer.dropEffect='move';z.classList.add('over');
 });
 document.addEventListener('drop',e=>{
   if(!WDRAG)return;
-  const z=e.target.closest&&e.target.closest('[data-drop]'),id=WDRAG,ids=WIDS;
-  WDRAG=null;WIDS=null;wClear();if(!z){if(S.reRender)render();return;}
+  const z=e.target.closest&&e.target.closest('[data-drop]'),id=WDRAG,ids=WIDS,fromRail=WRAIL;
+  WDRAG=null;WIDS=null;WRAIL=false;wClear();if(!z||(fromRail&&z.getAttribute('data-drop')==='list')){if(S.reRender)render();return;}
   e.preventDefault();
   if(ids){planMany(ids,z.getAttribute('data-drop'),WNAME);return;}
   const v=z.getAttribute('data-drop'),t=findTask(id);if(!t){if(S.reRender)render();return;}
   if(v==='later')planTo(id,laterDay(t));
+  else if(v==='list')planTo(id,'list');
   else{const d=dOf(v);if(d&&(!t.end||isoOf(t.end)!==v))planTo(id,d);}
 });
 /* ── the list as it stands: trackers + Notion, then the audit queue, then our own store ── */
@@ -2008,7 +2019,11 @@ function project(){
     }
     x.trkEnd=x.end||null;
     /* A working day set in My week replaces the tracker date here only; the client tracker keeps its plan. */
-    if(o&&o.plan&&o.plan.day){const d=dOf(o.plan.day);if(d){x.end=d;x.late=d;x.plan=o.plan;}}
+    if(o&&o.plan&&o.plan.day){
+      /* 'list' = taken off the week (1 Dec 2026): the task stays open on the Clients list with no working day. */
+      if(o.plan.day==='list'){x.plan=o.plan;x.unplanned=true;}
+      else{const d=dOf(o.plan.day);if(d){x.end=d;x.late=d;x.plan=o.plan;}}
+    }
     if(o){
       x.notes=(o.notes||[]).filter(n=>!n.del);x.flagged=!!o.flagged;x.back=o.back||null;
       x.time=(o.time||[]).filter(n=>!n.del);x.run=o.run||{};
@@ -3288,6 +3303,7 @@ document.addEventListener('click',e=>{
     case 'wk-plus7':e.stopPropagation();if(t)planTo(id,addD(t.end&&dueIn(t)>=0?t.end:wkBase(),7));break;
     case 'wk-this':e.stopPropagation();planTo(id,workday(today()));break;
     case 'wk-reset':e.stopPropagation();planTo(id,null);break;
+    case 'wk-unplan':e.stopPropagation();planTo(id,'list');break;
     case 'wk-done':e.stopPropagation();if(t)act2(id,'Complete');break;
     case 'wk-later':S.laterOpen=!S.laterOpen;save();render();break;
     case 'rq-fold':{const k='rq:'+a.getAttribute('data-k');S.more[k]=!S.more[k];render();break;}
