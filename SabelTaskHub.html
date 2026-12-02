@@ -1929,9 +1929,13 @@ function project(){
         x.clientManual=o.client;
       }
       if(o.status){
-        /* The tracker has moved on since we acted, and not to what we set:
-           someone changed it at source, so the source wins. */
-        const moved=o.base!==undefined&&base!==o.base&&base!==o.wrote&&base!==o.status;
+        /* Once our change has reached the tracker (wrote), the tracker is the record:
+           if it now says something else, someone changed it there since, so it wins.
+           That includes putting it back to what it was before (a reopen, 2 Dec 2026).
+           Not written (Blocked, Parked, a failed or skipped write): the tracker wins
+           only when it has moved on to something new since we acted. */
+        const reached=!!o.wrote&&o.wrote===o.status;
+        const moved=reached?base!==o.status:(o.base!==undefined&&base!==o.base&&base!==o.wrote&&base!==o.status);
         if(!moved){
           x.status=o.status;x.waiting=false;x.sAt=o.sAt||0;x.sBy=o.by||'';
           /* A hub "Blocked" from before flagging became parking: it is back with its owner. */
