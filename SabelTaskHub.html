@@ -11,8 +11,9 @@
 <style>
 /* Sabel Task list — internal. Design handoff "Task list 2a" (1 Oct 2026):
    List and Board views per person, plus Nikki's desk for parked tasks.
-   Reads: trackers.json, each tracker page, each tracker's saved state, and
-   sabel-hours-v1 (Notion estimates and call actions).
+   Reads: trackers.json, each tracker page, each tracker's saved state and the
+   Internal Ops record. Trackers only: no Notion since 2 Dec 2026 (Nikki), so no
+   estimates either until the trackers carry hours (a task's hrs is shown if set).
    Writes: its own store (sabel-tasklist-v1: status, notes, parked questions) and,
    for Start / Pause / Done on a tracker task, that task's status on the client
    tracker. Notes and parked questions are internal and never go to a tracker. */
@@ -588,6 +589,7 @@ html.light .sq{box-shadow:none}
 .wcl{font-family:Archivo,sans-serif;font-weight:700;font-size:12.5px;text-transform:none;letter-spacing:normal;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .west{font-family:Archivo,sans-serif;font-weight:700;font-size:11.5px;color:var(--text);border:1px solid var(--hl2);border-radius:99px;padding:0 7px;white-space:nowrap}
 .west.none{color:var(--faint)}
+.west:empty{display:none}
 .wt{font-size:14px;font-weight:600;color:var(--text);line-height:1.3}
 .w2{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:11.5px;color:var(--mute)}
 .wmv{font-style:italic}
@@ -709,7 +711,6 @@ function hubFile(file){
   return fetch(BASE+'api/hub-file/'+encodeURIComponent(file),{cache:'no-store'}).then(function(r){ return r.ok?r:plain(); },plain);
 }
 const API='https://sabel-webhook.vercel.app/api/tracker';
-const HOURS_KEY='sabel-hours-v1';      // Notion estimates and call actions, pushed by the menu bar plugin
 const TEAM=['Chris','Richard','Greg'];
 const ALIAS={Gregory:'Greg'};
 const COORD='Nikki';                   // project coordinator: tasks get parked with her, she answers and hands back
@@ -718,7 +719,7 @@ const TL_LOCAL='sabel-tasklist-local-v1';
 const WRITE_THROUGH=true;              // Start / Pause / Done also set the task's status on the client tracker
 const TRACKER_ST=['Pending','In Progress','Complete'];   // the only statuses ever written to a tracker
 const POLL_MS=60*1000;                 // own store: so a hand-back shows up without a reload
-const REFRESH_MS=5*60*1000;            // trackers + Notion blob
+const REFRESH_MS=5*60*1000;            // trackers
 const BOARD_CAP=30;                    // cards per board column before "show all"
 const PK='sabel-taskhub-v1';
 
@@ -1354,7 +1355,6 @@ function activeStage(t){return (t.phases||[]).findIndex(p=>!((p.sub||[]).length>
 
 /* Data checks: one item per thing to fix, with a stable id so Nikki can mark it
    not required or delete it (OV.checks) and it stays gone across reloads. */
-const notionUrl=id=>'https://www.notion.so/'+String(id||'').replace(/-/g,'');
 const words=s=>norm(s).replace(/[^a-z0-9 ]/g,' ').split(' ').filter(w=>w.length>2);
 /* Closest title by shared words, so a near-miss rename is named instead of guessed at. */
 function nearest(title,pool){
@@ -1373,10 +1373,9 @@ async function loadAll(){
   }catch(e){setLive('warn','Could not reach the tracker registry');if(FIRST)renderFail();return;}
   const active=reg.filter(t=>t.active&&t.key&&t.file);
   /* A paused client (trackers.json paused:true, e.g. Shiftmove until Jan 2027) is left out
-     entirely: its tracker and any of its rows still open in Notion. */
+     entirely. */
   const pausedKey={},pausedName={};reg.filter(t=>t.paused).forEach(t=>{if(t.key)pausedKey[t.key]=1;if(t.name)pausedName[norm(t.name)]=1;});
-  const [hoursRes,loaded,portalRes]=await Promise.all([
-    fetchKey(HOURS_KEY),
+  const [loaded,portalRes]=await Promise.all([
     Promise.all(active.map(async tr=>{const [trk,st,rdy]=await Promise.all([loadTracker(tr),fetchKey(tr.key),rtKey(tr.key)?fetchKey(rtKey(tr.key)):Promise.resolve({reached:false,data:null})]);return {tr,trk,st,rdy};})),
     fetchKey('client-portal-v1')
   ]);
@@ -1385,7 +1384,7 @@ async function loadAll(){
   (((portalRes&&portalRes.data)||{}).clients||[]).forEach(c=>{if(!c||!c.type)return;if(c.trackerKey)ty.key[c.trackerKey]=c.type;if(c.name)ty.name[squashName(c.name)]=c.type;});
   if(Object.keys(ty.name).length)CTYPE=ty;
   /* On hold in Internal Ops ("Put on hold" / Park, hold.on on the client record) pauses the client
-     here too: its tracker tasks and its open Notion rows leave every list and every count until the
+     here too: its tracker tasks leave every list and every count until the
      client is resumed there, so a held client's dates stop turning overdue on the team. Same effect
      as paused:true in trackers.json, which stays for a client with no Internal Ops record. Internal
      Ops ignores a hold on a Complete or Outreach client, so this does as well. */
@@ -1400,19 +1399,7 @@ async function loadAll(){
     held.push({id:'',name:t.name||'',key:t.key||'',reason:t.pauseNote||'',waiting:'',checkBack:t.pausedUntil||'',since:'',src:'registry'});
   });
   held.sort((a,b)=>(a.checkBack||'9999').localeCompare(b.checkBack||'9999')||a.name.localeCompare(b.name));
-  const health=[],tasks=[],clients={},parkedTitle={},owed=[];
-  const hb=hoursRes.data||{};
-  HOURS_AT=hb.savedAt||0;
-  /* Notion rows by tracker key + title. The blob carries open rows, plus closed rows
-     (closed:true) on active trackers so an estimate survives Notion closing a row early. */
-  const nIdx={},cIdx={},nUsed={},drift={};
-  const nRows=(hb.tasks||[]).filter(n=>!n.closed);
-  nRows.forEach(n=>{(nIdx[n.project||'']=nIdx[n.project||'']||{})[norm(n.title)]=n;});
-  (hb.tasks||[]).forEach(n=>{if(n.closed)(cIdx[n.project||'']=cIdx[n.project||'']||{})[norm(n.title)]=n;});
-  const shutOf=(key,title)=>(cIdx[key]||{})[norm(title)]||null;
-  if(!hoursRes.reached||!hb.tasks)health.push({id:'sys:hours-missing',t:'Durations are missing',d:'The Notion estimates could not be read, so every task shows without a duration.',fix:'Check the Sabel hours menu bar plugin is running on Nikki\'s Mac, then press Refresh here.'});
-  else if(Date.now()-HOURS_AT>36*3600*1000)health.push({id:'sys:hours-stale',t:'Durations may be stale',d:'Notion estimates were last pushed '+ago(HOURS_AT)+'.',fix:'Open the Sabel hours menu bar plugin and let it run (it pushes Notion to the hub), then press Refresh here.'});
-  /* Anything fixed in Notion only reaches the hub on the plugin's next push. */
+  const health=[],tasks=[],clients={},owed=[];
 
   /* The Internal Ops record for a tracker, by key then by name: the project lead and type the
      readiness answers are read against, and where the build brief opens. */
@@ -1434,11 +1421,9 @@ async function loadAll(){
       c.legacy=true;
       legacy.forEach(p=>(p.tasks||[]).forEach(k=>{
         if(k.dep)return;
-        const n=(nIdx[tr.key]||{})[norm(k.task)];if(n)nUsed[n.id]=1;
-        const sh=n?null:shutOf(tr.key,k.task);
         const b=dOf(k.end||k.start),a=dOf(k.start||k.end);
         tasks.push({id:tr.key+':'+k.id,key:tr.key,cid:k.id,pid:p.id,pillar:p.name||p.label||p.title||p.id,title:k.task,owner:who(k.owner),lead:'',
-          status:k.status||'Pending',start:a,end:b,late:b,est:n?n.est:(sh?sh.est:null),notion:n||null,shut:sh,desc:'',bg:k.notes||'',card:'',tip:'',link:k.link||'',log:[],sub:[],stages:null,doneAt:''});
+          status:k.status||'Pending',start:a,end:b,late:b,est:k.hrs||null,desc:'',bg:k.notes||'',card:'',tip:'',link:k.link||'',log:[],sub:[],stages:null,doneAt:''});
       }));
       return;
     }
@@ -1458,35 +1443,16 @@ async function loadAll(){
     const ws=Object.assign({},trk.weekStarts||{},data.weekStarts||{});
     const stt=data.statuses||{},cn=data.notes||{},cl=data.links||{};
     c.ws=ws;
-    /* Notion often holds a step of a task as a row of its own. Hang that row on the
-       step (for its estimate) instead of listing it as a separate "Notion only" task.
-       A title that is also a task in its own right stays with that task. */
-    const top={};
-    Object.keys(data.taskData).forEach(pid=>((data.taskData[pid]||{}).sabel||[]).forEach(t=>{if(t&&!t.parked)top[norm(t.t)]=1;}));
-    const hook=s=>{
-      if(!s||!s.t||top[norm(s.t)])return s;
-      const m=(nIdx[tr.key]||{})[norm(s.t)];
-      if(!m){const sh=s.s!=='Complete'&&s.est==null?shutOf(tr.key,s.t):null;return sh?Object.assign({},s,{est:sh.est,nid:sh.id}):s;}
-      if(nUsed[m.id])return s;
-      nUsed[m.id]=1;
-      if(s.s==='Complete'&&isTeam(m.owner))(drift[tr.key]=drift[tr.key]||[]).push(m);
-      return Object.assign({},s,{est:m.est,nid:m.id});
-    };
-    const openEst=l=>l.reduce((a,s)=>a+(s.s==='Complete'?0:(+s.est||0)),0);
     Object.keys(data.taskData).forEach(pid=>{
       ((data.taskData[pid]||{}).sabel||[]).forEach((t,i)=>{
         if(!t)return;
-        if(t.parked){parkedTitle[tr.key+'|'+norm(t.t)]=1;return;}   // out of scope: never a to-do
+        if(t.parked)return;   // out of scope: never a to-do
         const cid=pid+'-s-'+i;
-        const n=(nIdx[tr.key]||{})[norm(t.t)];if(n)nUsed[n.id]=1;
-        const sh=n?null:shutOf(tr.key,t.t);
-        const dt=datesOf(t,trk,ws,n);
+        const dt=datesOf(t,trk,ws,null);
         const ai=t.phases&&t.phases.length?activeStage(t):-1;
-        const sub=Array.isArray(t.sub)?t.sub.map(hook):[];
-        const stages=t.phases&&t.phases.length?t.phases.map((p,pi)=>({l:p.l||p.k||('Stage '+(pi+1)),o:who(p.o),sub:(p.sub||[]).map(hook),note:p.note||'',tip:p.tip||'',
+        const sub=Array.isArray(t.sub)?t.sub:[];
+        const stages=t.phases&&t.phases.length?t.phases.map((p,pi)=>({l:p.l||p.k||('Stage '+(pi+1)),o:who(p.o),sub:p.sub||[],note:p.note||'',tip:p.tip||'',
           start:p.week?weekStart(p.week,trk.week1,ws):null,now:pi===ai,done:ai<0||pi<ai})):null;
-        /* No Notion row for the task itself: what is left on its steps is its duration. */
-        const stepEst=openEst(stages?[].concat.apply([],stages.map(g=>g.sub.filter(s=>isTeam(s.o||g.o)))):sub.filter(s=>isTeam(s.o||t.o)));
         /* A staged deliverable whose current stage waits on the client: their open steps are owed to us. */
         if(stages&&ai>-1&&(stt[cid]||t.s)!=='Complete'){
           const cur=stages[ai],oc=cur.sub.filter(s=>s.s!=='Complete'&&!isTeam(who(s.o||cur.o)));
@@ -1498,7 +1464,7 @@ async function loadAll(){
         }
         tasks.push({id:tr.key+':'+cid,key:tr.key,cid,pid,pillar:trk.pillars[pid]||pid,title:t.t,owner:who(t.o),lead:who(t.lead||''),
           status:stt[cid]||t.s||'Pending',start:dt.start,end:dt.end,late:dt.late,wk:dt.wk||0,wkEnd:dt.wkEnd||0,
-          est:n?n.est:(sh?sh.est:(t.hrs||stepEst||null)),notion:n||null,shut:sh,desc:t.desc||'',bg:t.notes||'',card:cn[cid]||'',tip:t.tip||'',link:t.link||cl[cid]||'',
+          est:t.hrs||null,desc:t.desc||'',bg:t.notes||'',card:cn[cid]||'',tip:t.tip||'',link:t.link||cl[cid]||'',
           log:Array.isArray(t.log)?t.log:[],sub,stages,
           milestone:t.kind==='milestone',doneAt:t.doneAt||'',form:t.form||'',feeds:Array.isArray(t.feeds)?t.feeds:null});
       });
@@ -1515,83 +1481,11 @@ async function loadAll(){
     });
   });
 
-  /* Notion rows filed under a client that matched no open tracker task. Two cases:
-     the tracker has that title and it is Complete (Notion is behind: a data check),
-     or the tracker has no such task at all. The second is normal: actions taken on
-     client calls land in Notion and are not always added to the tracker. Those are
-     real work, so they join the client's list tagged "Notion only". */
-  const titleSt={};
-  tasks.forEach(t=>{const k=t.key+'|'+norm(t.title);if(titleSt[k]!=='open')titleSt[k]=t.status==='Complete'?'done':'open';});
-  const notOn={},other=[];
-  /* A Notion task may carry a client name but no tracker key (the row was never
-     stamped). If a tracker client has that name, file the task under it. */
-  const byName={};Object.keys(clients).forEach(k=>{byName[norm(clients[k].name)]=k;});
-  nRows.forEach(n=>{
-    if(pausedKey[n.project]||(n.client&&pausedName[norm(n.client)]))return;
-    const o=who(n.owner);
-    if(!clients[n.project]&&n.client&&byName[norm(n.client)])n=Object.assign({},n,{project:byName[norm(n.client)]});
-    if(clients[n.project]){
-      if(nUsed[n.id]||!isTeam(o))return;
-      const st=titleSt[n.project+'|'+norm(n.title)];
-      if(st==='open')return;
-      if(st==='done'){(drift[n.project]=drift[n.project]||[]).push(n);return;}
-      /* The Notion import also copies parked, out-of-scope tracker rows. Not work. */
-      if(parkedTitle[n.project+'|'+norm(n.title)]||/^\(OOS\b/i.test(n.title||''))return;
-      (notOn[n.project]=notOn[n.project]||[]).push(n);
-      const b=dOf(n.end||n.start);
-      tasks.push({id:'n:'+n.id,key:n.project,cid:'',pid:'',pillar:'',title:n.title,owner:o,lead:'',status:n.status||'Pending',
-        start:dOf(n.start||n.end),end:b,late:b,est:n.est,notion:n,desc:'',bg:'',card:'',tip:'',link:'',log:[],sub:[],stages:null,doneAt:'',src:'Notion only'});
-      return;
-    }
-    if(!isTeam(o)||/^\(OOS\b/i.test(n.title||''))return;
-    other.push({id:'n:'+n.id,key:n.client?'name:'+n.client:'',clientAuto:n.client||'',title:n.title,owner:o,status:n.status||'Pending',est:n.est,start:dOf(n.start||n.end),end:dOf(n.end||n.start),late:dOf(n.end||n.start),
-      src:/^call:/.test(n.project||'')?'Meeting action':'Notion task',ref:(n.project||'').replace(/^call:/,''),notion:n});
-  });
-  const trkTitles={};tasks.forEach(t=>{if(!t.src)(trkTitles[t.key]=trkTitles[t.key]||[]).push(t.title);});
-  Object.keys(drift).forEach(k=>drift[k].forEach(n=>health.push({id:'drift:'+n.id,client:clients[k].name,kind:'Notion behind',t:n.title,
-    d:'Complete on the '+clients[k].name+' tracker, still open in Notion ('+who(n.owner)+').',
-    fix:'Set this Notion row to Done.',where:[{l:'Open Notion row',u:notionUrl(n.id)},{l:'Open tracker',u:clients[k].url}]})));
-  Object.keys(notOn).forEach(k=>notOn[k].forEach(n=>{
-    const near=nearest(n.title,trkTitles[k]||[]);
-    health.push({id:'noton:'+n.id,client:clients[k].name,kind:'Notion only',t:n.title,
-      d:'Open in Notion for '+who(n.owner)+' with no tracker task of exactly this title. It still shows in the list, tagged "Notion only".'+(near?' Closest tracker task: “'+near+'”.':''),
-      fix:(near?'If it is the same task, make the two titles match exactly (rename the Notion row or the tracker task). ':'If it belongs on the tracker, add it with exactly this title. ')+'If it is a call action that does not need a tracker line, press Not required.',
-      where:[{l:'Open Notion row',u:notionUrl(n.id)},{l:'Open tracker',u:clients[k].url}]});
-  }));
-  const nOpen={};nRows.forEach(n=>{if(clients[n.project])(nOpen[n.project]=nOpen[n.project]||[]).push(n.title);});
-  /* Same title filed under a call (call:*) for this client: often the same task twice. */
-  const callDup={};nRows.forEach(n=>{if(/^call:/.test(n.project||'')&&n.client)(callDup[norm(n.client)+'|'+norm(n.title)]=callDup[norm(n.client)+'|'+norm(n.title)]||[]).push(n);});
-  /* Closed in Notion, still open on the tracker. Usually the Reclaim sync closing a row
-     once its booked time has passed, so Reclaim stops scheduling work that is not done.
-     The duration shown comes from the closed row. */
-  tasks.forEach(t=>{if(t.src||t.status==='Complete'||!isTeam(t.owner)||!t.shut)return;
-    const r=t.shut.sync==='Completed';
-    health.push({id:'nshut:'+t.id,client:clients[t.key].name,kind:'Closed in Notion',t:t.title,
-      d:'Open tracker task for '+t.owner+(t.pillar?' in '+t.pillar:'')+', but its Notion row is '+(t.shut.status||'Complete')+(r?', closed by the Reclaim sync':'')+', so Reclaim no longer books time for it. The '+t.shut.est+'h shown here comes from that closed row.',
-      fix:'If the work is done, tick it Complete on the tracker. If not, set the Notion row back to Pending so Reclaim schedules the rest.',
-      where:[{l:'Open Notion row',u:notionUrl(t.shut.id)},{l:'Open tracker',u:clients[t.key].url}]});
-  });
-  tasks.forEach(t=>{if(t.src||t.status==='Complete'||!isTeam(t.owner)||t.est)return;
-    const dup=callDup[norm(clients[t.key].name)+'|'+norm(t.title)]||[];
-    const dupTxt=dup.length?' There is also a copy of this task in Notion from a client call'+(dup[0].est?' with '+dup[0].est+'h on it':'')+'; it is probably the same piece of work, so close one and keep the estimate on the other.':'';
-    if(t.notion){
-      health.push({id:'noest:'+t.id,client:clients[t.key].name,kind:'No duration',t:t.title,
-        d:'Open tracker task for '+t.owner+(t.pillar?' in '+t.pillar:'')+'. The matching Notion row exists but its estimate is '+(t.notion.est===0?'0h':'empty')+(t.notion.status?' (Notion status: '+t.notion.status+')':'')+'.'+dupTxt,
-        fix:'Put the hours on the Notion row (Estimated hours), or press Not required if it needs none.',
-        where:[{l:'Open Notion row',u:notionUrl(t.notion.id)}].concat(dup.map(n=>({l:'Open call copy',u:notionUrl(n.id)}))).concat([{l:'Open tracker',u:clients[t.key].url}])});
-      return;
-    }
-    const near=nearest(t.title,nOpen[t.key]||[]);
-    health.push({id:'noest:'+t.id,client:clients[t.key].name,kind:'No duration',t:t.title,
-      d:'Open tracker task for '+t.owner+(t.pillar?' in '+t.pillar:'')+'. No open Notion row has exactly this title, so there is no estimate.'+(near?' Closest Notion row: “'+near+'”.':' No similar Notion row either.')+dupTxt,
-      fix:(dup.length?'Re-file the call copy under this client\'s tracker in Notion, or ':'')+(near?'Make the two titles match exactly.':'Add a Notion task with exactly this title and an estimate, or press Not required if it needs no hours.'),
-      where:dup.map(n=>({l:'Open call copy',u:notionUrl(n.id)})).concat([{l:'Open tracker',u:clients[t.key].url}])});
-  });
 
   /* What each client still owes from their readiness check joins what they owe on the tracker. */
   Object.keys(clients).forEach(k=>{const c=clients[k];if(!c.rdy)return;c.rdyC=rtClient(c.rdy);
     rtOwed(c.rdy,k,c.name).forEach(o=>{const e=o.due?dOf(o.due):null;o.start=e;o.end=e;o.late=e;owed.push(o);});});
-  RAW=tasks.concat(other);OWED=owed;CLIENTS=clients;HEALTH=health;HELD=held;LOADED_AT=Date.now();FIRST=false;
+  RAW=tasks;OWED=owed;CLIENTS=clients;HEALTH=health;HELD=held;LOADED_AT=Date.now();FIRST=false;
   project();
   setLive(health.some(h=>/^(sys|build):/.test(h.id)&&!(((OV.checks||{})[h.id]||{}).st))?'warn':'', 'Live · synced '+ago(LOADED_AT));
   render();
@@ -1627,7 +1521,7 @@ function auditBarHTML(){
   return '<div class="abar"><div class="at"><b>Audit mode'+(L.length?' · '+L.length+' change'+(L.length===1?'':'s')+' queued':'')+'</b>'+
     '<div class="chips">'+(L.length?'<button type="button" class="chip on" data-act="aud-copy" id="aud-copy">Copy changes</button><button type="button" class="chip" data-act="aud-clear">Clear all</button>':'')+
     '<button type="button" class="chip" data-act="aud-off">Leave audit mode</button></div></div>'+
-    '<p>In the List view, set the owner on any task, or the client on a task that came from Notion. Changes are held in this browser and shown in the list straight away. Nothing is written to a tracker or to Notion until the queue is applied.</p>'+
+    '<p>In the List view, set the owner on any task, or the client on a reminder. Changes are held in this browser and shown in the list straight away. Nothing is written to a tracker until the queue is applied.</p>'+
     (L.length?'<ol>'+L.map(l=>'<li>'+esc(l.txt).replace(/→ ([^,]+)/g,'→ <em>$1</em>')+'</li>').join('')+'</ol><textarea readonly id="aud-text">'+esc(auditText())+'</textarea>':'')+'</div>';
 }
 function audHTML(t){
@@ -1775,7 +1669,7 @@ function wkLane(t,base){
   return d<7?['this',Math.min(d,4)]:d<14?['next',Math.min(d-7,4)]:['later',-1];
 }
 const stTag=t=>t.status==='In Progress'?' <span class="tag blue">In progress</span>':t.status==='Blocked'?' <span class="tag red">Blocked</span>':'';
-const estTxt=t=>fEst(t.est)||'–';
+const estTxt=t=>fEst(t.est)||'';
 function wcardHTML(t,lane){
   const showOwner=S.who==='Everyone',planned=!!(t.plan&&t.plan.day&&!t.unplanned),small=lane==='next';
   let btn='';
@@ -1852,11 +1746,14 @@ function wdayHTML(d,lane,cards,isToday,share){
   const h=cards.reduce((a,t)=>a+(+t.est||0),0),over=share&&h>share+0.01,pct=share?Math.min(100,Math.round(h/share*100)):0;
   return '<div class="wcol'+(isToday?' now':'')+'" data-drop="'+isoOf(d)+'">'+
     '<div class="wch"><b>'+(isToday?'Today':DOW[d.getDay()])+'</b><span>'+fD(d)+'</span>'+
-    '<em class="'+(over?'over':h?'':'none')+'" title="'+(over?'More than your day share of '+fTot(share):'Planned for this day')+'">'+(h?fTot(h):'')+(lane==='this'?'<i><u style="width:'+pct+'%"></u></i>':'')+'</em></div>'+
+    '<em class="'+(over?'over':h?'':'none')+'" title="'+(over?'More than your day share of '+fTot(share):'Planned for this day')+'">'+(h?fTot(h):'')+(lane==='this'&&hasEst()?'<i><u style="width:'+pct+'%"></u></i>':'')+'</em></div>'+
     '<div class="wcc">'+(cards.length?(lane==='this'?wclientsHTML(cards,lane):cards.map(t=>wcardHTML(t,lane)).join('')):'<div class="wempty">Drop here</div>')+'</div></div>';
 }
 /* "Xh of Yh left" with a 70px bar. */
+/* Hours show only once some open task carries an estimate (trackers have none yet, 2 Dec 2026). */
+function hasEst(){return allTasks().some(t=>!isDone(t)&&+t.est>0);}
 function wcapHTML(h,cap,suffix,fill){
+  if(!hasEst())return '';
   const pct=Math.min(100,Math.round(h/cap*100)),over=h>cap+0.01,c=over?'var(--red2)':fill;
   return '<span class="wcapline"><b'+(over?' style="color:var(--red2)"':'')+'>'+fTot(h)+'</b> of '+fTot(cap)+suffix+'<i class="wbar5"><u style="width:'+pct+'%;background:'+c+'"></u></i></span>';
 }
@@ -1869,7 +1766,7 @@ function weekHTML(mine){
   L.later.sort(byDue);
   [L.this,L.next].forEach(w=>w.forEach(c=>c.sort((a,b)=>((b.status==='In Progress')-(a.status==='In Progress'))||byDue(a,b))));
   const cap=capOf(S.who),share=cap/5,sum=l=>l.reduce((a,t)=>a+(+t.est||0),0),flat=w=>[].concat.apply([],w);
-  const me=isTeam(S.who);
+  const me=isTeam(S.who),anyEst=open.some(t=>+t.est>0);
   /* Past days are gone from view: anything left on them has rolled forward to today. */
   const from=Math.max(0,todayI),thisIdx=[0,1,2,3,4].filter(i=>i>=from),thisH=sum(flat(L.this)),left=share*thisIdx.length;
   const todayH=todayI>=0&&todayI<5?sum(L.this[todayI]):0;
@@ -1877,10 +1774,10 @@ function weekHTML(mine){
   const range=(a,b)=>fD(a)+(isoOf(a)!==isoOf(b)?' – '+fD(b):'');
   const hint='Hover a task for its buttons · drag it onto a day';
   let h='<div class="whead"><div class="wht"><h2>'+(me?'My week':S.who==='Everyone'?'Team week':esc(S.who)+'’s week')+'</h2><span class="whr">'+range(base,addD(base,4))+'</span></div>'+
-    '<span class="whs">'+(slipped.length?slipped.length+' slipped to today · ':'')+fTot(todayH)+' planned today</span>'+
-    '<div class="whx">'+cmenuHTML(mine)+wcapHTML(thisH,left,' left this week','var(--red)')+
+    '<span class="whs">'+(slipped.length?slipped.length+' slipped to today':'')+(anyEst?(slipped.length?' · ':'')+fTot(todayH)+' planned today':'')+'</span>'+
+    '<div class="whx">'+cmenuHTML(mine)+(!anyEst?'</div></div>':wcapHTML(thisH,left,' left this week','var(--red)')+
       (me?'<label class="wcapset">Hours/wk <input type="number" min="1" max="80" step="0.5" data-sel="cap" value="'+cap+'" aria-label="Hours for task work a week"></label>'
-        :'<span class="wcapset">Team <b>'+fTot(cap)+'</b>/wk</span>')+'</div></div>';
+        :'<span class="wcapset">Team <b>'+fTot(cap)+'</b>/wk</span>')+'</div></div>');
   h+='<div class="wsplit"><aside class="wrail" aria-label="Clients" data-drop="list"><div class="wrh"><i></i><b>Clients</b><small>'+open.length+' open'+(slipped.length?' · <em>'+slipped.length+' slipped</em>':'')+'</small></div>'+
     '<div class="wrlist">'+railBoxesHTML(open)+'</div><div class="wrf" title="'+hint+'">Soonest go-live first; slipped tasks at the top of each client. Drag any task onto a day, or drag a card back here to take it off the week.</div></aside>';
   h+='<div class="wcals">';
@@ -1957,7 +1854,7 @@ document.addEventListener('drop',e=>{
   else if(v==='list')planTo(id,'list');
   else{const d=dOf(v);if(d&&(!t.end||isoOf(t.end)!==v))planTo(id,d);}
 });
-/* ── the list as it stands: trackers + Notion, then the audit queue, then our own store ── */
+/* ── the list as it stands: trackers + reminders, then the audit queue, then our own store ── */
 /* Reminders live in OV.reminders; each becomes a task for every person it was pushed to,
    so Home, List, the Focus Zone, notes and Mark done all work on it unchanged. */
 function reminderRaws(){
@@ -2032,7 +1929,7 @@ function project(){
         x.clientManual=o.client;
       }
       if(o.status){
-        /* The tracker (or Notion) has moved on since we acted, and not to what we set:
+        /* The tracker has moved on since we acted, and not to what we set:
            someone changed it at source, so the source wins. */
         const moved=o.base!==undefined&&base!==o.base&&base!==o.wrote&&base!==o.status;
         if(!moved){
@@ -2161,7 +2058,7 @@ function dueLabel(t,short){
   return [fD(t.end),''];
 }
 const dueHTML=(t,short)=>{const d=dueLabel(t,short);return '<span class="due '+d[1]+'">'+esc(d[0])+'</span>';};
-const estHTML=t=>{const e=fEst(t.est);return '<span class="est'+(e?'':' none')+'" title="'+(e?'Estimate from Notion':'No estimate in Notion')+'">'+(e||'–')+'</span>';};
+const estHTML=t=>{const e=fEst(t.est);return e?'<span class="est" title="Estimate">'+e+'</span>':'';};
 const byDue=(a,b)=>((a.end?a.end.getTime():9e15)-(b.end?b.end.getTime():9e15))||String(a.id).localeCompare(String(b.id));
 const quote=q=>'“'+esc(q)+'”';
 function setLive(cls,txt){LIVE=[cls,txt];const el=document.getElementById('live');if(el){el.className='live'+(cls?' '+cls:'');el.lastChild.textContent=txt;}}
@@ -2529,7 +2426,7 @@ function actionsHTML(t){
 function stepsHTML(t,steps,stageOwner){
   return steps.filter(s=>isTeam(s.o||stageOwner||t.owner)).map(s=>{
     const d=s.s==='Complete',e=fEst(s.est),can=!t.src&&isTeam(s.o||stageOwner||t.owner);
-    const body='<i></i><span>'+esc(s.t)+(s.o?'<small>'+esc(who(s.o))+'</small>':'')+(e?'<small title="Estimate from Notion">'+e+'</small>':'')+'</span>';
+    const body='<i></i><span>'+esc(s.t)+(s.o?'<small>'+esc(who(s.o))+'</small>':'')+(e?'<small title="Estimate">'+e+'</small>':'')+'</span>';
     return can?'<button type="button" class="step tick'+(d?' d':'')+'" data-act="step" data-step="'+esc(norm(s.t))+'" aria-pressed="'+d+'">'+body+'</button>'
       :'<div class="step'+(d?' d':'')+'" title="A client step. It is ticked on the client tracker.">'+body+'</div>';
   }).join('');
@@ -2552,7 +2449,7 @@ function clientKV(t){
   if(!t.src)return '<span>Client</span><b>'+esc(clientOf(t))+'</b>';
   const m=t.clientManual;
   if(S.clEdit!==t.id){
-    return '<span>Client</span><b>'+esc(clientOf(t))+(m?' <small>set by hand'+(m.by?' by '+esc(m.by):'')+'</small>':(t.clientAuto?' <small>from Notion</small>':''))+
+    return '<span>Client</span><b>'+esc(clientOf(t))+(m?' <small>set by hand'+(m.by?' by '+esc(m.by):'')+'</small>':'')+
       ' <button type="button" class="lk2" data-act="cl-edit">'+(CLIENTS[t.key]||isNameKey(t.key)?'Change':'Set client')+'</button></b>';
   }
   const ks=Object.keys(CLIENTS).sort((a,b)=>CLIENTS[a].name.localeCompare(CLIENTS[b].name)),names=manualNames();
@@ -2569,7 +2466,7 @@ function kvHTML(t,withStatus){
   return '<div class="kv">'+(withStatus?'<span>Status</span><b>'+esc(t.status)+'</b>':'')+clientKV(t)+
     '<span>Owner</span><b>'+esc(t.owner)+'</b>'+
     '<span>Due</span><b>'+(t.end?DOW[t.end.getDay()]+' '+fD(t.end):'No date')+(isLate(t)?' · '+esc(d.split(' · ')[0]):'')+'</b>'+
-    '<span>Estimate</span><b>'+(e?e+' <small>from Notion</small>':'<small>none in Notion</small>')+'</b></div>';
+    (e?'<span>Estimate</span><b>'+e+'</b>':'')+'</div>';
 }
 function timeHTML(t){
   const p=clockOf(t),on=!!(t.run[p]&&t.run[p].start),tot=spent(t),e=+t.est||0;
@@ -2584,7 +2481,6 @@ function linksHTML(t){
   const c=CLIENTS[t.key];let h='';
   if(c&&t.pid)h+='<a class="tl" href="'+esc(c.url+(c.deep?'#pillar/'+encodeURIComponent(t.pid):''))+'" target="_blank" rel="noopener">Open in client tracker &rarr;</a>';
   if(t.link&&/^https?:\/\//.test(t.link))h+='<a class="tl'+(h?' sub2':'')+'" href="'+esc(t.link)+'" target="_blank" rel="noopener">'+(isChase(t)?'Open the client message':isBrief(t)?'Open the build brief':'Reference link')+'</a>';
-  if(t.src&&t.notion&&t.notion.id)h+='<a class="tl'+(h?' sub2':'')+'" href="https://www.notion.so/'+esc(String(t.notion.id).replace(/-/g,''))+'" target="_blank" rel="noopener">Open Notion row &rarr;</a>';
   return h?'<div>'+h+'</div>':'';
 }
 /* Tracker notes are what the client sees; ours are internal. Shown together, in time order. */
@@ -2658,7 +2554,7 @@ function titleHTML(mine){
     stats=cmenuHTML(mine)+
       pill('late',late,'slipped',late>0)+
       pill('today',open.filter(dueToday).length,'due today')+
-      pill('',fTot(hrs),'open')+
+      (hrs?pill('',fTot(hrs),'open'):'')+
       pill('coord',open.filter(t=>t.status==='Parked').length,'with '+COORD);
   }
   return '<div class="trow"><div><div class="eye">'+eye+'</div><h2>'+title+'</h2></div><div class="stats">'+stats+'</div></div>';
@@ -2783,7 +2679,7 @@ function deskHTML(mine){
   if(blocked.length){
     h+='<div class="flab">Not parked with you · marked blocked at source</div><div class="bl">'+blocked.map(t=>{
       const n=noteCount(t);
-      return '<div class="bli" data-id="'+esc(t.id)+'"><div class="t"><b>'+esc(t.title)+'</b><span>'+esc(clientOf(t))+' · '+esc(t.owner)+(n?' · '+n+' note'+(n===1?'':'s'):'')+(t.src?' · blocked in Notion':' · blocked on the tracker')+'</span></div>'+
+      return '<div class="bli" data-id="'+esc(t.id)+'"><div class="t"><b>'+esc(t.title)+'</b><span>'+esc(clientOf(t))+' · '+esc(t.owner)+(n?' · '+n+' note'+(n===1?'':'s'):'')+(t.src?' · blocked':' · blocked on the tracker')+'</span></div>'+
         dueHTML(t)+'<button type="button" class="pb blue" data-act="unblock">Unblock</button></div>';
     }).join('')+'</div>';
   }
@@ -3102,7 +2998,7 @@ function doneTabHTML(all){
     '<div class="dbar" style="padding:10px 20px"><input class="rin" data-ta="dq" placeholder="Find a completed task, client, person or pillar" value="'+esc(S.dq||'')+'">'+(q?'':'<button type="button" class="pb sm" data-act="rv-show">'+(open?'Hide':'Show all '+rest.length)+'</button>')+'</div>'+
     (open?(shown.length?sumGroupsHTML(shown,'done'):'<div class="sempty">'+(q?'Nothing matches “'+esc(q)+'”.':'Nothing here yet.')+'</div>'):'')+
     (open&&undated?'<div class="hint" style="padding:0 20px 12px">'+undated+' with no date were ticked on an older tracker build and sit last.</div>':'')+'</div>';
-  return h+'<div class="hint">Sabel-owned tasks on active trackers, plus Notion-only tasks and reminders; what clients owe us is on the Clients tab, and held clients are left out. “Tracker updated” means the client’s tracker itself shows the task as Complete. Click a task for its notes and detail, or to reopen it. Reviewed is saved for you on the server, not just in this browser.</div></div>';
+  return h+'<div class="hint">Sabel-owned tasks on active trackers, plus reminders; what clients owe us is on the Clients tab, and held clients are left out. “Tracker updated” means the client’s tracker itself shows the task as Complete. Click a task for its notes and detail, or to reopen it. Reviewed is saved for you on the server, not just in this browser.</div></div>';
 }
 
 /* ── view 4: summary (what is in progress, what got done, where the time went) ── */
@@ -3164,7 +3060,7 @@ function summaryHTML(all){
 /* ── render ─────────────────────────────────────────────────────────────── */
 function footHTML(){
   return '<div class="foot"><span class="live '+LIVE[0]+'" id="live"><i></i><span>'+esc(LIVE[1])+'</span></span>'+
-    '<span>Tasks from the live client trackers · durations and call actions from Notion, pushed '+ago(HOURS_AT)+'</span><span class="sp"></span>'+
+    '<span>Tasks from the live client trackers</span><span class="sp"></span>'+
     '<button type="button" class="fb'+(S.audit?' on':'')+'" data-act="audit">'+(S.audit?'Audit on':'Audit'+(Object.keys(AUD).length?' · '+Object.keys(AUD).length:''))+'</button>'+
     '<button type="button" class="fb" data-act="refresh">Refresh</button></div>'+
     checksHTML();
@@ -3185,7 +3081,7 @@ function checksHTML(){
   const byC={};live.forEach(x=>{const k=x.client||'General';(byC[k]=byC[k]||[]).push(x);});
   const ks=Object.keys(byC).sort((a,b)=>a==='General'?-1:b==='General'?1:a.localeCompare(b));
   return '<details class="health"'+(S.healthOpen?' open':'')+'><summary>Data checks<span>'+(live.length?live.length+' thing'+(live.length>1?'s':'')+' to look at':'All clear')+(nr.length?' · '+nr.length+' not required':'')+'</span></summary>'+
-    '<div class="hintro">Not required folds a check into the list at the bottom; Delete hides it for good. Both are shared with the team. Fixed something in Notion and it is still here? Notion changes only reach the hub when the hours plugin next pushes (last push '+ago(HOURS_AT)+'); press Refresh after that. Tracker fixes show on Refresh.</div>'+
+    '<div class="hintro">Not required folds a check into the list at the bottom; Delete hides it for good. Both are shared with the team. Fixed something on a tracker and it is still here? Press Refresh.</div>'+
     ks.map(k=>'<div class="hcl" data-cl="'+esc(k)+'">'+esc(k)+'<span>'+byC[k].length+'</span>'+(byC[k].length>1?'<button type="button" class="lk" data-act="ck-nr-all">Not required: all '+byC[k].length+'</button>':'')+'</div>'+byC[k].map(x=>ckItemHTML(x,false)).join('')).join('')+
     (nr.length?'<details class="hnr"'+(S.nrOpen?' open':'')+'><summary>Not required · '+nr.length+'</summary>'+nr.map(x=>ckItemHTML(x,true)).join('')+'</details>':'')+
     (del?'<div class="hdel">'+del+' deleted · <button type="button" class="lk" data-act="ck-restore">Bring deleted back</button></div>':'')+'</details>';
