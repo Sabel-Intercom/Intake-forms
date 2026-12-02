@@ -162,6 +162,7 @@ button.stat.hot.on{border-color:var(--red2);box-shadow:0 0 0 1px var(--red2) ins
 .due{font-size:13px;font-weight:500;color:var(--soft);white-space:nowrap;text-align:right}
 .due.late{color:var(--red2);font-weight:700}
 .due.today{color:var(--amber);font-weight:700}
+.due.ph2,.wdue.ph2,.wrail .wdue.ph2,.wll .wdue.ph2{color:var(--violet);font-weight:600}
 .due.done{color:var(--green)}
 .est{font-family:Archivo,sans-serif;font-weight:700;font-size:12.5px;color:var(--text);border:1px solid var(--hl2);border-radius:99px;padding:3px 9px;min-width:46px;text-align:center;white-space:nowrap}
 .est.none{color:var(--faint);font-weight:500;border-style:dashed}
@@ -1459,14 +1460,14 @@ async function loadAll(){
           if(oc.length&&!cur.sub.some(s=>s.s!=='Complete'&&isTeam(who(s.o||cur.o)))){
             const e=cur.start?addD(cur.start,4):dt.end;
             owed.push({id:tr.key+':'+cid+':c',key:tr.key,cid,pid,pillar:trk.pillars[pid]||pid,title:t.t,owner:who(oc[0].o||cur.o)||tr.name,status:'Pending',start:cur.start||dt.start,end:e,late:e,
-              stage:cur.l,stepTitles:oc.map(s=>s.t),steps:cur.sub.length,stepsOpen:oc.length,gate:false,form:'',milestone:false,link:t.link||cl[cid]||'',card:cn[cid]||'',log:[],staged:true});
+              stage:cur.l,ph:t.ph===2?2:0,stepTitles:oc.map(s=>s.t),steps:cur.sub.length,stepsOpen:oc.length,gate:false,form:'',milestone:false,link:t.link||cl[cid]||'',card:cn[cid]||'',log:[],staged:true});
           }
         }
         tasks.push({id:tr.key+':'+cid,key:tr.key,cid,pid,pillar:trk.pillars[pid]||pid,title:t.t,owner:who(t.o),lead:who(t.lead||''),
           status:stt[cid]||t.s||'Pending',start:dt.start,end:dt.end,late:dt.late,wk:dt.wk||0,wkEnd:dt.wkEnd||0,
           est:t.hrs||null,desc:t.desc||'',bg:t.notes||'',card:cn[cid]||'',tip:t.tip||'',link:t.link||cl[cid]||'',
           log:Array.isArray(t.log)?t.log:[],sub,stages,
-          milestone:t.kind==='milestone',doneAt:t.doneAt||'',form:t.form||'',feeds:Array.isArray(t.feeds)?t.feeds:null});
+          milestone:t.kind==='milestone',doneAt:t.doneAt||'',form:t.form||'',feeds:Array.isArray(t.feeds)?t.feeds:null,ph:t.ph===2?2:0});
       });
       /* The client's own open tasks: not a to-do for the team, but what Nikki chases. */
       ((data.taskData[pid]||{}).client||[]).forEach((t,i)=>{
@@ -1475,7 +1476,7 @@ async function loadAll(){
         if(s==='Complete'||s==='Done')return;
         const dt=datesOf(t,trk,ws,null),sub=Array.isArray(t.sub)?t.sub:[];
         owed.push({id:tr.key+':'+cid,key:tr.key,cid,pid,pillar:trk.pillars[pid]||pid,title:t.t,owner:t.o||tr.name,status:s,start:dt.start,end:dt.end,late:dt.late,
-          gate:!!t.gate,form:t.form||'',feeds:Array.isArray(t.feeds)?t.feeds:null,milestone:t.kind==='milestone',link:t.link||cl[cid]||'',card:cn[cid]||'',log:Array.isArray(t.log)?t.log:[],
+          gate:!!t.gate,form:t.form||'',feeds:Array.isArray(t.feeds)?t.feeds:null,milestone:t.kind==='milestone',ph:t.ph===2?2:0,link:t.link||cl[cid]||'',card:cn[cid]||'',log:Array.isArray(t.log)?t.log:[],
           steps:sub.length,stepsOpen:sub.filter(x=>x&&x.s!=='Complete').length,waiting:s==='Dependency'});
       });
     });
@@ -1668,6 +1669,11 @@ function wkLane(t,base){
   const d=Math.max(0,Math.round((t.end.getTime()-base.getTime())/864e5));
   return d<7?['this',Math.min(d,4)]:d<14?['next',Math.min(d-7,4)]:['later',-1];
 }
+/* Phase 2 (Kinatico's Phase 1 / Phase 2 switch, t.ph on the tracker): kept on the lists but
+   labelled, since the tracker's default Phase 1 view hides it and moving it clears its date. */
+const PH2_TIP='Phase 2 on the tracker: not scheduled yet, so it has no date. On the tracker it shows under the Phase 2 view.';
+const phTag=t=>t.ph===2?'<span class="tag violet" title="'+PH2_TIP+'">Phase 2</span>':'';
+const noDate=t=>t.ph===2?'Phase 2':'No date';
 const stTag=t=>t.status==='In Progress'?' <span class="tag blue">In progress</span>':t.status==='Blocked'?' <span class="tag red">Blocked</span>':'';
 const estTxt=t=>fEst(t.est)||'';
 function wcardHTML(t,lane){
@@ -1701,9 +1707,9 @@ function tsq(t){const c=tyc(t);return c?'<i class="tsq'+c+'" title="'+esc(typeOf
    Rows drag onto a day. */
 function wrowHTML(t){
   const showOwner=S.who==='Everyone',slip=isLate(t);
-  const when=slip?'from '+fD(t.slipFrom):t.unplanned?'No day':t.end?(dueIn(t)===0?'Today':DOW[t.end.getDay()]+' '+fD(t.end)):'No date';
+  const when=slip?'from '+fD(t.slipFrom):t.unplanned?'No day':t.end?(dueIn(t)===0?'Today':DOW[t.end.getDay()]+' '+fD(t.end)):noDate(t);
   return '<div class="wrow'+(S.open===t.id?' sel':'')+(slip?' slip':'')+'" draggable="true" data-id="'+esc(t.id)+'" title="Drag onto a day, or hover for buttons">'+
-    '<span class="wdue'+(slip?' slip':'')+'" title="'+(slip?'Slipped: rolled forward from '+fD(t.slipFrom):t.unplanned?'On the list with no day: drag it onto a day'+(t.trkEnd?' (tracker date '+fD(t.trkEnd)+')':''):'Planned day')+'">'+when+'</span>'+
+    '<span class="wdue'+(slip?' slip':'')+(!t.end&&t.ph===2?' ph2':'')+'" title="'+(!slip&&!t.end&&t.ph===2?PH2_TIP:slip?'Slipped: rolled forward from '+fD(t.slipFrom):t.unplanned?'On the list with no day: drag it onto a day'+(t.trkEnd?' (tracker date '+fD(t.trkEnd)+')':''):'Planned day')+'">'+when+'</span>'+
     '<button type="button" class="wrt" data-act="open">'+esc(t.title)+stTag(t)+(showOwner?' '+av(t.owner,true):'')+'</button>'+
     '<span class="west'+(t.est?'':' none')+'">'+estTxt(t)+'</span>'+
     '<span class="w3">'+(slip?slipBtns(t,true):
@@ -1796,7 +1802,7 @@ function laterRowHTML(t){
   const planned=!!(t.plan&&t.plan.day);
   return '<div class="wrow'+(S.open===t.id?' sel':'')+'" draggable="true" data-id="'+esc(t.id)+'" title="Drag onto a day">'+
     '<div class="wll"><b class="wcl">'+tsq(t)+esc(clientOf(t))+'</b><button type="button" class="wrt" data-act="open">'+esc(t.title)+stTag(t)+'</button>'+
-      '<span class="wdue">'+(t.end?DOW[t.end.getDay()]+' '+fD(t.end):'No date')+'</span></div>'+
+      '<span class="wdue">'+(t.end?DOW[t.end.getDay()]+' '+fD(t.end):noDate(t))+'</span></div>'+
     '<div class="wlr"><button type="button" class="wb" data-act="wk-this" title="Do it today">This wk</button>'+
       '<button type="button" class="wb am" data-act="od-next" title="Move to Monday next week">Next wk</button>'+
       (planned?'<button type="button" class="wb" data-act="wk-reset" title="Back to the tracker date'+(t.trkEnd?' ('+fD(t.trkEnd)+')':'')+'" aria-label="Back to the tracker date">&#8634;</button>':'')+
@@ -2054,7 +2060,7 @@ function fStamp(ms){
 function dueLabel(t,short){
   if(isDone(t))return ['Done','done'];
   const n=dueIn(t);
-  if(n===null)return [short?'':'No date',''];
+  if(n===null)return t.ph===2?['Phase 2','ph2']:[short?'':'No date',''];
   if(isLate(t))return [short?'Slipped':'Slipped · from '+fD(t.slipFrom),'late'];
   if(n===0)return ['Today','today'];
   if(n===1)return [short?'Tmrw':'Tomorrow',''];
@@ -2403,6 +2409,7 @@ function tagsHTML(t){
   if(t.status==='Blocked')h+='<span class="tag red">Blocked</span>';
   if(t.back&&t.status!=='Parked'&&!isDone(t))h+='<span class="tag amber">'+esc(t.back.by)+' replied</span>';
   if(t.waiting)h+='<span class="tag amber">Waiting</span>';
+  if(t.ph===2&&t.end)h+=phTag(t);
   if(isChase(t)){const a=waitAge(t.rem.since);h+='<span class="tag '+(waitHot(t.rem.since)&&!isDone(t)?'red':'amber')+'">Client waiting'+(a&&!isDone(t)?' '+a:'')+'</span><span class="tag">From '+esc(t.rem.by||COORD)+'</span>';}
   else if(isBrief(t))h+='<span class="tag red">Build brief</span><span class="tag">From '+esc(t.rem.by||COORD)+'</span>';
   else if(t.src==='Reminder')h+='<span class="tag amber">Reminder from '+esc(t.rem&&t.rem.by||COORD)+'</span>';
@@ -2469,7 +2476,7 @@ function kvHTML(t,withStatus){
   const d=dueLabel(t)[0],e=fEst(t.est);
   return '<div class="kv">'+(withStatus?'<span>Status</span><b>'+esc(t.status)+'</b>':'')+clientKV(t)+
     '<span>Owner</span><b>'+esc(t.owner)+'</b>'+
-    '<span>Due</span><b>'+(t.end?DOW[t.end.getDay()]+' '+fD(t.end):'No date')+(isLate(t)?' · '+esc(d.split(' · ')[0]):'')+'</b>'+
+    '<span>Due</span><b>'+(t.end?DOW[t.end.getDay()]+' '+fD(t.end):noDate(t))+(isLate(t)?' · '+esc(d.split(' · ')[0]):'')+'</b>'+
     (e?'<span>Estimate</span><b>'+e+'</b>':'')+'</div>';
 }
 function timeHTML(t){
@@ -2636,7 +2643,7 @@ const COLS=[
 ];
 function cardHTML(t){
   const wn=t.status==='Blocked'||t.status==='Parked',n=noteCount(t);
-  const tg=t.status==='Blocked'?'<span class="tag red">Blocked</span>':(t.back&&!isDone(t)&&t.status!=='Parked'?'<span class="tag amber">'+esc(t.back.by)+' replied</span>':'');
+  const tg=(t.status==='Blocked'?'<span class="tag red">Blocked</span>':(t.back&&!isDone(t)&&t.status!=='Parked'?'<span class="tag amber">'+esc(t.back.by)+' replied</span>':''))+(t.ph===2&&t.end?phTag(t):'');
   const nx=t.status==='Pending'?'Start':t.status==='In Progress'?'Done':t.status==='Blocked'?'Resume':isDone(t)?'Reopen':'';
   return '<div class="card'+(wn?' wn':isLate(t)?' late':'')+(S.open===t.id?' sel':'')+'" data-id="'+esc(t.id)+'" data-act="open">'+
     '<div class="c1"><b class="cl'+tyc(t)+'">'+esc(clientOf(t))+'</b>'+dueHTML(t,true)+'</div><div class="ct">'+esc(t.title)+'</div>'+
@@ -2905,6 +2912,7 @@ function owedRowHTML(o){
   if(o.milestone)tags+='<span class="tag">Milestone</span>';
   if(o.staged)tags+='<span class="tag blue">Stage: '+esc(o.stage)+'</span>';
   else if(o.steps)tags+='<span class="tag">'+o.stepsOpen+' of '+o.steps+' parts open</span>';
+  tags+=phTag(o);
   if(o.waiting)tags+='<span class="tag">Waiting on Sabel first</span>';
   else if(o.status==='In Progress')tags+='<span class="tag blue">Started</span>';
   return '<div class="owr'+(late?' late':'')+(o.waiting?' dep':'')+'" data-oid="'+esc(o.id)+'"><div class="owt"><b>'+esc(o.title)+'</b><div class="rm">'+(o.pillar?'<span>'+esc(o.pillar)+'</span>':'')+'<span class="own">'+esc(o.owner)+'</span>'+tags+
