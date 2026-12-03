@@ -186,7 +186,7 @@ html.light .toast{background:#101828;border-color:#101828;color:#FFFFFF;box-shad
 ul.heard{margin:2px 0 0 18px;line-height:1.6}
 ul.heard li{margin-bottom:6px}
 </style>
-<script src="hub-auth.js" data-form></script>
+<script src="hub-auth.js" data-client="fsa"></script>
 <script>
 /* Theme (see client-hub/CONTRACT.md): ?theme=light|dark picks one; with no param the page keeps its
    own default look. The tracker that embeds this page can switch it live, without a reload, by posting
@@ -272,19 +272,17 @@ ul.heard li{margin-bottom:6px}
    Fire and Safety Australia: Fin trial request for information (RFI).
    Built by ~/Claude/fsa-kickoff/build_fsa_form.py from the house intake
    engine (SabelMigrationIntake.html, BUILD_V 202610130005).
-     key  kickoff-fsa-<k>-v1, <k> = 16 hex characters from ?k= on the link
-          (accepted by the webhook's kickoff key pattern, no allowlist entry)
+     key  fsa-tracker-v1, locked by the onboard-hub Action (Cloudflare sign-in)
      #admin  Sabel admin panel (exports, copy link)
-   No Slack alert on submit: that only exists for migration-intake keys.
+   Submit alert: RFI_KEYS in sabel-webhook api/tracker.js.
    ===================================================================== */
-const BUILD_V='202612030002';
+const BUILD_V='202612030003';
 const API='https://sabel-webhook.vercel.app/api/tracker';
 const qs=new URLSearchParams(location.search);
 const CLIENT='Fire and Safety Australia';
 const AGREED_NOTE='<ul class="heard"> <li><strong>This is a trial of Fin, led by Intercom,</strong> to see how well it handles your website enquiries on top of the Salesforce setup Fluent Group is building.</li> <li><strong>Two use cases are in view.</strong> First, Fin answers general website questions from your content and passes anything it cannot answer to your customer service team as a Service Cloud case. Second, when someone wants to book a course, Fin collects their details and creates a Salesforce lead.</li> <li><strong>Website visitors do not log in,</strong> so Fin would ask for contact details before passing anything on. For course leads a phone number matters, because your team usually calls first.</li> <li><strong>Course leads currently go to Chloe,</strong> who calls first and follows up by email. Leads may go to BDMs rather than the customer service team.</li> <li><strong>K&amp;D would swap the current website chatbot for the Fin Messenger.</strong></li> <li><strong>Course documents sit in SharePoint,</strong> which cannot be connected to Fin directly, so they would be sent to us and kept up to date by hand.</li> <li><strong>Service Cloud is planned to go live next week,</strong> and your customer service team was due to move into Salesforce in mid January, possibly sooner. There is a skeleton team over Christmas.</li> <li><strong>Still open:</strong> how leads are routed, how members of the public are stored in Salesforce, the course documents, your enquiry volumes, and the timeline for building and testing.</li> <li><strong>We will work with you by email.</strong></li> </ul>';
-const K=String(qs.get('k')||'').toLowerCase();
 const SLUG='fsa';
-const KEY=/^[a-f0-9]{16}$/.test(K)?('kickoff-fsa-'+K+'-v1'):'';
+const KEY='fsa-tracker-v1';
 const ADMIN=location.hash.replace('#','')==='admin';
 const EMBED=qs.get('embed')==='1';
 const SESS=Math.random().toString(36).slice(2);
@@ -702,7 +700,7 @@ function exportJSON(){
   dl(fname('json'),new Blob([JSON.stringify({v:BUILD_V,exportedAt:new Date().toISOString(),slug:SLUG,F,T,P:buildP()},null,2)],{type:'application/json'}));
 }
 function makeLink(){
-  const url=location.origin+location.pathname+'?k='+K;
+  const url='https://hubs.sabelcustomersuccess.com/SabelKickoff_FireAndSafetyAustralia';
   navigator.clipboard.writeText(url).then(()=>toast('Copied: '+url)).catch(()=>prompt('Client link:',url));
 }
 
