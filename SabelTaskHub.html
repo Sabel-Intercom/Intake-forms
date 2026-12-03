@@ -13,7 +13,7 @@
    List and Board views per person, plus Nikki's desk for parked tasks.
    Reads: trackers.json, each tracker page, each tracker's saved state and the
    Internal Ops record. Trackers only: no Notion since 2 Dec 2026 (Nikki), so no
-   estimates either until the trackers carry hours (a task's hrs is shown if set).
+   Notion estimates. Hours come from sabel-allotments-v1 (team-only), or a task's own hrs if set.
    Writes: its own store (sabel-tasklist-v1: status, notes, parked questions) and,
    for Start / Pause / Done on a tracker task, that task's status on the client
    tracker. Notes and parked questions are internal and never go to a tracker. */
@@ -1376,10 +1376,16 @@ async function loadAll(){
   /* A paused client (trackers.json paused:true, e.g. Shiftmove until Jan 2027) is left out
      entirely. */
   const pausedKey={},pausedName={};reg.filter(t=>t.paused).forEach(t=>{if(t.key)pausedKey[t.key]=1;if(t.name)pausedName[norm(t.name)]=1;});
-  const [loaded,portalRes]=await Promise.all([
+  const [loaded,portalRes,allotRes]=await Promise.all([
     Promise.all(active.map(async tr=>{const [trk,st,rdy]=await Promise.all([loadTracker(tr),fetchKey(tr.key),rtKey(tr.key)?fetchKey(rtKey(tr.key)):Promise.resolve({reached:false,data:null})]);return {tr,trk,st,rdy};})),
-    fetchKey('client-portal-v1')
+    fetchKey('client-portal-v1'),
+    fetchKey('sabel-allotments-v1')
   ]);
+  /* Hours per task: the internal allotments store (team-only key, written by the work ledger's
+     allotments.py from the hours sheets, internal builds and accepted proposals). Hours never go
+     on the client tracker keys, because clients' browsers load those (Richard, 3 Dec 2026). */
+  const AL=(((allotRes&&allotRes.data)||{}).trackers)||{};
+  const alH=(k,cid)=>{const x=((AL[k]||{}).tasks||{})[cid];return x&&typeof x.hrs==='number'&&x.hrs>0?x.hrs:null;};
   /* Client type (Build, Migration, ...) from the Internal Ops master record, by tracker key and by name. */
   const ty={key:{},name:{}};
   (((portalRes&&portalRes.data)||{}).clients||[]).forEach(c=>{if(!c||!c.type)return;if(c.trackerKey)ty.key[c.trackerKey]=c.type;if(c.name)ty.name[squashName(c.name)]=c.type;});
@@ -1465,7 +1471,7 @@ async function loadAll(){
         }
         tasks.push({id:tr.key+':'+cid,key:tr.key,cid,pid,pillar:trk.pillars[pid]||pid,title:t.t,owner:who(t.o),lead:who(t.lead||''),
           status:stt[cid]||t.s||'Pending',start:dt.start,end:dt.end,late:dt.late,wk:dt.wk||0,wkEnd:dt.wkEnd||0,
-          est:t.hrs||null,desc:t.desc||'',bg:t.notes||'',card:cn[cid]||'',tip:t.tip||'',link:t.link||cl[cid]||'',
+          est:t.hrs||alH(tr.key,cid)||null,desc:t.desc||'',bg:t.notes||'',card:cn[cid]||'',tip:t.tip||'',link:t.link||cl[cid]||'',
           log:Array.isArray(t.log)?t.log:[],sub,stages,
           milestone:t.kind==='milestone',doneAt:t.doneAt||'',form:t.form||'',feeds:Array.isArray(t.feeds)?t.feeds:null,ph:t.ph===2?2:0});
       });
