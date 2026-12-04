@@ -5,43 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Sabel Internal Ops</title>
+<style id="sabel-brand-fallback">/* Sabel brand 1.1.0 fallback: generated from assets/brand/tokens.json; the hosted brand.css below wins when it loads. */
+:root{--bg:#0B0B0C;--panel:#131315;--panel2:#191A1D;--line:#26262A;--ink:#ECEAE8;--mut:#A09A98;--dim:#6E6968;--red:#E10600;--redsoft:#FF7A70;--client:#8A8A92;--clientsoft:#C9C9D0;--live:#22C55E;--c-proc:#FF7A6B;--c-conn:#6FB4FF;--c-know:#5EE0A1;--c-attr:#B79CFF;--c-flow:#7FD8E6;--c-conf:#C9C3BD;--c-disc:#FBBF24;--c-shop:#5EEAD4;--red-06:rgba(225,6,0,.06);--red-12:rgba(225,6,0,.12);--red-16:rgba(225,6,0,.16);--red-30:rgba(225,6,0,.30);--panel-gradient:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));--panel-gradient-red:linear-gradient(180deg,rgba(225,6,0,.16),rgba(255,255,255,.02));--hairline:rgba(255,255,255,.09);--tl-kickoff:var(--red);--tl-design:var(--red);--tl-build:var(--c-conf);--tl-integration:var(--c-conn);--tl-knowledge:var(--c-know);--tl-migration:var(--c-attr);--tl-client-gate:var(--client);--tl-go-live:var(--live);--font-sans:"Plus Jakarta Sans", Arial, sans-serif;--font-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;}
+button,input,select,textarea{font-family:inherit}
+:root:not([data-theme="dark"]){--bg:#FFFFFF;--panel:#F7F6F5;--panel2:#EFEDEB;--line:#E3E0DD;--ink:#161514;--mut:#5E5856;--dim:#8A8482;--red:#E10600;--redsoft:#B3261E;--client:#6B6B73;--clientsoft:#8A8A92;--live:#16A34A;--panel-gradient:linear-gradient(180deg,rgba(0,0,0,.03),rgba(0,0,0,.01));--panel-gradient-red:linear-gradient(180deg,rgba(225,6,0,.08),rgba(0,0,0,.01));--hairline:rgba(0,0,0,.08);}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B0B0C;--panel:#131315;--panel2:#191A1D;--line:#26262A;--ink:#ECEAE8;--mut:#A09A98;--dim:#6E6968;--red:#E10600;--redsoft:#FF7A70;--client:#8A8A92;--clientsoft:#C9C9D0;--live:#22C55E;--c-proc:#FF7A6B;--c-conn:#6FB4FF;--c-know:#5EE0A1;--c-attr:#B79CFF;--c-flow:#7FD8E6;--c-conf:#C9C3BD;--c-disc:#FBBF24;--c-shop:#5EEAD4;--red-06:rgba(225,6,0,.06);--red-12:rgba(225,6,0,.12);--red-16:rgba(225,6,0,.16);--red-30:rgba(225,6,0,.30);--panel-gradient:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));--panel-gradient-red:linear-gradient(180deg,rgba(225,6,0,.16),rgba(255,255,255,.02));--hairline:rgba(255,255,255,.09);--tl-kickoff:var(--red);--tl-design:var(--red);--tl-build:var(--c-conf);--tl-integration:var(--c-conn);--tl-knowledge:var(--c-know);--tl-migration:var(--c-attr);--tl-client-gate:var(--client);--tl-go-live:var(--live);--font-sans:"Plus Jakarta Sans", Arial, sans-serif;--font-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;}}
+:root[data-theme="dark"]{--bg:#0B0B0C;--panel:#131315;--panel2:#191A1D;--line:#26262A;--ink:#ECEAE8;--mut:#A09A98;--dim:#6E6968;--red:#E10600;--redsoft:#FF7A70;--client:#8A8A92;--clientsoft:#C9C9D0;--live:#22C55E;--c-proc:#FF7A6B;--c-conn:#6FB4FF;--c-know:#5EE0A1;--c-attr:#B79CFF;--c-flow:#7FD8E6;--c-conf:#C9C3BD;--c-disc:#FBBF24;--c-shop:#5EEAD4;--red-06:rgba(225,6,0,.06);--red-12:rgba(225,6,0,.12);--red-16:rgba(225,6,0,.16);--red-30:rgba(225,6,0,.30);--panel-gradient:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));--panel-gradient-red:linear-gradient(180deg,rgba(225,6,0,.16),rgba(255,255,255,.02));--hairline:rgba(255,255,255,.09);--tl-kickoff:var(--red);--tl-design:var(--red);--tl-build:var(--c-conf);--tl-integration:var(--c-conn);--tl-knowledge:var(--c-know);--tl-migration:var(--c-attr);--tl-client-gate:var(--client);--tl-go-live:var(--live);--font-sans:"Plus Jakarta Sans", Arial, sans-serif;--font-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;}
+</style>
+<link rel="stylesheet" id="sabel-brand-css" href="https://proposals.sabelcustomersuccess.com/brand/brand.css">
+<link rel="stylesheet" id="sabel-brand-fonts" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <script src="hub-auth.js" data-team></script>
 <script>
   try{ var t=localStorage.getItem('sabel-ops-theme'); if(t==='dark'||t==='light') document.documentElement.setAttribute('data-theme',t); }catch(e){}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap">
 <style>
 :root{
-  --ground:#F5F5F3; --surface:#FFFFFF; --sunk:#F1F2F3; --raise:#FAFAF9;
-  --ink:#14171A; --body:#3A4046; --muted:#6B7480; --faint:#9AA1AB;
-  --line:#E3E5E8; --line2:#D2D6DB;
-  --accent:#E10600; --accent-ink:#B80500; --accent-soft:#FDECEA;
-  --good:#15803D; --good-soft:#E7F4EC; --good-tint:#F4FAF6; --good-line:#CFE8D8; --warn:#B45309; --warn-soft:#FBF0E2; --warn-line:#F1D9B5; --info:#1D4ED8; --info-soft:#E8EEFB;
-  --mine:#FFF6F5; --shadow:0 1px 2px rgba(20,23,26,.05),0 4px 14px rgba(20,23,26,.04);
-  --display:'Archivo',"Helvetica Neue",Arial,sans-serif; --text:'Source Sans 3',"Helvetica Neue",Arial,sans-serif;
-  --logo-filter:none;
+  --ground:var(--bg); --surface:var(--panel); --sunk:var(--panel2); --raise:var(--panel2); --body:color-mix(in srgb,var(--ink) 80%,var(--mut)); --muted:var(--mut); --faint:var(--dim); --line2:color-mix(in srgb,var(--line) 60%,var(--dim)); --accent:var(--red); --accent-ink:var(--redsoft); --accent-soft:var(--red-12); --good:var(--live); --good-soft:color-mix(in srgb,var(--live) 12%,transparent); --good-tint:color-mix(in srgb,var(--live) 7%,transparent); --good-line:color-mix(in srgb,var(--live) 30%,transparent); --warn:#B45309; --warn-soft:#FBF0E2; --warn-line:#F1D9B5; --info:#1D4ED8; --info-soft:#E8EEFB; --mine:var(--red-06); --shadow:0 1px 2px rgba(20,23,26,.05),0 4px 14px rgba(20,23,26,.04); --display:var(--font-sans); --text:var(--font-sans); --logo-filter:none;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --ground:#0E1012; --surface:#15181B; --sunk:#1C2024; --raise:#181B1F;
-    --ink:#F2F3F5; --body:#C5CBD3; --muted:#8C95A1; --faint:#646C77;
-    --line:#262B31; --line2:#343A42;
-    --accent:#FF4D40; --accent-ink:#FF6B60; --accent-soft:rgba(255,77,64,.14);
-    --good:#4ADE80; --good-soft:rgba(74,222,128,.12); --good-tint:rgba(74,222,128,.07); --good-line:rgba(74,222,128,.3); --warn:#F5A524; --warn-soft:rgba(245,165,36,.13); --warn-line:rgba(245,165,36,.32); --info:#7AA2FF; --info-soft:rgba(122,162,255,.13);
-    --mine:rgba(255,77,64,.07); --shadow:0 1px 2px rgba(0,0,0,.4);
-    --logo-filter:brightness(0) invert(1);
-  }
+  --warn:var(--c-disc); --warn-soft:color-mix(in srgb,var(--c-disc) 13%,transparent); --warn-line:color-mix(in srgb,var(--c-disc) 32%,transparent); --info:var(--c-conn); --info-soft:color-mix(in srgb,var(--c-conn) 13%,transparent); --shadow:0 1px 2px rgba(0,0,0,.4); --logo-filter:brightness(0) invert(1);
+}
 }
 :root[data-theme="dark"]{
-  --ground:#0E1012; --surface:#15181B; --sunk:#1C2024; --raise:#181B1F;
-  --ink:#F2F3F5; --body:#C5CBD3; --muted:#8C95A1; --faint:#646C77;
-  --line:#262B31; --line2:#343A42;
-  --accent:#FF4D40; --accent-ink:#FF6B60; --accent-soft:rgba(255,77,64,.14);
-  --good:#4ADE80; --good-soft:rgba(74,222,128,.12); --good-tint:rgba(74,222,128,.07); --good-line:rgba(74,222,128,.3); --warn:#F5A524; --warn-soft:rgba(245,165,36,.13); --warn-line:rgba(245,165,36,.32); --info:#7AA2FF; --info-soft:rgba(122,162,255,.13);
-  --mine:rgba(255,77,64,.07); --shadow:0 1px 2px rgba(0,0,0,.4);
-  --logo-filter:brightness(0) invert(1);
+  --warn:var(--c-disc); --warn-soft:color-mix(in srgb,var(--c-disc) 13%,transparent); --warn-line:color-mix(in srgb,var(--c-disc) 32%,transparent); --info:var(--c-conn); --info-soft:color-mix(in srgb,var(--c-conn) 13%,transparent); --shadow:0 1px 2px rgba(0,0,0,.4); --logo-filter:brightness(0) invert(1);
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -477,7 +466,7 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px 16
 .help table{border-collapse:collapse;width:100%;font-size:13.5px;margin:4px 0 8px}
 .help th,.help td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}
 .help th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;border-top:0}
-.help code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--sunk);padding:1px 5px;border-radius:4px;color:var(--ink)}
+.help code{font-family:var(--font-mono);font-size:12.5px;background:var(--sunk);padding:1px 5px;border-radius:4px;color:var(--ink)}
 .help b{color:var(--ink)}
 .changes{display:grid;gap:2px;padding:4px 16px 12px}
 .changes div{display:grid;grid-template-columns:62px 60px 1fr;gap:8px;font-size:12.5px;color:var(--body)}
@@ -514,12 +503,12 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px 16
 .brow select.tsel{width:100%;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:6px;padding:3px 6px;cursor:pointer}
 .brow .stg{display:inline-block;font-size:11px;font-weight:600;border-radius:5px;padding:1px 7px;background:var(--sunk);color:var(--body);white-space:nowrap}
 .brow .gld{font-weight:700;color:var(--ink);font-size:13.5px}
-.brow .cnt{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;font-weight:700}
+.brow .cnt{font-family:var(--font-mono);font-size:12.5px;font-weight:700}
 .brow .cnt.red{color:var(--accent)} .brow .cnt.amb{color:var(--warn)} .brow .cnt.grn{color:var(--good)} .brow .cnt.grey{color:var(--muted)}
 .brow .prog{display:flex;align-items:center;gap:9px}
 .brow .prog .bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:block}
 .brow .prog .bar i{display:block;height:100%}
-.brow .prog .pt{font-family:ui-monospace,Menlo,monospace;font-size:12px;width:76px;white-space:nowrap}
+.brow .prog .pt{font-family:var(--font-mono);font-size:12px;width:76px;white-space:nowrap}
 .brow .prog .pt b{color:var(--ink)} .brow .prog .pt span{color:var(--muted)}
 .brow .open{display:flex;flex-wrap:wrap;gap:4px}
 .brow .oc{font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;white-space:nowrap}

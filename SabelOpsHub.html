@@ -4,32 +4,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Sabel Ops Hub</title>
+<style id="sabel-brand-fallback">/* Sabel brand 1.1.0 fallback: generated from assets/brand/tokens.json; the hosted brand.css below wins when it loads. */
+:root{--bg:#0B0B0C;--panel:#131315;--panel2:#191A1D;--line:#26262A;--ink:#ECEAE8;--mut:#A09A98;--dim:#6E6968;--red:#E10600;--redsoft:#FF7A70;--client:#8A8A92;--clientsoft:#C9C9D0;--live:#22C55E;--c-proc:#FF7A6B;--c-conn:#6FB4FF;--c-know:#5EE0A1;--c-attr:#B79CFF;--c-flow:#7FD8E6;--c-conf:#C9C3BD;--c-disc:#FBBF24;--c-shop:#5EEAD4;--red-06:rgba(225,6,0,.06);--red-12:rgba(225,6,0,.12);--red-16:rgba(225,6,0,.16);--red-30:rgba(225,6,0,.30);--panel-gradient:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));--panel-gradient-red:linear-gradient(180deg,rgba(225,6,0,.16),rgba(255,255,255,.02));--hairline:rgba(255,255,255,.09);--tl-kickoff:var(--red);--tl-design:var(--red);--tl-build:var(--c-conf);--tl-integration:var(--c-conn);--tl-knowledge:var(--c-know);--tl-migration:var(--c-attr);--tl-client-gate:var(--client);--tl-go-live:var(--live);--font-sans:"Plus Jakarta Sans", Arial, sans-serif;--font-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;}
+button,input,select,textarea{font-family:inherit}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#FFFFFF;--panel:#F7F6F5;--panel2:#EFEDEB;--line:#E3E0DD;--ink:#161514;--mut:#5E5856;--dim:#8A8482;--red:#E10600;--redsoft:#B3261E;--client:#6B6B73;--clientsoft:#8A8A92;--live:#16A34A;--panel-gradient:linear-gradient(180deg,rgba(0,0,0,.03),rgba(0,0,0,.01));--panel-gradient-red:linear-gradient(180deg,rgba(225,6,0,.08),rgba(0,0,0,.01));--hairline:rgba(0,0,0,.08);}}
+:root[data-theme="light"]{--bg:#FFFFFF;--panel:#F7F6F5;--panel2:#EFEDEB;--line:#E3E0DD;--ink:#161514;--mut:#5E5856;--dim:#8A8482;--red:#E10600;--redsoft:#B3261E;--client:#6B6B73;--clientsoft:#8A8A92;--live:#16A34A;--panel-gradient:linear-gradient(180deg,rgba(0,0,0,.03),rgba(0,0,0,.01));--panel-gradient-red:linear-gradient(180deg,rgba(225,6,0,.08),rgba(0,0,0,.01));--hairline:rgba(0,0,0,.08);}
+</style>
+<link rel="stylesheet" id="sabel-brand-css" href="https://proposals.sabelcustomersuccess.com/brand/brand.css">
+<link rel="stylesheet" id="sabel-brand-fonts" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
   :root{
-    --bg:#0B0B0C; --card:#0F1113; --card2:#141618; --card3:#191C20; --card4:#1E2228;
-    --w:#FFFFFF; --red:#E10600; --redDim:rgba(225,6,0,0.15); --body:#E2E8F0;
-    --muted:#94A3B8; --border:#2A3547; --border2:#1A2232; --mono:#64748B;
-    --green:#4ADE80; --blue:#60A5FA; --navbg:rgba(11,11,12,0.92); --logo:none;
-  }
+  --card:var(--panel); --card2:var(--panel); --card3:var(--panel2); --card4:var(--line); --w:var(--ink); --redDim:var(--red-16); --body:var(--ink); --muted:var(--mut); --border:var(--line); --border2:var(--hairline); --mono:var(--dim); --green:var(--live); --blue:var(--c-conn); --navbg:color-mix(in srgb,var(--bg) 92%,transparent); --logo:none;
+}
   /* Light theme: same key as Internal Ops (sabel-ops-theme), so the shell and the tabs agree. Follows the OS when unset. */
   @media (prefers-color-scheme: light){
     :root:not([data-theme="dark"]){
-      --bg:#F5F5F3; --card:#FFFFFF; --card2:#F1F2F3; --card3:#E9EBEE; --card4:#E3E5E8;
-      --w:#14171A; --redDim:rgba(225,6,0,0.08); --body:#3A4046; --muted:#6B7480; --border:#D2D6DB; --border2:#E3E5E8; --mono:#8C95A1;
-      --green:#15803D; --blue:#1D4ED8; --navbg:rgba(245,245,243,0.92); --logo:brightness(0);
-    }
+  --redDim:rgba(225,6,0,0.08); --blue:#1D4ED8; --logo:brightness(0);
+}
   }
   :root[data-theme="light"]{
-    --bg:#F5F5F3; --card:#FFFFFF; --card2:#F1F2F3; --card3:#E9EBEE; --card4:#E3E5E8;
-    --w:#14171A; --redDim:rgba(225,6,0,0.08); --body:#3A4046; --muted:#6B7480; --border:#D2D6DB; --border2:#E3E5E8; --mono:#8C95A1;
-    --green:#15803D; --blue:#1D4ED8; --navbg:rgba(245,245,243,0.92); --logo:brightness(0);
-  }
+  --redDim:rgba(225,6,0,0.08); --blue:#1D4ED8; --logo:brightness(0);
+}
   .home-head img{filter:var(--logo);}
   .theme{margin-left:12px;padding:5px 10px;border-radius:5px;font-size:11px;font-weight:700;color:var(--muted);background:transparent;border:1px solid var(--border2);cursor:pointer;}
   .theme:hover{color:var(--w);border-color:var(--border);}
   *{margin:0;padding:0;box-sizing:border-box;}
   html,body{height:100%;}
-  body{background:var(--bg);color:var(--body);font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+  body{background:var(--bg);color:var(--body);font-family:var(--font-sans);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
 
   /* faint red centre line — Sabel signature */
   #shell{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;}
@@ -64,7 +65,7 @@
   .pillar h2{font-size:17px;font-weight:700;color:var(--w);letter-spacing:0.01em;}
   .pillar .sub{font-size:11px;letter-spacing:0.04em;color:var(--mono);text-transform:uppercase;margin-top:4px;}
   .pillar p{font-size:12.5px;line-height:1.6;color:var(--muted);margin-top:14px;min-height:52px;}
-  .pillar .go{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:11px;font-weight:700;letter-spacing:0.05em;color:#FCA5A5;text-transform:uppercase;}
+  .pillar .go{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:11px;font-weight:700;letter-spacing:0.05em;color:var(--redsoft);text-transform:uppercase;}
   .pillar:hover .go{color:#fff;}
   .pillar .go .arrow{transition:transform .18s;}
   .pillar:hover .go .arrow{transform:translateX(4px);}
