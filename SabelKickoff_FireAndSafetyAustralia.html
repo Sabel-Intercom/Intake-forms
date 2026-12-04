@@ -276,11 +276,11 @@ ul.heard li{margin-bottom:6px}
      #admin  Sabel admin panel (exports, copy link)
    Submit alert: RFI_KEYS in sabel-webhook api/tracker.js.
    ===================================================================== */
-const BUILD_V='202612030003';
+const BUILD_V='202612040001';
 const API='https://sabel-webhook.vercel.app/api/tracker';
 const qs=new URLSearchParams(location.search);
 const CLIENT='Fire and Safety Australia';
-const AGREED_NOTE='<ul class="heard"> <li><strong>This is a trial of Fin, led by Intercom,</strong> to see how well it handles your website enquiries on top of the Salesforce setup Fluent Group is building.</li> <li><strong>Two use cases are in view.</strong> First, Fin answers general website questions from your content and passes anything it cannot answer to your customer service team as a Service Cloud case. Second, when someone wants to book a course, Fin collects their details and creates a Salesforce lead.</li> <li><strong>Website visitors do not log in,</strong> so Fin would ask for contact details before passing anything on. For course leads a phone number matters, because your team usually calls first.</li> <li><strong>Course leads currently go to Chloe,</strong> who calls first and follows up by email. Leads may go to BDMs rather than the customer service team.</li> <li><strong>K&amp;D would swap the current website chatbot for the Fin Messenger.</strong></li> <li><strong>Course documents sit in SharePoint,</strong> which cannot be connected to Fin directly, so they would be sent to us and kept up to date by hand.</li> <li><strong>Service Cloud is planned to go live next week,</strong> and your customer service team was due to move into Salesforce in mid January, possibly sooner. There is a skeleton team over Christmas.</li> <li><strong>Still open:</strong> how leads are routed, how members of the public are stored in Salesforce, the course documents, your enquiry volumes, and the timeline for building and testing.</li> <li><strong>We will work with you by email.</strong></li> </ul>';
+const AGREED_NOTE='<ul class="heard"> <li><strong>This is a trial of Fin, led by Intercom,</strong> to see how well it handles your website enquiries on top of the Salesforce setup Fluent Group is building.</li> <li><strong>Two use cases are in view.</strong> First, Fin answers general website questions from your website content and any documents you share. If it cannot answer, it checks with the customer and tries again, then passes the enquiry to your customer service team as a Service Cloud case. Second, when someone shows interest in booking, such as asking about prices or course dates, Fin collects their details and creates a Salesforce lead.</li> <li><strong>Website visitors do not log in,</strong> so Fin would ask for contact details before passing anything on. For course leads that means first name, last name, email and phone, with phone to be confirmed as required or optional. Your team usually calls first.</li> <li><strong>Course leads currently go to Chloe,</strong> who calls first and follows up by email. Leads Fin creates would follow your existing routing to the BDMs, and Fin cases and leads would be reportable separately.</li> <li><strong>KND would swap the current website chatbot for the Fin Messenger.</strong></li> <li><strong>Course documents sit in SharePoint,</strong> which cannot be connected to Fin directly, so you would confirm which folder can be shared and send the documents to Chris. Later updates would be made in Fin.</li> <li><strong>Service Cloud testing is planned for the week of 7 December, with admin go-live before Christmas,</strong> and your customer service team was due to move into Salesforce in mid January, possibly sooner. There is a skeleton team over Christmas.</li> <li><strong>Still open:</strong> what counts as a lead and which details Fin collects, confirming lead routing, how members of the public are stored in Salesforce, the course documents, your enquiry volumes, and the timeline for building and testing.</li> <li><strong>We will work with you by email,</strong> with a 30-minute check-in on 9 or 10 December to confirm lead data and routing and plan testing.</li> </ul>';
 const SLUG='fsa';
 const KEY='fsa-tracker-v1';
 const ADMIN=location.hash.replace('#','')==='admin';
@@ -301,7 +301,7 @@ const ALL_SECTIONS=[
  {id:'you',n:'',t:'Contributors',
   desc:'Who is filling in this form? Please add at least one name and email address, so we know who to come back to with questions.',
   table:{key:'contributors',req:1,keep:2,add:'+ Add another contributor',cols:[['name','Name'],['email','Email address']]}},
- {id:'agreed',n:'',t:'What we understand so far',desc:'Our notes from the kick-off call on Wednesday 2 December 2026. Please correct anything we have wrong. The points marked as open are what this form is mainly here to answer.',
+ {id:'agreed',n:'',t:'What we understand so far',desc:'Our notes from the kick-off call on Wednesday 2 December 2026 and Dan\'s follow-up email. Please correct anything we have wrong. The points marked as open are what this form is mainly here to answer.',
   note:AGREED_NOTE,
   fields:[
    {id:'agreed_ok',l:'Does this match your understanding?',ty:'pills',opts:['Yes, confirmed','Needs changes'],who:'Vass'},
@@ -337,7 +337,12 @@ const ALL_SECTIONS=[
    {id:'lead_volume',l:'Roughly how many course enquiries or leads a month?',ty:'text',full:1,ph:'Best guess, and how many come through the website',who:'Janine',first:1},
    {id:'lead_mix',l:'What kinds of course enquiry do you get?',ty:'textarea',full:1,ph:'e.g. one person booking a public course, a business booking a group, on-site training, refresher training. Rough share of each helps.',who:'Janine'},
    {id:'lead_owner',l:'Who follows up leads today, and when does a lead go to a BDM instead?',ty:'textarea',full:1,who:'Janine',first:1,hint:'Filled in from the call. Please confirm or correct'},
-   {id:'lead_routing',l:'Are the lead routing rules in Salesforce decided?',ty:'pills',full:1,opts:['Yes, set up already','Decided, not built yet','Still being worked out','Not sure'],who:'Vass',first:1,hint:'On the call this was still to be figured out'},
+   {id:'lead_triggers',l:'What should make Fin treat someone as a lead?',ty:'textarea',full:1,ph:'e.g. asking about prices, the next course dates, group bookings or on-site training. Tell us too if any of these should not count as a lead.',who:'Janine',first:1},
+   {id:'_lead_fields',l:'Which details should Fin collect for a lead?',ty:'checks',who:'Janine',first:1,opts:[
+     ['lf_first','First name'],['lf_last','Last name'],['lf_email','Email'],['lf_phone','Phone'],['lf_course','Course of interest'],['lf_location','Location or state'],['lf_group','Number of people'],['lf_company','Company name'],['lf_date','Preferred dates'],['lf_other','Other (add a note)']]},
+   {id:'lead_phone',l:'Should a phone number be required?',ty:'pills',full:1,opts:['Required','Optional','Not sure, let us talk it through'],who:'Janine',first:1,hint:'Dan\'s follow-up email has phone as optional. On the call we heard your team usually calls first'},
+   {id:'lead_required',l:'Are any other details required, and how does each map to a field in Salesforce?',ty:'textarea',full:1,opt:1,ph:'e.g. company name is required for business enquiries',who:'Janine / Salesforce team'},
+   {id:'lead_routing',l:'Are the lead routing rules in Salesforce decided?',ty:'pills',full:1,opts:['Yes, set up already','Decided, not built yet','Still being worked out','Not sure'],who:'Vass',first:1,hint:'Fin-created leads would follow your existing routing to the BDMs. We plan to confirm this at the check-in next week'},
    {id:'lead_routing_detail',l:'What do the rules depend on?',ty:'textarea',full:1,opt:1,ph:'e.g. state, business or individual, course type, group size',who:'Janine'},
    {id:'lead_book',l:'How do people book a course today?',ty:'pills',full:1,opts:['Online, directly on the website','Online for public courses, by quote for businesses','Always through our team','Not sure'],who:'Janine'},
    {id:'lead_booking_system',l:'What system holds course dates, places and bookings?',ty:'text',full:1,ph:'e.g. a booking platform, a learning management system, Salesforce',who:'Janine'},
@@ -352,7 +357,7 @@ const ALL_SECTIONS=[
   fields:[
    {id:'sf_scope',l:'What is Fluent Group setting up in Salesforce, and what is already live?',ty:'textarea',full:1,ph:'e.g. Service Cloud for cases, Sales Cloud for leads, email-to-case, assignment rules',who:'Salesforce team',first:1},
    {id:'sf_edition',l:'Salesforce edition and products',ty:'text',full:1,ph:'e.g. Service Cloud Enterprise, Sales Cloud Enterprise',who:'Salesforce team',first:1},
-   {id:'sf_live',l:'Date Service Cloud goes live',ty:'text',ph:'e.g. Wednesday 9 December',who:'Salesforce team',first:1},
+   {id:'sf_live',l:'Date Service Cloud goes live',ty:'text',ph:'e.g. Friday 18 December',who:'Salesforce team',hint:'We understand testing is planned for next week, with admin go-live before Christmas',first:1},
    {id:'sf_sandbox',l:'Is there a Salesforce sandbox Fin could be tested against?',ty:'pills',full:1,opts:['Yes, available now','Yes, but not until Service Cloud is live','No, production only','Not sure'],who:'Salesforce team',first:1},
    {id:'sf_cases',l:'How will cases be set up?',ty:'textarea',full:1,ph:'Queues, case categories, required fields, and whether any of it is still changing',who:'Salesforce team'},
    {id:'sf_accounts',l:'How are members of the public stored in Salesforce?',ty:'pills',full:1,opts:['Person Accounts','Contacts under a business account','Leads until they book','Still being decided','Not sure'],who:'Salesforce team',hint:'On the call we heard person accounts are not used for public enquiries yet'},
@@ -367,8 +372,9 @@ const ALL_SECTIONS=[
      ['kb_w_site','Website'],['kb_w_sp','SharePoint'],['kb_w_docs','PDFs or Word documents'],['kb_w_lms','A learning management system'],['kb_w_heads','In people\'s heads'],['kb_w_other','Other (add a note)']]},
    {id:'kb_current',l:'How current is the course information on the website?',ty:'pills',full:1,opts:['Fully up to date','Mostly, a few pages are out of date','Patchy, needs a review','Not sure'],who:'Janine',first:1},
    {id:'kb_volume',l:'Roughly how many courses and website pages are there?',ty:'text',full:1,ph:'e.g. 60 courses, about 200 pages',who:'Janine'},
-   {id:'kb_docs_available',l:'Is there a set of course documents outside the website you are happy to share?',ty:'pills',full:1,opts:['Yes, ready to send','Yes, but it needs tidying first','Still checking internally','No, website content only'],who:'Vass',first:1,hint:'On the call you mentioned checking whether a clean version of the course document folder can be shared'},
+   {id:'kb_docs_available',l:'Is there a set of course documents outside the website you are happy to share?',ty:'pills',full:1,opts:['Yes, ready to send','Yes, but it needs tidying first','Still checking internally','No, website content only'],who:'Vass',first:1,hint:'You were confirming which SharePoint folder your QID team is happy to share'},
    {id:'kb_docs_detail',l:'What is in them, who owns them, and how often do they change?',ty:'textarea',full:1,opt:1,ph:'Changes made in SharePoint do not reach Fin by themselves, so we need to plan how updates get to it.',who:'Janine'},
+   {id:'kb_docs_who',l:'Which folder will be shared, who will send the documents to Chris, and by when?',ty:'text',full:1,opt:1,ph:'Folder, name and date',who:'Vass'},
    {id:'kb_owner',l:'Who keeps the website content up to date, and how often?',ty:'text',full:1,ph:'e.g. marketing, monthly',who:'Vass'},
    {id:'kb_rules',l:'Are there rules about what you can say publicly?',ty:'textarea',full:1,opt:1,ph:'e.g. accreditation or regulator wording, compliance advice you cannot give, pricing you do not publish',who:'Vass / Janine'}
  ]},
@@ -388,6 +394,7 @@ const ALL_SECTIONS=[
    {id:'goal_why',l:'Why now? What prompted you to look at Fin?',ty:'textarea',full:1,ph:'e.g. moving to Salesforce, out-of-hours enquiries, team capacity, replacing the current chatbot',who:'Vass',first:1},
    {id:'success_def',l:'At the end of the trial, what would you need to see to call it a success?',ty:'textarea',full:1,ph:'e.g. Fin answers most general questions correctly, every lead arrives in Salesforce with a phone number, the team trusts the handover',who:'Vass',first:1},
    {id:'success_numbers',l:'Numbers you would like to see',ty:'textarea',ph:'e.g. share of questions answered without the team, leads created per week',who:'Vass / Janine'},
+   {id:'success_labels',l:'How should cases and leads created by Fin be labelled in Salesforce, so you can report on them separately?',ty:'textarea',full:1,ph:'e.g. a lead source of Fin, a case origin of Fin. Tell us if you already have a naming standard.',who:'Salesforce team'},
    {id:'success_reporting',l:'Reporting you would like during the trial',ty:'textarea',ph:'e.g. weekly count of Fin cases and leads, top unanswered questions',who:'Janine'},
    {id:'decision',l:'Who decides what happens after the trial, and by when?',ty:'text',full:1,ph:'Name and date',who:'Vass'},
    {id:'budget',l:'Is there a budget or a limit on effort we should plan within?',ty:'textarea',full:1,opt:1,ph:'Helps us recommend what fits in the trial and what to leave for later',who:'Vass'}
@@ -398,6 +405,7 @@ const ALL_SECTIONS=[
    {id:'date_cs_in_sf',l:'Date your customer service team starts working cases in Salesforce',ty:'text',ph:'e.g. Monday 14 December, or mid January',who:'Vass / Janine',first:1,hint:'On the call this was mid January, possibly brought forward to before Christmas'},
    {id:'date_golive',l:'When would you like Fin live on your website?',ty:'text',ph:'e.g. before Christmas, or a date',who:'Vass',first:1},
    {id:'date_fixed',l:'Is that date fixed, or would you rather go later and get it right?',ty:'pills',full:1,opts:['Fixed, it needs to be live by then','Preferred, but we can move it','Flexible'],who:'Vass',first:1},
+   {id:'date_messenger',l:'When can KND swap the current website chatbot for the Fin Messenger, and how much notice do they need?',ty:'text',full:1,ph:'e.g. any weekday with a week of notice',who:'Vass'},
    {id:'xmas_dates',l:'Office closure and skeleton-staff dates over Christmas and New Year',ty:'text',full:1,ph:'e.g. closed 24 December to 4 January, skeleton team until 11 January',who:'Vass',first:1},
    {id:'xmas_cover',l:'Who would pick up Fin cases and course leads during that period?',ty:'text',full:1,ph:'Names, or tell us nobody will',who:'Janine',hint:'On the call we heard some BDMs will be around'},
    {id:'test_avail',l:'Who can test Fin, and when are they available?',ty:'textarea',full:1,ph:'Names and the days they could spend on it',who:'Janine',first:1},
@@ -405,9 +413,10 @@ const ALL_SECTIONS=[
    {id:'privacy',l:'Privacy, security or data requirements we should know about',ty:'textarea',full:1,opt:1,ph:'e.g. where data is stored, privacy policy wording, IT security review',who:'Vass'},
    {id:'dates_notes',l:'Notes on timing',ty:'textarea',full:1,opt:1}
  ]},
- {id:'together',n:'9',t:'Working together',desc:'We will keep everything on email, as agreed on the call.',
+ {id:'together',n:'9',t:'Working together',desc:'We will keep day-to-day questions on email, as agreed on the call.',
   fields:[
-   {id:'comms_checkin',l:'Would a short check-in call help?',ty:'pills',full:1,opts:['Yes, once a week','Only when something needs a decision','Email only'],who:'Vass'},
+   {id:'comms_first',l:'Dan suggested a 30-minute check-in next week to confirm lead data and routing and plan testing. Which day suits?',ty:'pills',full:1,opts:['Wednesday 9 December','Thursday 10 December','Either','Neither'],who:'Vass'},
+   {id:'comms_checkin',l:'After that, would a regular check-in call help?',ty:'pills',full:1,opts:['Yes, once a week','Only when something needs a decision','Email only'],who:'Vass'},
    {id:'comms_times',l:'Days or times that suit',ty:'text',full:1,opt:1,ph:'e.g. Tuesday and Thursday mornings, Sydney time',who:'Vass'},
    {id:'additional_notes',l:'Anything else we should know, or questions for us?',ty:'textarea',full:1,opt:1,ph:'Other tools, edge cases, team context'}
  ]}
@@ -736,6 +745,7 @@ function renderStatic(){
   await load();
   if(!hadState){
     F.lead_owner='Course leads are currently forwarded to Chloe, who usually calls first and follows up by email. Some may go to BDMs.';
+    F.lf_first=true;F.lf_last=true;F.lf_email=true;F.lf_phone=true;
     F.fw_faq=true;F.fw_case=true;F.fw_lead=true;
     F.kb_w_site=true;F.kb_w_sp=true;
     T.people=[
@@ -743,13 +753,13 @@ function renderStatic(){
       {role:'General Manager, Training',name:'Janine Gurney',email:'janine.gurney@fsaus.com.au',notes:''},
       {role:'Customer service team lead',name:'',email:'',notes:'Whose team works the cases Fin creates'},
       {role:'Course lead follow-up',name:'Chloe',email:'',notes:'From the call, please add her surname and email'},
-      {role:'Website provider (K&D)',name:'',email:'',notes:''},
-      {role:'Course documents owner',name:'',email:'',notes:'Who can supply course documents'},
+      {role:'Website provider (KND)',name:'',email:'',notes:''},
+      {role:'Course documents owner',name:'',email:'',notes:'Someone in the QID team? Who can supply course documents'},
       {role:'Day-to-day contact for Sabel',name:'',email:'',notes:'Who we email with quick questions'}];
     T.systems=[
-      {system:'Salesforce Service Cloud',use:'Customer service cases',contact:'Fluent Group',notes:'Going live next week'},
+      {system:'Salesforce Service Cloud',use:'Customer service cases',contact:'Fluent Group',notes:'Testing week of 7 December, admin go-live before Christmas'},
       {system:'Salesforce leads',use:'Course enquiries',contact:'Fluent Group',notes:''},
-      {system:'Website',use:'Course information and the current chatbot',contact:'K&D',notes:''},
+      {system:'Website',use:'Course information and the current chatbot',contact:'KND',notes:''},
       {system:'Current website chatbot',use:'',contact:'',notes:'Product name?'},
       {system:'SharePoint',use:'Course documents',contact:'',notes:''},
       {system:'Customer service email inbox',use:'',contact:'',notes:''},
