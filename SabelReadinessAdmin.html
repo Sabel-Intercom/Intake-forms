@@ -148,7 +148,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const show=(...ids)=>['auth','listview','detail'].forEach(i=>$(i).classList.toggle('hide',!ids.includes(i)));
 
 async function api(qs){
-  const r=await fetch(API+'?token='+encodeURIComponent(token)+(qs||''));
+  const r=await fetch(API+(qs?'?'+qs.replace(/^&/,''):''),{headers:{'X-Readiness-Token':token}});
   if(r.status===401) throw new Error('That token was not accepted.');
   if(r.status===503) throw new Error('READINESS_ADMIN_TOKEN is not set on the Vercel project yet.');
   if(!r.ok) throw new Error('Could not reach the endpoint (HTTP '+r.status+').');
@@ -411,7 +411,7 @@ $('rm').addEventListener('click',async()=>{
   if(armed!==current.id){ armed=current.id; b.textContent='Click again to remove'; setTimeout(()=>{ if(armed===current.id){armed=null;b.textContent='Remove';} },4000); return; }
   armed=null; b.disabled=true;
   try{
-    const r=await fetch(API+'?token='+encodeURIComponent(token)+'&id='+encodeURIComponent(current.id),{method:'DELETE'});
+    const r=await fetch(API+'?id='+encodeURIComponent(current.id),{method:'DELETE',headers:{'X-Readiness-Token':token}});
     if(!r.ok) throw new Error('Could not remove (HTTP '+r.status+').');
     b.textContent='Remove'; b.disabled=false; load();
   }catch(e){ alert(e.message); b.textContent='Remove'; b.disabled=false; }
