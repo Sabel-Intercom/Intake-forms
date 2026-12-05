@@ -4,12 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cirqul Project Tracker · Sabel</title>
+<style id="sabel-brand-fallback">/* Sabel brand 1.2.0 fallback: generated from assets/brand/tokens.json; the hosted brand.css below wins when it loads. */
+:root{--bg:#0B0B0C;--panel:#131315;--panel2:#191A1D;--line:#26262A;--ink:#ECEAE8;--mut:#A09A98;--dim:#6E6968;--red:#E10600;--redsoft:#FF7A70;--client:#8A8A92;--clientsoft:#C9C9D0;--live:#22C55E;--c-proc:#FF7A6B;--c-conn:#6FB4FF;--c-know:#5EE0A1;--c-attr:#B79CFF;--c-flow:#7FD8E6;--c-conf:#C9C3BD;--c-disc:#FBBF24;--c-shop:#5EEAD4;--red-06:rgba(225,6,0,.06);--red-12:rgba(225,6,0,.12);--red-16:rgba(225,6,0,.16);--red-30:rgba(225,6,0,.30);--panel-gradient:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));--panel-gradient-red:linear-gradient(180deg,rgba(225,6,0,.16),rgba(255,255,255,.02));--hairline:rgba(255,255,255,.09);--tl-kickoff:var(--red);--tl-design:var(--c-disc);--tl-build:var(--c-conf);--tl-integration:var(--c-conn);--tl-knowledge:var(--c-know);--tl-migration:var(--c-attr);--tl-client-gate:var(--client);--tl-go-live:var(--live);--font-sans:"Plus Jakarta Sans", Arial, sans-serif;--font-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;}
+button,input,select,textarea{font-family:inherit}
+html.light{--bg:#FFFFFF;--panel:#F7F6F5;--panel2:#EFEDEB;--line:#E3E0DD;--ink:#161514;--mut:#5E5856;--dim:#8A8482;--red:#E10600;--redsoft:#B3261E;--client:#6B6B73;--clientsoft:#8A8A92;--live:#16A34A;--panel-gradient:linear-gradient(180deg,rgba(0,0,0,.03),rgba(0,0,0,.01));--panel-gradient-red:linear-gradient(180deg,rgba(225,6,0,.08),rgba(0,0,0,.01));--hairline:rgba(0,0,0,.08);}
+</style>
+<link rel="stylesheet" id="sabel-brand-css" href="https://proposals.sabelcustomersuccess.com/brand/brand.css">
+<link rel="stylesheet" id="sabel-brand-fonts" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #0B0B0C; }
+    body { background: var(--bg); }
     #root { min-height: 100vh; }
     input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
   </style>
+<style id="sabel-brand-map">
+/* Sabel brand map (5 Dec 2026): the tracker tokens point at the brand vars. Dark only; html.light keeps its own --k values. */
+:root{--k0F1117:var(--bg);--k12151D:var(--bg);--k12151E:var(--bg);--k161B26:var(--panel);--k1E2433:var(--line);--k2A3145:var(--line);--k2A3547:var(--line);--k242A38:var(--panel2);--kE2E8F0:var(--ink);--kCBD5E1:var(--ink);--k94A3B8:var(--mut);--k64748B:color-mix(in srgb,var(--mut) 50%,var(--dim));--k475569:var(--dim);--k334155:color-mix(in srgb,var(--line) 60%,var(--dim));--k4ADE80:var(--live);--kF87171:var(--redsoft);--kFBBF24:var(--c-disc);--k60A5FA:var(--c-conn);--k38BDF8:var(--c-conn);--k34D399:var(--live);--kF2F4F8:var(--ink);--kC9CFDA:var(--ink);--kA7AFBE:var(--mut);--k8B93A3:color-mix(in srgb,var(--mut) 50%,var(--dim));--k5F6878:var(--dim);--k12161F:var(--bg);--k1A2030:var(--panel2);--kFF4D45:var(--red);--kFFB3AF:var(--redsoft);--kC084FC:var(--c-attr);--kA78BFA:var(--c-attr);--k2DD4BF:var(--c-shop);--sd-slate:var(--panel2);--sd-slateline:var(--line);--sd-amber:var(--c-disc);--sd-blue:var(--c-conn);--sd-green:var(--live);--sd-red:var(--red);--sd-redsoft:var(--redsoft);--hh-fade:color-mix(in srgb,var(--bg) 60%,transparent);}
+.sd-ruler .c.gl{background:var(--live)}
+.sd-ruler .lab span.gl{color:var(--live)}
+.sd-leg i[style*="--sd-red"]{background:var(--live)!important}
+.sd-chip.red{background:color-mix(in srgb,var(--live) 12%,transparent);border-color:color-mix(in srgb,var(--live) 40%,transparent);color:var(--live)}
+.fl-state.golive{background:var(--live);color:var(--bg)}
+html.light .fl-state.golive{color:#fff}
+</style>
+<style id="sabel-brand-legacy">/* old React tracker: inline fonts -> brand fonts */
+body,#root{font-family:var(--font-sans)}
+#root [style*="Helvetica"]{font-family:var(--font-sans)!important}
+#root [style*="Courier"],#root [style*="monospace"]{font-family:var(--font-mono)!important}
+</style>
 </head>
 <body>
   <div id="root"></div>

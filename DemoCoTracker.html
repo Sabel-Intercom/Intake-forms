@@ -4,13 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sabel × Demo Co · Client hub</title>
+<style id="sabel-brand-fallback">/* Sabel brand 1.2.0 fallback: generated from assets/brand/tokens.json; the hosted brand.css below wins when it loads. */
+:root{--bg:#0B0B0C;--panel:#131315;--panel2:#191A1D;--line:#26262A;--ink:#ECEAE8;--mut:#A09A98;--dim:#6E6968;--red:#E10600;--redsoft:#FF7A70;--client:#8A8A92;--clientsoft:#C9C9D0;--live:#22C55E;--c-proc:#FF7A6B;--c-conn:#6FB4FF;--c-know:#5EE0A1;--c-attr:#B79CFF;--c-flow:#7FD8E6;--c-conf:#C9C3BD;--c-disc:#FBBF24;--c-shop:#5EEAD4;--red-06:rgba(225,6,0,.06);--red-12:rgba(225,6,0,.12);--red-16:rgba(225,6,0,.16);--red-30:rgba(225,6,0,.30);--panel-gradient:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));--panel-gradient-red:linear-gradient(180deg,rgba(225,6,0,.16),rgba(255,255,255,.02));--hairline:rgba(255,255,255,.09);--tl-kickoff:var(--red);--tl-design:var(--c-disc);--tl-build:var(--c-conf);--tl-integration:var(--c-conn);--tl-knowledge:var(--c-know);--tl-migration:var(--c-attr);--tl-client-gate:var(--client);--tl-go-live:var(--live);--font-sans:"Plus Jakarta Sans", Arial, sans-serif;--font-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;}
+button,input,select,textarea{font-family:inherit}
+html.light{--bg:#FFFFFF;--panel:#F7F6F5;--panel2:#EFEDEB;--line:#E3E0DD;--ink:#161514;--mut:#5E5856;--dim:#8A8482;--red:#E10600;--redsoft:#B3261E;--client:#6B6B73;--clientsoft:#8A8A92;--live:#16A34A;--panel-gradient:linear-gradient(180deg,rgba(0,0,0,.03),rgba(0,0,0,.01));--panel-gradient-red:linear-gradient(180deg,rgba(225,6,0,.08),rgba(0,0,0,.01));--hairline:rgba(0,0,0,.08);}
+</style>
+<link rel="stylesheet" id="sabel-brand-css" href="https://proposals.sabelcustomersuccess.com/brand/brand.css">
+<link rel="stylesheet" id="sabel-brand-fonts" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <style>
-:root{--k0F1117:#0F1117;--k12151D:#12151D;--k12151E:#12151E;--k161B26:#161B26;--k1E2433:#1E2433;--k2A3145:#2A3145;--k2A3547:#2A3547;--k242A38:#242A38;--kE2E8F0:#E2E8F0;--kCBD5E1:#CBD5E1;--k94A3B8:#94A3B8;--k64748B:#64748B;--k475569:#475569;--k334155:#334155;--k4ADE80:#4ADE80;--kF87171:#F87171;--kFBBF24:#FBBF24;--k60A5FA:#60A5FA;--kFB923C:#FB923C;--kC084FC:#C084FC;--kA78BFA:#A78BFA;--k2DD4BF:#2DD4BF;--k38BDF8:#38BDF8;--k34D399:#34D399;}
+:root{--k0F1117:var(--bg);--k12151D:var(--bg);--k12151E:var(--bg);--k161B26:var(--panel);--k1E2433:var(--line);--k2A3145:var(--line);--k2A3547:var(--line);--k242A38:var(--panel2);--kE2E8F0:var(--ink);--kCBD5E1:var(--ink);--k94A3B8:var(--mut);--k64748B:color-mix(in srgb,var(--mut) 50%,var(--dim));--k475569:var(--dim);--k334155:color-mix(in srgb,var(--line) 60%,var(--dim));--k4ADE80:var(--live);--kF87171:var(--redsoft);--kFBBF24:var(--c-disc);--k60A5FA:var(--c-conn);--kFB923C:#FB923C;--kC084FC:var(--c-attr);--kA78BFA:var(--c-attr);--k2DD4BF:var(--c-shop);--k38BDF8:var(--c-conn);--k34D399:var(--live);}
 html.light{--k0F1117:#F4F5F7;--k12151D:#FFFFFF;--k12151E:#FFFFFF;--k161B26:#FFFFFF;--k1E2433:#E4E7EC;--k2A3145:#D0D5DD;--k2A3547:#D0D5DD;--k242A38:#EEF0F4;--kE2E8F0:#101828;--kCBD5E1:#344054;--k94A3B8:#475467;--k64748B:#667085;--k475569:#7A8699;--k334155:#B9C0CC;--k4ADE80:#15803D;--kF87171:#DC2626;--kFBBF24:#B45309;--k60A5FA:#2563EB;--kFB923C:#C2410C;--kC084FC:#9333EA;--kA78BFA:#7C3AED;--k2DD4BF:#0F766E;--k38BDF8:#0284C7;--k34D399:#047857;}
 
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--k0F1117);color:var(--kE2E8F0);min-height:100vh}
+body{font-family:var(--font-sans);background:var(--k0F1117);color:var(--kE2E8F0);min-height:100vh}
 .pw{display:grid;grid-template-columns:176px 1fr;min-height:100vh}
 /* Sidebar is pinned and scrolls on its own, so the footer nav (Go-live
    checklist, Out of scope, exports) is always reachable. Without this the
@@ -56,18 +63,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .col-drop{border:2px dashed rgba(96,165,250,.45)!important;background:rgba(96,165,250,.04)!important;border-radius:10px!important}
 .card-dragging{opacity:.35!important}
 .add-task-btn{display:flex;align-items:center;gap:6px;width:100%;padding:8px 10px;background:transparent;border:1px dashed var(--k1E2433);border-radius:8px;color:var(--k475569);font-size:12px;font-family:inherit;cursor:pointer;transition:all .15s;margin-top:6px}
-.add-task-btn:hover{border-color:#3B82F6;color:var(--k60A5FA);background:rgba(59,130,246,.05)}
+.add-task-btn:hover{border-color:var(--c-conn);color:var(--k60A5FA);background:rgba(59,130,246,.05)}
 .task-expand{border-top:1px solid var(--k1E2433);padding:12px;background:var(--k0F1117);display:none}
 .task-expand textarea,.task-expand input{width:100%;font-size:12px;color:var(--kE2E8F0);background:var(--k161B26);border:1px solid var(--k2A3145);border-radius:6px;padding:7px 10px;font-family:inherit;line-height:1.5;outline:none}
 .task-expand textarea{resize:vertical}
-.task-expand textarea:focus,.task-expand input:focus{border-color:#3B82F6}
+.task-expand textarea:focus,.task-expand input:focus{border-color:var(--c-conn)}
 .task-expand label{font-size:11px;font-weight:500;color:var(--k94A3B8);display:block;margin-bottom:4px}
 /* Comments: a short thread on every task card (see the Comments block in the JS) */
 .cmt-chip{display:inline-flex;align-items:center;gap:4px;background:transparent;border:1px solid var(--k2A3145);color:var(--k64748B);font:inherit;font-size:10.5px;border-radius:10px;padding:1px 8px;cursor:pointer;position:relative;flex-shrink:0}
 .cmt-chip i{font-size:12px}
 .cmt-chip:hover{color:var(--kE2E8F0);border-color:var(--k475569)}
 .cmt-chip.has{color:var(--kFBBF24);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
-.cmt-chip .dot{position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:#E10600}
+.cmt-chip .dot{position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--red)}
 .cmts{margin-bottom:10px}
 .cmt{background:var(--k12151D);border:1px solid var(--k1E2433);border-left:3px solid var(--k2A3145);border-radius:8px;padding:8px 10px;margin-top:6px}
 .cmt.client{border-left-color:var(--kFBBF24)}
@@ -90,7 +97,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .cmt-as a{color:var(--k60A5FA);text-decoration:none;margin-left:4px}
 .task-expand .cmt-act input{flex:0 1 180px;width:auto;margin-right:auto}
 .cmt-cancel{background:transparent;border:1px solid var(--k2A3145);color:var(--k94A3B8);font:inherit;font-size:11.5px;border-radius:6px;padding:6px 12px;cursor:pointer;margin-left:auto}
-.cmt-post{background:#E10600;border:none;color:#fff;font:inherit;font-size:11.5px;font-weight:500;border-radius:6px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;flex-shrink:0}
+.cmt-post{background:var(--red);border:none;color:#fff;font:inherit;font-size:11.5px;font-weight:500;border-radius:6px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;flex-shrink:0}
 .cmt-post i{font-size:13px}
 .cmt-post:hover{background:#C10500}
 .chk-btn{background:none;border:none;cursor:pointer;padding:0;flex-shrink:0;display:flex;align-items:flex-start;padding-top:1px}
@@ -100,7 +107,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .stat-bdg:hover{filter:brightness(1.15)}
 /* filter stat cards */
 .sc{border-radius:8px;padding:10px 12px;cursor:pointer;border:1px solid transparent;transition:all .15s;user-select:none;text-align:left;font-family:inherit;width:100%}
-.sc.f-on{background:var(--k161B26);border-color:var(--k1E2433)}.sc.f-on.active{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.4)}
+.sc.f-on{background:var(--k161B26);border-color:var(--k1E2433)}.sc.f-on.active{background:color-mix(in srgb,var(--live) 10%,transparent);border-color:color-mix(in srgb,var(--live) 40%,transparent)}
 .sc.f-att{background:var(--k161B26);border-color:var(--k1E2433)}.sc.f-att.active{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.4)}
 .sc.f-risk{background:var(--k161B26);border-color:var(--k1E2433)}.sc.f-risk.active{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.4)}
 .col-head{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;margin:0 0 8px;display:flex;align-items:center;gap:5px}
@@ -109,7 +116,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .empty-col{font-size:12px;color:var(--k334155);padding:20px 0;text-align:center}
 .ph-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ph-card{background:var(--k161B26);border:1px solid var(--k1E2433);border-radius:10px;padding:12px;cursor:pointer;transition:border-color .12s}
-.ph-card:hover{border-color:#3B82F6}
+.ph-card:hover{border-color:var(--c-conn)}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:.5rem}
 /* phase view top row: completion card beside the filter stat cards, to reduce scroll */
 .phase-top{display:grid;grid-template-columns:minmax(190px,1fr) 1.7fr;gap:1rem;align-items:stretch;margin-bottom:1rem}
@@ -138,7 +145,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
    and knob that slide, and a green fill when on (its default). */
 #hide-done-pill{display:flex;align-items:center;gap:9px;background:var(--k161B26);border:1px solid var(--k2A3145);border-radius:22px;color:var(--k94A3B8);font-size:12px;font-weight:500;font-family:inherit;padding:7px 14px;cursor:pointer;transition:all .15s;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 #hide-done-pill:hover{border-color:var(--k475569);color:var(--kCBD5E1)}
-#hide-done-pill.on{background:rgba(74,222,128,.14);border-color:rgba(74,222,128,.5);color:var(--k4ADE80)}
+#hide-done-pill.on{background:color-mix(in srgb,var(--live) 14%,transparent);border-color:color-mix(in srgb,var(--live) 50%,transparent);color:var(--k4ADE80)}
 #hide-done-pill .hd-sw{width:30px;height:17px;border-radius:10px;background:var(--k2A3145);position:relative;flex-shrink:0;transition:background .15s}
 #hide-done-pill.on .hd-sw{background:var(--k4ADE80)}
 #hide-done-pill .hd-sw::after{content:'';position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:var(--k94A3B8);transition:transform .15s,background .15s}
@@ -152,16 +159,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .hub-head img{height:32px;width:auto;margin-bottom:16px}
 .hub-head h1{font-size:28px;font-weight:800;letter-spacing:-.01em;color:var(--kE2E8F0)}
 .hub-head p{font-size:13px;color:var(--k94A3B8);margin-top:10px}
-.hub-when{font-size:12.5px;color:var(--k94A3B8);margin-top:12px}.hub-when b{color:#E10600}
-.hub-line{width:46px;height:2px;background:#E10600;margin:18px auto 0;border-radius:2px;box-shadow:0 0 14px rgba(225,6,0,.5)}
+.hub-when{font-size:12.5px;color:var(--k94A3B8);margin-top:12px}.hub-when b{color:var(--red)}
+.hub-line{width:46px;height:2px;background:var(--red);margin:18px auto 0;border-radius:2px;box-shadow:0 0 14px rgba(225,6,0,.5)}
 .hub-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
 .hub-card{position:relative;text-align:left;background:linear-gradient(160deg,var(--k161B26),var(--k12151D));border:1px solid var(--k1E2433);border-radius:14px;padding:26px 24px 22px;cursor:pointer;transition:.18s;font-family:inherit;color:inherit}
-.hub-card:hover{border-color:#E10600;transform:translateY(-3px);box-shadow:0 14px 40px rgba(0,0,0,.25),0 0 26px rgba(225,6,0,.08)}
-.hub-ico{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:21px;color:#E10600;background:rgba(225,6,0,.12);border:1px solid rgba(225,6,0,.35);margin-bottom:16px}
+.hub-card:hover{border-color:var(--red);transform:translateY(-3px);box-shadow:0 14px 40px rgba(0,0,0,.25),0 0 26px rgba(225,6,0,.08)}
+.hub-ico{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:21px;color:var(--red);background:rgba(225,6,0,.12);border:1px solid rgba(225,6,0,.35);margin-bottom:16px}
 .hub-card h2{font-size:17px;font-weight:700;color:var(--kE2E8F0)}
 .hub-sub{font-size:10.5px;letter-spacing:.05em;color:var(--k64748B);text-transform:uppercase;margin-top:4px}
 .hub-card p{font-size:12.5px;line-height:1.6;color:var(--k94A3B8);margin-top:12px;min-height:40px}
-.hub-go{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:11px;font-weight:700;letter-spacing:.05em;color:#E10600;text-transform:uppercase}
+.hub-go{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--red);text-transform:uppercase}
 .hub-arrow{transition:transform .18s}.hub-card:hover .hub-arrow{transform:translateX(4px)}
 .hub-badge{position:absolute;top:16px;right:16px;font-size:10px;font-weight:700;letter-spacing:.03em;padding:3px 9px;border-radius:20px;background:var(--k0F1117);border:1px solid var(--k2A3145)}
 .hub-foot{margin-top:34px;text-align:center;font-size:11px;color:var(--k64748B)}
@@ -173,7 +180,7 @@ html.light .sb,html.light #hide-done-pill,html.light #theme-btn{box-shadow:0 1px
 #form-host iframe{display:none;width:100%;height:calc(100vh - 250px);min-height:560px;border:1px solid var(--k1E2433);border-radius:12px;background:#fff}
 #form-host iframe.on{display:block}
 .fm-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;border-radius:12px;padding:3px 10px;border:1px solid var(--k2A3145);color:var(--k94A3B8);background:var(--k12151D)}
-.fm-chip.done{color:var(--k4ADE80);border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.08)}
+.fm-chip.done{color:var(--k4ADE80);border-color:color-mix(in srgb,var(--live) 35%,transparent);background:color-mix(in srgb,var(--live) 8%,transparent)}
 /* Forms dock: sticky strip across the top of the main column. Right padding
    keeps it clear of the fixed Autosaved / theme / Hide completed controls. */
 #form-dock{display:none}
@@ -186,6 +193,16 @@ body.has-dock #form-dock{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
 #form-dock .fd-st{font-size:11px}
 #form-dock .fd-n{font-size:10px;font-weight:600;color:var(--k60A5FA);background:rgba(96,165,250,.12);border-radius:10px;padding:1px 7px}
 @media(max-width:700px){body.has-dock #form-dock{padding-right:130px}#form-dock .fd-st,#form-dock .fd-lab{display:none}}
+</style>
+<style id="sabel-brand-map">
+/* Sabel brand map (5 Dec 2026): the tracker tokens point at the brand vars. Dark only; html.light keeps its own --k values. */
+:root{--k0F1117:var(--bg);--k12151D:var(--bg);--k12151E:var(--bg);--k161B26:var(--panel);--k1E2433:var(--line);--k2A3145:var(--line);--k2A3547:var(--line);--k242A38:var(--panel2);--kE2E8F0:var(--ink);--kCBD5E1:var(--ink);--k94A3B8:var(--mut);--k64748B:color-mix(in srgb,var(--mut) 50%,var(--dim));--k475569:var(--dim);--k334155:color-mix(in srgb,var(--line) 60%,var(--dim));--k4ADE80:var(--live);--kF87171:var(--redsoft);--kFBBF24:var(--c-disc);--k60A5FA:var(--c-conn);--k38BDF8:var(--c-conn);--k34D399:var(--live);--kF2F4F8:var(--ink);--kC9CFDA:var(--ink);--kA7AFBE:var(--mut);--k8B93A3:color-mix(in srgb,var(--mut) 50%,var(--dim));--k5F6878:var(--dim);--k12161F:var(--bg);--k1A2030:var(--panel2);--kFF4D45:var(--red);--kFFB3AF:var(--redsoft);--kC084FC:var(--c-attr);--kA78BFA:var(--c-attr);--k2DD4BF:var(--c-shop);--sd-slate:var(--panel2);--sd-slateline:var(--line);--sd-amber:var(--c-disc);--sd-blue:var(--c-conn);--sd-green:var(--live);--sd-red:var(--red);--sd-redsoft:var(--redsoft);--hh-fade:color-mix(in srgb,var(--bg) 60%,transparent);}
+.sd-ruler .c.gl{background:var(--live)}
+.sd-ruler .lab span.gl{color:var(--live)}
+.sd-leg i[style*="--sd-red"]{background:var(--live)!important}
+.sd-chip.red{background:color-mix(in srgb,var(--live) 12%,transparent);border-color:color-mix(in srgb,var(--live) 40%,transparent);color:var(--live)}
+.fl-state.golive{background:var(--live);color:var(--bg)}
+html.light .fl-state.golive{color:#fff}
 </style>
 </head>
 <body>
