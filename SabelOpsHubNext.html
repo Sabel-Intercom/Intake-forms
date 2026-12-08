@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sabel Ops Hub (new)</title>
+<meta name="robots" content="noindex">
+<script src="hub-auth.js" data-team></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap">
+<style>
+/* Layout idea: fixed sidebar of six places, one calm column of content, state shown as pills and bars. Tokens are the live hub's. */
+:root{
+  --ground:#F5F5F3; --surface:#FFFFFF; --sunk:#F1F2F3; --raise:#FAFAF9;
+  --ink:#14171A; --body:#3A4046; --muted:#6B7480; --faint:#9AA1AB;
+  --line:#E3E5E8; --line2:#D2D6DB;
+  --accent:#E10600; --accent-ink:#B80500; --accent-soft:#FDECEA;
+  --good:#15803D; --good-soft:#E7F4EC; --warn:#B45309; --warn-soft:#FBF0E2; --info:#1D4ED8; --info-soft:#E8EEFB;
+  --shadow:0 1px 2px rgba(20,23,26,.05),0 4px 14px rgba(20,23,26,.04);
+  --display:'Archivo',"Helvetica Neue",Arial,sans-serif; --text:'Source Sans 3',"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ground:#0E1012; --surface:#15181B; --sunk:#1C2024; --raise:#181B1F;
+    --ink:#F2F3F5; --body:#C5CBD3; --muted:#8C95A1; --faint:#646C77;
+    --line:#262B31; --line2:#343A42;
+    --accent:#FF4D40; --accent-ink:#FF6B60; --accent-soft:rgba(255,77,64,.14);
+    --good:#4ADE80; --good-soft:rgba(74,222,128,.12); --warn:#F5A524; --warn-soft:rgba(245,165,36,.13); --info:#7AA2FF; --info-soft:rgba(122,162,255,.13);
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ground:#0E1012; --surface:#15181B; --sunk:#1C2024; --raise:#181B1F;
+  --ink:#F2F3F5; --body:#C5CBD3; --muted:#8C95A1; --faint:#646C77;
+  --line:#262B31; --line2:#343A42;
+  --accent:#FF4D40; --accent-ink:#FF6B60; --accent-soft:rgba(255,77,64,.14);
+  --good:#4ADE80; --good-soft:rgba(74,222,128,.12); --warn:#F5A524; --warn-soft:rgba(245,165,36,.13); --info:#7AA2FF; --info-soft:rgba(122,162,255,.13);
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--body);font-family:var(--text);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--info)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:var(--display);color:var(--ink);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:24px;font-weight:700}
+h2{font-size:16px;font-weight:700}
+h3{font-size:14px;font-weight:600}
+p{margin:0}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)} .small{font-size:13px} .num{font-variant-numeric:tabular-nums}
+
+.app{display:grid;grid-template-columns:216px minmax(0,1fr);height:100%}
+.side{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:18px;padding:18px 12px;overflow:auto}
+.brand{font-family:var(--display);font-weight:800;color:var(--ink);font-size:16px;padding:0 8px;display:flex;align-items:center;gap:8px;white-space:nowrap;flex:none}
+.brand i{width:9px;height:9px;border-radius:50%;background:var(--accent);display:block}
+.brand span{font-weight:500;color:var(--muted)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:none;padding:8px 10px;border-radius:7px;text-align:left;cursor:pointer;font-weight:500;color:var(--body)}
+.nav button:hover{background:var(--sunk)}
+.nav button[aria-current="page"]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.count{font-size:12px;font-weight:700;background:var(--accent);color:#fff;border-radius:10px;padding:0 7px;line-height:18px}
+.side .who{margin-top:auto;display:flex;flex-direction:column;gap:4px;padding:0 8px}
+.side select{width:100%}
+.main{overflow:auto;min-width:0}
+.mockbar{background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:600;padding:7px 24px;border-bottom:1px solid var(--line)}
+.page{max-width:1080px;margin:0 auto;padding:24px 24px 64px;display:flex;flex-direction:column;gap:22px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.head p{max-width:65ch}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+.card>header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.card .pad{padding:14px 16px}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:11px 16px;border-top:1px solid var(--line)}
+.rows .row:first-child{border-top:0}
+.row .grow{flex:1 1 260px;min-width:0}
+.row .t{color:var(--ink);font-weight:600}
+.stripe{width:4px;align-self:stretch;border-radius:2px;background:var(--line2);flex:none}
+.stripe.red{background:var(--accent)} .stripe.amber{background:var(--warn)} .stripe.blue{background:var(--info)} .stripe.green{background:var(--good)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:20px;background:var(--sunk);color:var(--body);white-space:nowrap}
+.pill.red{background:var(--accent-soft);color:var(--accent-ink)} .pill.amber{background:var(--warn-soft);color:var(--warn)}
+.pill.green{background:var(--good-soft);color:var(--good)} .pill.blue{background:var(--info-soft);color:var(--info)}
+.btn{border:1px solid var(--line2);background:var(--surface);border-radius:7px;padding:6px 12px;cursor:pointer;font-weight:600;color:var(--ink);white-space:nowrap}
+.btn:hover{background:var(--sunk)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-ink)}
+.btn.sm{padding:3px 10px;font-size:13px}
+.btn.link{border:0;background:none;color:var(--info);padding:0;font-weight:600}
+input[type=text],input[type=number],input[type=date],select,textarea{border:1px solid var(--line2);background:var(--surface);border-radius:7px;padding:6px 9px;min-width:0}
+.empty{padding:22px 16px;color:var(--muted);text-align:center}
+
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--raise)}
+td.r,th.r{text-align:right}
+
+.bar{height:8px;background:var(--sunk);border-radius:4px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;background:var(--good);border-radius:4px}
+.bar.amber i{background:var(--warn)} .bar.red i{background:var(--accent)}
+.hrs{display:flex;flex-direction:column;gap:3px;min-width:130px}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 22px}
+.fact b{display:block;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.fact.miss b{color:var(--warn)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;background:none;padding:9px 14px;cursor:pointer;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.gates{display:flex;flex-wrap:wrap;gap:6px}
+.gate{font-size:12px;font-weight:600;padding:3px 10px;border-radius:6px;background:var(--sunk);color:var(--muted)}
+.gate.done{background:var(--good-soft);color:var(--good)} .gate.now{background:var(--accent);color:#fff}
+
+.sign{display:flex;flex-direction:column}
+.sign .flags{display:flex;flex-direction:column;gap:6px;padding:12px 16px;background:var(--raise);border-bottom:1px solid var(--line)}
+.flag{display:flex;gap:8px;align-items:baseline;font-size:14px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px}
+.form label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
+.form input,.form select{font-size:15px;font-weight:400;color:var(--ink)}
+.form .missing input{border-color:var(--warn);background:var(--warn-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+
+.cl{color:var(--ink);font-weight:700}
+.cgrp{border-left:5px solid var(--line2)}
+.cgh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.cgn{font-size:18px}
+.inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.inline>input[type=text]{flex:1 1 220px}
+.star{border:0;background:none;cursor:pointer;font-size:18px;line-height:1;color:var(--faint);padding:2px 4px}
+.star.on{color:var(--warn)}
+.fzone{border-color:var(--warn)}
+.fzr{display:flex;align-items:stretch;border-top:1px solid var(--line)} .fzr:first-child{border-top:0} .fzr .trow{border-top:0}
+.fzn{flex:none;width:34px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;color:var(--warn);background:var(--warn-soft)}
+.note.warnb{border-color:var(--warn);background:var(--warn-soft)} .note.goodb{border-color:var(--good);background:var(--good-soft)}
+.kgrp{border-left:4px solid var(--line2);border-radius:6px;padding-left:6px;display:flex;flex-direction:column;gap:6px}
+.kgh{display:flex;justify-content:space-between;align-items:baseline;gap:6px;color:var(--ink);font-family:var(--display);font-size:13px;padding-top:2px}
+.row.late{background:var(--accent-soft)}
+.kcard.late{border-color:var(--accent);background:var(--accent-soft)}
+.note.decb{border-color:var(--info);background:var(--info-soft)}
+.statb{border:1px solid var(--line2);background:var(--surface);border-radius:20px;padding:3px 12px;cursor:pointer;font-weight:600;color:var(--body)}
+.statb b{color:var(--ink)} .statb.hot{border-color:var(--accent);color:var(--accent-ink)} .statb.hot b{color:var(--accent-ink)}
+.statb[aria-pressed="true"]{background:var(--ink);color:var(--ground);border-color:var(--ink)} .statb[aria-pressed="true"] b{color:var(--ground)}
+#task-dlg{width:min(760px,calc(100% - 32px));max-height:calc(100% - 48px)}
+.dlgh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px 12px}
+#task-dlg .editor{padding:14px 18px 18px;background:none}
+.trk{border:1px dashed var(--line2);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.trk b{color:var(--ink)} .trk ul{margin:2px 0 0;padding-left:18px}
+.weekgrid{display:grid;grid-template-columns:minmax(230px,290px) minmax(0,1fr);gap:12px;align-items:start}
+.unlist{display:flex;flex-direction:column;gap:10px;padding:10px;max-height:70vh;overflow:auto}
+.ctog{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;width:100%;border:0;background:none;padding:6px 2px;cursor:pointer;text-align:left}
+.ctog b{font-family:var(--display);font-size:15px;color:var(--ink);flex:1 1 auto}
+.ctog .chev{color:var(--muted);width:12px}
+.ctog:hover b{text-decoration:underline}
+.weekgrid .cols{grid-auto-columns:minmax(150px,1fr)}
+@media (max-width:900px){ .weekgrid{grid-template-columns:1fr} .unlist{max-height:none} }
+.racts{display:flex;gap:6px;align-items:center;flex:none}
+.kgh span{white-space:nowrap}
+.overc{color:var(--accent-ink);font-weight:700}
+.trow{border-top:1px solid var(--line)} .rows .trow:first-child{border-top:0} .trow>.row{border-top:0}
+.editor{padding:12px 16px 14px 34px;background:var(--raise);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.notes{display:flex;flex-direction:column;gap:6px}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+.seg{display:inline-flex;background:var(--sunk);border-radius:8px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:5px 14px;border-radius:6px;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:10px;overflow-x:auto;padding-bottom:6px;align-items:start}
+.col{background:var(--sunk);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:8px;min-height:140px}
+.col.today{outline:2px solid var(--accent-soft);outline-offset:-2px}
+.colhead{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:2px 4px;color:var(--ink)}
+.kcard{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:grab;font-size:14px;box-shadow:var(--shadow)}
+.kcard .t{color:var(--ink);font-weight:600}
+.kfoot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:6px}
+select.mini{font-size:12px;padding:2px 4px;max-width:110px}
+.pill.slk{background:#4A154B;color:#fff}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.flow div{flex:1 1 150px;background:var(--sunk);border-radius:8px;padding:10px 12px;font-size:14px}
+.flow div b{display:block;color:var(--ink)}
+.flow div.hub{background:var(--accent-soft)}
+pre{margin:0;background:var(--sunk);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.45;color:var(--ink)}
+ol.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:75ch}
+dialog{border:1px solid var(--line2);border-radius:12px;background:var(--surface);color:var(--body);padding:0;width:min(420px,calc(100% - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog form{display:flex;flex-direction:column;gap:12px;padding:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--ground);padding:8px 16px;border-radius:8px;font-weight:600;font-size:14px;z-index:9}
+
+@media (max-width:760px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .side{flex-direction:row;align-items:center;gap:10px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line)}
+  .nav{flex-direction:row}
+  .nav button{white-space:nowrap}
+  .side .who{margin:0;flex-direction:row;align-items:center;flex:none}
+  .side .who .eyebrow{display:none}
+  .page{padding:16px 16px 48px}
+  .mockbar{padding:7px 16px}
+}
+@media (prefers-reduced-motion:no-preference){ .bar i{transition:width .25s} }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><i></i>Sabel <span>Ops Hub · new</span></div>
+    <nav class="nav" id="nav" aria-label="Hub sections"></nav>
+    <div class="who">
+      <label class="eyebrow" for="who">Working as</label>
+      <select id="who"></select>
+    </div>
+  </aside>
+  <main class="main" id="main">
+    <div class="mockbar">Read-only preview on live data. Changes you make here are not saved and do not reach the trackers, the Task Hub or Slack. The current hub is unchanged.</div>
+    <div class="page" id="page"></div>
+  </main>
+</div>
+
+<dialog id="task-dlg" aria-labelledby="task-dlg-title">
+  <div class="dlgh"><div><h2 id="task-dlg-title"></h2><div class="small muted" id="task-dlg-sub"></div></div><button class="btn sm" data-act="dlgclose">Close</button></div>
+  <div id="task-dlg-body"></div>
+</dialog>
+
+<dialog id="done-dlg">
+  <form method="dialog" id="done-form">
+    <h2 id="done-title">Mark done</h2>
+    <p class="small muted" id="done-sub"></p>
+    <label class="small" for="done-hours">Hours this took</label>
+    <input type="number" id="done-hours" min="0" step="0.25" inputmode="decimal">
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn primary" value="ok">Mark done</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ---------- live data (read-only) ----------
+   This page reads the same stores the current hub reads and writes NOTHING.
+   Clients: client-portal-v1 (Internal Ops). Contract fields: the Notion projects feed, until
+   they are copied onto the client record. Tasks: each active client tracker, with the Task
+   Hub's own store (sabel-tasklist-v1) laid over it for notes, time, focus and week plans.
+   The loader follows SabelTaskHub.html loadAll() and project(). */
+const TODAY=(()=>{const d=new Date();d.setHours(0,0,0,0);return d;})();
+const today=()=>TODAY;
+const TEAM=["Nikki","Chris","Richard","Greg"];
+const GATES=["Discovery","Onboarding","Active","Offboarding","On hold"];
+const STATUSES=["Pending","In Progress","Blocked","Dependency","Complete"];
+let uidN=100; const uid=()=>"x"+(uidN++);
+const BASE=/^https?:$/.test(location.protocol)?location.origin+'/':'https://hubs.sabelcustomersuccess.com/';
+const API='https://sabel-webhook.vercel.app/api/tracker';
+const NOTION_URL='https://sabel-webhook.vercel.app/api/notion?kind=projects';
+const ALIAS={Gregory:'Greg'};
+const WHO_KEY='sabel-opsnext-who';
+
+const S = {
+  view:"home", who:"Nikki", clientId:null, ctab:"overview", taskWho:"Mine", taskSrc:"All", q:"", doneTask:null,
+  tview:"list", boardBy:"Status", openTask:null, addOpen:false, plan:{}, drag:null, focus:{}, cap:{}, flt:"", dlgTask:null, unOpen:{},
+  clients:[], signings:[], hubTasks:[], loaded:false, err:"", health:[], loadedAt:0
+};
+try{ const w=localStorage.getItem(WHO_KEY); if(TEAM.includes(w)) S.who=w; }catch(e){}
+
+function setStatus(t,s){ t.s=s; t.done=s==="Complete"; }
+const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
+const squashName=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const who=o=>{o=String(o||'').trim();return ALIAS[o]||o;};
+const isTeam=o=>TEAM.indexOf(who(o))>-1;
+const dOf=iso=>{const d=new Date(String(iso).slice(0,10)+'T00:00:00');return isNaN(d.getTime())?null:d;};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const MON3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const stamp=ms=>{ if(!ms) return ""; const d=new Date(typeof ms==="number"?ms:String(ms)); return isNaN(d)?String(ms):d.getDate()+" "+MON3[d.getMonth()]; };
+/* The working week shown in My week: this Monday to Friday (next week's when opened at a weekend). */
+const WEEK0=(()=>{const dw=TODAY.getDay(),mon=addD(TODAY,-((dw+6)%7));return dw===0||dw===6?addD(mon,7):mon;})();
+const DOW3=['Mon','Tue','Wed','Thu','Fri'];
+const DAYS=DOW3.map((d,i)=>d+" "+addD(WEEK0,i).getDate());
+const TODAY_IDX=Math.round((TODAY-WEEK0)/864e5);
+const WEEK_LABEL=WEEK0.getDate()+" "+['January','February','March','April','May','June','July','August','September','October','November','December'][WEEK0.getMonth()];
+
+/* A tracker file, read through /api/hub-file/ (a published hub's own address belongs to that
+   client's sign-in). Falls back to the plain address, which a local copy uses. */
+function hubFile(file){
+  var plain=function(){ return fetch(BASE+file,{cache:'no-store'}); };
+  return fetch(BASE+'api/hub-file/'+encodeURIComponent(file),{cache:'no-store'}).then(function(r){ return r.ok?r:plain(); },plain);
+}
+function balanced(src,from,open,close){
+  const i=src.indexOf(open,from);if(i<0)return '';
+  let depth=0,q='',e=false;
+  for(let j=i;j<src.length;j++){
+    const ch=src.charAt(j);
+    if(q){if(e)e=false;else if(ch==='\\')e=true;else if(ch===q)q='';continue;}
+    if(ch==='"'||ch==="'"||ch==='`'){q=ch;continue;}
+    if(ch===open)depth++;
+    else if(ch===close){depth--;if(!depth)return src.slice(i,j+1);}
+  }
+  return '';
+}
+/* Current builds write JSON; older ones a JS object literal. The source is our own tracker file. */
+function parseLit(src){
+  if(!src)return null;
+  try{return JSON.parse(src);}catch(e){}
+  try{return (new Function('return ('+src+');'))();}catch(e){}
+  return null;
+}
+const TRK={};
+async function loadTracker(tr){
+  if(TRK[tr.key])return TRK[tr.key];
+  const out={ok:false,week1:null,buildV:null,goLive:null,seed:null,weekStarts:null,pillars:{},order:[]};
+  try{
+    const r=await hubFile(tr.file);
+    if(r.ok){
+      const txt=await r.text();
+      const w1=txt.match(/WEEK1_START\s*=\s*['"]([\d-]{10})['"]/);
+      const bv=txt.match(/BUILD_V\s*=\s*['"]?(\d+)/);
+      const gl=txt.match(/GO_LIVE\s*=\s*['"]([\d-]{10})['"]/);
+      const tm=txt.match(/(?:const|var|let)\s+T\s*=\s*\{/);
+      const pm=txt.match(/(?:const|var|let)\s+P\s*=\s*\[/);
+      const wsm=txt.match(/WEEK_STARTS_DEFAULT\s*=\s*\{/);
+      out.ok=true;
+      out.week1=w1?w1[1]:null;out.buildV=bv?bv[1]:null;out.goLive=gl?gl[1]:null;
+      out.seed=tm?parseLit(balanced(txt,tm.index,'{','}')):null;
+      out.weekStarts=wsm?(parseLit(balanced(txt,wsm.index,'{','}'))||null):null;
+      const P=pm?parseLit(balanced(txt,pm.index,'[',']')):null;
+      (P||[]).forEach(p=>{if(p&&p.id){out.pillars[p.id]={name:p.l||p.id,h:Number(p.h)||0};out.order.push(p.id);}});
+    }
+  }catch(e){}
+  if(out.ok)TRK[tr.key]=out;
+  return out;
+}
+async function fetchKey(key){
+  try{
+    const r=await fetch(API+'?key='+encodeURIComponent(key)+'&_t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)return {reached:false,data:null};
+    const j=await r.json();
+    let d=j&&j.data; if(typeof d==='string'){ try{ d=JSON.parse(d); }catch(e){} }
+    return j&&j.ok?{reached:true,data:d}:{reached:false,data:null};
+  }catch(e){return {reached:false,data:null};}
+}
+function weekStart(n,w1,ws){
+  if(ws&&ws[n]){const d=dOf(ws[n]);if(d)return d;}
+  const d=dOf(w1);return d?addD(d,(n-1)*7):null;
+}
+const SKM={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+function skillDate(d){
+  const ms=String(d||'').match(/([A-Z][a-z]{2})\s*(\d{1,2})/g);if(!ms)return null;
+  const m=ms[ms.length-1].match(/([A-Z][a-z]{2})\s*(\d{1,2})/);
+  return SKM[m[1]]==null?null:new Date(today().getFullYear(),SKM[m[1]],+m[2]);
+}
+/* An exact date on the tracker beats its week; a week ends on its Friday. */
+function datesOf(t,trk,ws){
+  if(t.due){const b=new Date(((t.dueEnd&&t.dueEnd>t.due)?t.dueEnd:t.due)+'T00:00:00'); if(!isNaN(b))return b;}
+  if(t.week&&t.week>=1&&trk.week1){
+    const lw=weekStart((t.wkEnd&&t.wkEnd>t.week)?t.wkEnd:t.week,trk.week1,ws);
+    if(lw)return addD(lw,4);
+  }
+  return skillDate(t.d);
+}
+const ST_MAP={Done:'Complete',Completed:'Complete','Not Started':'Pending','Not started':'Pending','To do':'Pending','In progress':'In Progress'};
+const mapSt=s=>{ s=ST_MAP[s]||s||'Pending'; return STATUSES.includes(s)?s:'Pending'; };
+function sameClient(a,b){
+  const x=squashName(a), y=squashName(b);
+  if(!x||!y) return false;
+  if(x===y) return true;
+  return x.length>=4 && y.length>=4 && (x.startsWith(y)||y.startsWith(x));
+}
+
+/* Time logged on a task, in hours. A timer entry over 8 hours is a timer left running, so it is left out of the total and listed for checking (the Task Hub marks the same entries "long, check this"). */
+function usedOf(o,title,client){
+  let m=0;
+  (o.time||[]).forEach(e=>{ if(e.del) return; const n=+e.mins||0;
+    if(e.src==='timer'&&n>480){ S.longTimers.push({task:title,client:client,by:e.by||'',hours:Math.round(n/6)/10,end:e.end||0}); return; }
+    m+=n; });
+  return m/60;
+}
+
+async function loadLive(){
+  S.longTimers=[];
+  let reg;
+  try{ reg=await (await fetch(BASE+'trackers.json?_t='+Date.now(),{cache:'no-store'})).json(); }
+  catch(e){ S.err='Could not reach the list of client trackers (trackers.json). Check you are signed in, then reload.'; S.loaded=true; return render(); }
+  const active=reg.filter(t=>t.active&&t.key&&t.file&&!t.paused);
+  const [loaded,portalRes,ovRes,notionRes]=await Promise.all([
+    Promise.all(active.map(async tr=>{const [trk,st]=await Promise.all([loadTracker(tr),fetchKey(tr.key)]);return {tr,trk,st};})),
+    fetchKey('client-portal-v1'), fetchKey('sabel-tasklist-v1'),
+    fetch(NOTION_URL,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
+  ]);
+  const health=[];
+  if(!portalRes.reached){ S.err='Could not read the client records (client-portal-v1). Check you are signed in, then reload.'; S.loaded=true; return render(); }
+  const portal=((portalRes.data||{}).clients||[]).filter(c=>c&&c.name);
+  const notion=notionRes?(Array.isArray(notionRes)?notionRes:(notionRes.projects||notionRes.data||[])):[];
+  if(!notionRes) health.push('The contract details (Notion projects feed) could not be read, so contract fields are blank.');
+  const OV=(ovRes.reached&&ovRes.data)||{tasks:{},focus:{},reminders:{}};
+  if(!ovRes.reached) health.push('The Task Hub\'s own store could not be read, so notes, logged time and week plans are missing.');
+  const ovT=OV.tasks||{};
+
+  const notionFor=c=>{
+    if(c.hub&&c.hub.notionId){ const p=notion.find(p=>p.id===c.hub.notionId); if(p) return p; }
+    const x=String(c.name).trim().toLowerCase();
+    return notion.find(p=>String(p.name).trim().toLowerCase()===x)||notion.find(p=>squashName(p.name)===squashName(c.name))||null;
+  };
+  const mk=(c,tr)=>{
+    const n=(c&&notionFor(c))||(tr&&notion.find(p=>p.trackerKey===tr.key))||{}, hold=c&&c.hold&&c.hold.on&&['Complete','Outreach'].indexOf(c.stage)<0;
+    const hrs=parseFloat(n.hours||(c&&c.hours)||(tr&&tr.sowHours)||0)||0;
+    return { id:(c&&c.id)||('trk:'+tr.key), name:(c&&c.name)||tr.name, type:(c&&c.type)||'', stage:hold?'On hold':((c&&c.stage)||'Active'), hold:hold?c.hold:null,
+      lead:(c&&c.owner)||'', goLive:(c&&c.goLiveDate)||'', contact:{name:(c&&c.contactName)||n.contact||'', role:n.contactRole||'', email:(c&&c.contactEmail)||''},
+      signed:(c&&c.signedDate)||n.signed||'', start:n.contractStart||'', source:n.signedSource||'', delivered:c&&c.partner==='flownetic'?'Flownetic':'Sabel', tier:(c&&c.tier)||'',
+      contract:hrs, migration:parseFloat(n.migrationHours)||0, migFlag:n.migration||'', hoursNote:n.hoursNote||'', scope:n.scope||'',
+      docs:{sow:n.sabelDoc||'', isow:n.intercomSow||'', drive:(c&&c.hub&&c.hub.driveUrl)||''},
+      tracker:tr?tr.file.replace(/\.html$/,''):'', trackerUrl:tr?BASE+tr.file:'', opsUrl:c&&c.id?BASE+'SabelInternalOps.html#c='+encodeURIComponent(c.id):'', notionUrl:n.url||'',
+      slack:(c&&c.slackChannel)||'', pillars:[], hasRecord:!!c, hasNotion:!!n.id };
+  };
+  const clients=[], byKey={};
+  const portalFor=tr=>portal.find(c=>c.trackerKey===tr.key)||portal.find(c=>squashName(c.name)===squashName(tr.name))||null;
+  loaded.forEach(L=>{ const c=portalFor(L.tr), rec=mk(c,L.tr); rec._pc=c; clients.push(rec); byKey[L.tr.key]=rec; });
+  portal.filter(c=>['Discovery','Onboarding','Active','Offboarding'].indexOf(c.stage)>-1 && !clients.some(r=>r._pc===c)).forEach(c=>clients.push(mk(c,null)));
+
+  const plan={};
+  loaded.forEach(({tr,trk,st})=>{
+    const c=byKey[tr.key];
+    if(c.hold) return;                                   // on hold in Internal Ops: no tasks, as in the Task Hub
+    if(!st.reached){ health.push(tr.name+': saved progress could not be read, so its tasks are left out.'); return; }
+    const saved=st.data;
+    if(Array.isArray(saved)||(saved&&Array.isArray(saved.phases))){ health.push(tr.name+': an older tracker format this page does not read yet.'); return; }
+    const rebuilt=!!(trk.buildV&&saved&&saved.buildV!==undefined&&String(saved.buildV)!==String(trk.buildV));
+    let data=saved;
+    if(trk.seed&&(!saved||rebuilt)){
+      data={taskData:trk.seed,statuses:{},weekStarts:trk.weekStarts||{},goLive:trk.goLive||''};
+      if(rebuilt) health.push(tr.name+': the tracker page has been rebuilt since progress was last saved, so the plan as built is shown.');
+    }
+    if(!data||!data.taskData){ health.push(tr.name+': no plan found on the tracker.'); return; }
+    if(!c.goLive) c.goLive=data.goLive||trk.goLive||'';
+    const ws=Object.assign({},trk.weekStarts||{},data.weekStarts||{}), stt=data.statuses||{}, cn=data.notes||{};
+    const pids=trk.order.filter(p=>data.taskData[p]).concat(Object.keys(data.taskData).filter(p=>trk.order.indexOf(p)<0));
+    pids.forEach(pid=>{
+      const pinfo=trk.pillars[pid]||{name:pid,h:0};
+      const P={id:pid,name:pinfo.name,alloc:pinfo.h,tasks:[],client:[]};
+      ((data.taskData[pid]||{}).sabel||[]).forEach((t,i)=>{
+        if(!t||t.parked) return;                           // parked = out of scope, never a to-do
+        const cid=pid+'-s-'+i, id=tr.key+':'+cid, o=ovT[id]||{}, base=mapSt(stt[cid]||t.s);
+        let s=base, parked=null;
+        if(o.status){
+          const reached=!!o.wrote&&o.wrote===o.status;
+          const moved=reached?base!==o.status:(o.base!==undefined&&base!==mapSt(o.base)&&base!==o.wrote&&base!==o.status);
+          if(!moved){
+            if(o.status==='Parked'){ s='Blocked'; const pk=o.parked||{}; parked={by:pk.by||'', at:stamp(pk.askedAt), q:pk.question||''}; }
+            else s=mapSt(o.status);
+            if(o.status==='Blocked'&&o.flagged&&base!=='Blocked') s='Pending';
+          }
+        }
+        if(!parked&&o.back&&s!=='Complete') parked={by:t.o||'', at:stamp(o.back.at), q:'', a:'See the notes below.'};
+        let owner=who(t.o);
+        if(t.phases&&t.phases.length){ const ai=t.phases.findIndex(p=>!((p.sub||[]).length>0&&p.sub.every(x=>x.s==='Complete'))); const cur=t.phases[ai]; if(cur&&isTeam(cur.o)) owner=who(cur.o); }
+        const end=datesOf(t,trk,ws);
+        const notes=(o.notes||[]).filter(n=>!n.del&&n.txt).map(n=>({by:n.by,at:stamp(n.at),txt:n.txt}));
+        const tlog=(Array.isArray(t.log)?t.log:[]).filter(n=>n&&n.txt).map(n=>({by:n.by||'',at:stamp(n.at),txt:n.txt}));
+        if(cn[cid]) tlog.unshift({by:'Card note',at:'',txt:String(cn[cid])});
+        const used=usedOf(o,t.t,c.name);
+        const task={id, t:t.t, who:owner, est:Number(t.hrs)||0, used:Math.round(used*100)/100, due:end?isoOf(end):'', s, done:s==='Complete', notes, dec:[], tlog,
+          about:t.desc||t.tip||'', run:Object.keys(o.run||{}).some(p=>o.run[p]&&o.run[p].start>0), parked, staged:!!(t.phases&&t.phases.length)};
+        P.tasks.push(task);
+        if(o.plan&&o.plan.day&&o.plan.day!=='list'){ const d=dOf(o.plan.day); if(d){ const ix=Math.round((d-WEEK0)/864e5); if(ix>=0&&ix<5&&!task.done) plan[id]=ix; } }
+      });
+      ((data.taskData[pid]||{}).client||[]).forEach((t,i)=>{
+        if(!t||t.parked) return;
+        const cid=pid+'-c-'+i, end=datesOf(t,trk,ws);
+        P.client.push({id:tr.key+':'+cid, t:t.t, who:t.o||tr.name, due:end?isoOf(end):'', s:mapSt(stt[cid]||t.s)});
+      });
+      if(P.tasks.length||P.client.length) c.pillars.push(P);
+    });
+  });
+
+  /* Reminders in the Task Hub's store are the tasks that are not on a tracker. */
+  const hub=[];
+  Object.keys(OV.reminders||{}).forEach(rid=>{
+    const r=OV.reminders[rid]; if(!r||r.del) return;
+    (r.to||[]).forEach(p=>{
+      const id='r:'+rid+':'+p, o=ovT[id]||{}, s=o.status==='Parked'?'Blocked':mapSt(o.status), cl=r.client&&clients.find(c=>sameClient(c.name,r.client));
+      const pk=o.status==='Parked'&&o.parked?{by:o.parked.by||'',at:stamp(o.parked.askedAt),q:o.parked.question||''}:null;
+      hub.push({id, t:r.title||'(no title)', who:who(p), client:cl?cl.id:'', due:r.due?String(r.due).slice(0,10):'', src:r.kind==='chase'?'Client waiting':'Hub', est:Number(r.est)||0,
+        used:Math.round(usedOf(o,r.title||'',r.client||'')*100)/100, s, done:s==='Complete',
+        notes:(o.notes||[]).filter(n=>!n.del&&n.txt).map(n=>({by:n.by,at:stamp(n.at),txt:n.txt})), dec:[], tlog:[], about:r.note||'', run:Object.keys(o.run||{}).some(q=>o.run[q]&&o.run[q].start>0), parked:pk});
+      if(o.plan&&o.plan.day&&o.plan.day!=='list'){ const d=dOf(o.plan.day); if(d){ const ix=Math.round((d-WEEK0)/864e5); if(ix>=0&&ix<5&&s!=='Complete') plan[id]=ix; } }
+    });
+  });
+
+  /* New signings, until the signing automation is pointed here: signed projects that are in
+     Notion and have no client record in Internal Ops (the hub's "Not set up in the hub" list). */
+  S.signings=notion.filter(p=>p.name&&!/partnership|internal|ZZ DELETE/i.test(p.name)&&(p.status||'')!=='Done'&&!portal.some(c=>sameClient(c.name,p.name)))
+    .sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  clients.forEach(c=>{ delete c._pc; c.gate=Math.max(0,GATES.indexOf(c.stage)); });
+  const ord={Onboarding:0,Active:1,Offboarding:2,'On hold':3,Discovery:4};
+  S.clients=clients.sort((a,b)=>(ord[a.stage]-ord[b.stage])||a.name.localeCompare(b.name));
+  S.hubTasks=hub; S.plan=plan; S.focus={};
+  Object.keys(OV.focus||{}).forEach(p=>{ S.focus[p]=((OV.focus[p]||{}).ids||[]).slice(); });
+  S.health=health; S.loaded=true; S.loadedAt=Date.now();
+  render();
+}
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmt(d){ if(!d) return "Not set"; if(!/^\d{4}-\d{2}-\d{2}/.test(d)) return String(d); const x=new Date(d.slice(0,10)+"T00:00:00"); return x.getDate()+" "+MON[x.getMonth()]+(x.getFullYear()!==TODAY.getFullYear()?" "+x.getFullYear():""); }
+function days(d){ if(!d||!/^\d{4}-\d{2}-\d{2}/.test(d)) return 9999; return Math.round((new Date(d.slice(0,10)+"T00:00:00")-TODAY)/864e5); }
+function dueWord(d){ if(!d) return ""; const n=days(d); return n<0 ? "Overdue "+Math.abs(n)+(Math.abs(n)===1?" day":" days") : n===0 ? "Today" : n===1 ? "Tomorrow" : fmt(d); }
+function duePill(d){ if(!d) return '<span class="pill">No date</span>'; const n=days(d); return '<span class="pill '+(n<0?"red":n<=1?"amber":"")+'">'+dueWord(d)+'</span>'; }
+const h = n => (Math.round(n*100)/100)+" h";
+const byId = id => S.clients.find(c=>c.id===id);
+const pUsed = p => p.tasks.reduce((a,t)=>a+t.used,0);
+const cAlloc = c => c.pillars.reduce((a,p)=>a+p.alloc,0);
+const cUsed = c => c.pillars.reduce((a,p)=>a+pUsed(p),0);
+function bar(used,total){
+  const pct = total ? used/total*100 : 0, cls = pct>100?"red":pct>=85?"amber":"";
+  return '<div class="hrs"><div class="bar '+cls+'"><i style="width:'+Math.min(100,pct)+'%"></i></div><span class="small num muted">'+h(used)+" of "+h(total)+'</span></div>';
+}
+function allTasks(){
+  const out=[];
+  S.clients.forEach(c=>c.pillars.forEach(p=>p.tasks.forEach(t=>out.push({t, c, p, src:"Tracker"}))));
+  S.hubTasks.forEach(t=>out.push({t, c:t.client?byId(t.client):null, p:null, src:t.src}));
+  return out;
+}
+function toast(msg){ const d=document.createElement("div"); d.className="toast"; d.textContent="Preview only, not saved. "+msg; ($("task-dlg").open?$("task-dlg"):document.body).appendChild(d); setTimeout(()=>d.remove(),2600); }
+
+/* ---------- shell ---------- */
+const NAV = [["home","Home"],["signings","New signings"],["clients","Clients"],["tasks","Tasks"],["hours","Hours"],["reports","Reports"],["data-flow","Without Notion"]];
+function renderNav(){
+  $("nav").innerHTML = NAV.map(([k,l])=>'<button data-act="go" data-view="'+k+'"'+((S.view===k||(k==="clients"&&S.view==="client"))?' aria-current="page"':'')+'>'+l+(k==="signings"&&S.signings.length?'<span class="count">'+S.signings.length+'</span>':'')+'</button>').join("");
+}
+function go(v){ S.view=v; if(v!=="client"){ try{ history.replaceState(null,"","#"+v); }catch(e){ location.hash=v; } } render(); $("main").scrollTop=0; }
+function render(){
+  renderNav();
+  const V={home:vHome,signings:vSignings,clients:vClients,client:vClient,tasks:vTasks,hours:vHours,reports:vReports,"data-flow":vFlow};
+  $("page").innerHTML=!S.loaded?'<section class="card"><div class="empty">Reading the live client and tracker data…</div></section>':S.err?'<section class="card"><div class="empty">'+esc(S.err)+'</div></section>':(V[S.view]||vHome)();
+  const dx=S.dlgTask&&findTask(S.dlgTask);
+  if(dx){ $("task-dlg-title").textContent=dx.t.t; $("task-dlg-sub").innerHTML='<b class="cl">'+esc(cname(dx.c))+'</b>'+(dx.p?" · "+esc(dx.p.name):"")+' · <span class="pill '+SPILL[dx.t.s]+'">'+dx.t.s+'</span>'; $("task-dlg-body").innerHTML=taskEditor(dx); }
+}
+
+/* ---------- Home ---------- */
+
+
+/* ---------- New signings ---------- */
+
+
+
+
+/* ---------- Clients ---------- */
+
+
+/* ---------- Client page ---------- */
+function fact(l,v){ return '<div class="fact'+(v?"":" miss")+'"><span class="eyebrow">'+l+'</span><b>'+(v?esc(v):"Missing")+'</b></div>'; }
+
+
+
+
+
+const SPILL={Complete:"green","In Progress":"blue",Blocked:"red",Dependency:"amber",Pending:""};
+const TYC={"Build":"#3B82F6","Migration":"#8B5CF6","Build + Migration":"#14B8A6","Consultation only":"#D97706","Audit":"#EC4899"};
+const tcol=c=>c?(TYC[c.type]||"#94A3B8"):"#94A3B8";
+const cname=c=>c?c.name:"Sabel internal";
+const left=x=>Math.max((x.t.est||0)-x.t.used,0);
+const opt=(list,val)=>list.map(o=>'<option'+(o===val?" selected":"")+'>'+o+'</option>').join("");
+const isParked=t=>t.parked&&!t.parked.a;
+const focusOf=p=>(S.focus[p]=S.focus[p]||[]);
+/* Group tasks by client, the client with the nearest due date first. */
+function groups(list){
+  const g=new Map();
+  list.forEach(x=>{ const k=x.c?x.c.id:"none"; if(!g.has(k)) g.set(k,{c:x.c,items:[]}); g.get(k).items.push(x); });
+  const first=G=>Math.min.apply(null,G.items.map(x=>days(x.t.due)));
+  return Array.from(g.values()).sort((a,b)=>first(a)-first(b)||cname(a.c).localeCompare(cname(b.c)));
+}
+function taskEditor(x){
+  const t=x.t, id=t.id;
+  let ask;
+  if(isParked(t)) ask='<div class="note warnb"><b>'+esc(t.parked.by)+' asked Nikki</b> <span class="muted small">'+esc(t.parked.at)+'</span><div>'+esc(t.parked.q)+'</div></div>'+
+    (S.who==="Nikki"?'<div class="inline"><input type="text" id="an-'+id+'" placeholder="Your answer" aria-label="Answer"><button class="btn sm primary" data-act="answer" data-tid="'+id+'">Answer and hand back</button></div>':'<p class="small muted">Parked with Nikki. It comes back to you when she answers.</p>');
+  else if(t.parked) ask='<div class="note goodb"><b>Nikki replied</b><div class="muted small">You asked: '+esc(t.parked.q)+'</div><div>'+esc(t.parked.a)+'</div></div><div><button class="btn sm" data-act="clearback" data-tid="'+id+'">Clear Nikki replied</button></div>';
+  else ask='<div class="inline"><input type="text" id="fq-'+id+'" placeholder="Stuck? Say what you need from Nikki" aria-label="Question for Nikki"><button class="btn sm" data-act="flag" data-tid="'+id+'">Blocked · flag Nikki</button><button class="btn sm" data-act="ping" data-tid="'+id+'">Ping '+esc(t.who)+' in Slack</button></div>';
+  const late=!t.done&&days(t.due)<0, n=Math.abs(days(t.due));
+  const from = x.src==="Tracker" ? x.c.name+" tracker" : x.src==="Call action" ? "A call action, kept in the Task Hub" : "Added in the Task Hub";
+  const about='<div class="facts">'+fact("Client",cname(x.c))+fact("Pillar",x.p?x.p.name:"None, not on a tracker")+
+    '<div class="fact"><span class="eyebrow">Due</span><b'+(late?' style="color:var(--accent-ink)"':'')+'>'+fmt(t.due)+(late?" · overdue by "+n+(n===1?" day":" days"):(t.done||!t.due)?"":" · "+(days(t.due)===0?"today":"in "+days(t.due)+(days(t.due)===1?" day":" days")))+'</b></div>'+
+    fact("Owner",t.who)+fact("Comes from",from)+fact("Hours",h(t.used)+" used"+(t.est?" of "+h(t.est):""))+'</div>'+
+    (t.about?'<div><div class="eyebrow">About this task</div><p style="color:var(--ink);max-width:70ch">'+esc(t.about)+'</p></div>':'')+
+    ((t.dec||[]).length?'<div class="notes"><div class="eyebrow">Decisions</div>'+t.dec.map(d=>'<div class="note decb"><b>'+esc(d.by)+'</b> <span class="muted small">'+esc(d.at)+'</span><div>'+esc(d.txt)+'</div></div>').join("")+'</div>':'');
+  return '<div class="editor">'+about+tlogHTML(t)+'<div class="eyebrow">Change it</div><div class="form">'+
+    '<label>Status<select id="st-'+id+'" data-tk="s" data-tid="'+id+'">'+opt(STATUSES,t.s)+'</select></label>'+
+    '<label>Owner<select id="ow-'+id+'" data-tk="who" data-tid="'+id+'">'+opt(TEAM.includes(t.who)?TEAM:[t.who].concat(TEAM),t.who)+'</select></label>'+
+    '<label>Due<input type="date" id="du-'+id+'" data-tk="due" data-tid="'+id+'" value="'+esc(t.due)+'"></label>'+
+    '<label>Hours: '+h(t.used)+' used'+(t.est?' of '+h(t.est)+' estimated':'')+'<span style="display:flex;gap:6px"><input type="number" id="lh-'+id+'" min="0" step="0.25" placeholder="Add hours" style="flex:1"><button class="btn sm" data-act="logh" data-tid="'+id+'">Log</button></span></label></div>'+
+    ask+
+    (t.notes.length?'<div class="notes"><div class="eyebrow">Notes</div>'+t.notes.map(n=>'<div class="note"><b>'+esc(n.by)+'</b> <span class="muted small">'+esc(n.at)+'</span><div>'+esc(n.txt)+'</div></div>').join("")+'</div>':'')+
+    '<div class="inline"><input type="text" id="nn-'+id+'" placeholder="Add an internal note or a decision" aria-label="Note"><label class="small" for="nd-'+id+'" style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="nd-'+id+'">It is a decision</label><button class="btn sm" data-act="note" data-tid="'+id+'">Add</button></div>'+
+    (x.src==="Tracker"?'<div class="trk"><div class="eyebrow">On '+esc(x.c.name)+'\'s tracker now</div><div class="inline small"><span>Owner <b>'+esc(t.who)+'</b></span><span>Status <b>'+t.s+'</b></span><span>Due <b>'+fmt(t.due)+'</b></span>'+((t.sync||[]).length?'<span class="pill amber">Preview: not written to the tracker</span>':'<span class="pill green">As read from the tracker</span>')+'</div>'+
+      ((t.sync||[]).length?'<ul class="small muted">'+t.sync.map(y=>'<li>'+esc(y.txt)+', by '+esc(y.by)+' on this page, not saved</li>').join("")+'</ul>':'')+'</div>':'')+
+    '<p class="small muted">'+(x.src==="Tracker"?"Status, owner and date are written back to "+esc(x.c.name)+"'s tracker"+(x.p?", and hours come off the "+esc(x.p.name)+" pillar":"")+". Notes are internal.":"This task lives in the Task Hub only.")+'</p></div>';
+}
+function taskRow(x,inClient){
+  const t=x.t, open=S.openTask===t.id, late=!t.done&&days(t.due)<0, fz=focusOf(S.who).includes(t.id);
+  const meta=[esc(t.who)].concat(inClient?[]:['<b class="cl">'+esc(cname(x.c))+'</b>'], x.p?[esc(x.p.name)]:[], x.src!=="Tracker"?[x.src]:[], t.notes.length?[t.notes.length+" note"+(t.notes.length>1?"s":"")]:[], (t.dec||[]).length?[t.dec.length+" decision"+(t.dec.length>1?"s":"")]:[]).join(" · ");
+  return '<div class="trow"><div class="row'+(late?" late":"")+'" data-act="texp" data-tid="'+t.id+'" style="cursor:pointer"><span class="stripe '+(t.done?"green":(t.s==="Blocked"||late)?"red":t.run?"blue":"")+'"></span>'+
+    '<div class="grow"><div class="t"'+(t.done?' style="text-decoration:line-through;color:var(--muted)"':'')+'>'+esc(t.t)+'</div><div class="small muted">'+meta+'</div></div>'+
+    (t.run?'<span class="pill blue">Timer running</span>':'')+(isParked(t)?'<span class="pill amber">With Nikki</span>':t.parked?'<span class="pill green">Nikki replied</span>':'')+
+    '<span class="pill '+SPILL[t.s]+'">'+t.s+'</span>'+
+    (t.done?'<span class="small num muted">'+h(t.used)+'</span>':duePill(t.due)+'<span class="racts"><button class="btn sm" data-act="start" data-tid="'+t.id+'">'+(t.run?"Pause":"Start")+'</button><button class="btn sm" data-act="done" data-tid="'+t.id+'">Done</button>'+
+      '<button class="star'+(fz?" on":"")+'" data-act="focus" data-tid="'+t.id+'" title="'+(fz?"In your Focus Zone. Click to remove.":"Add to your Focus Zone")+'" aria-pressed="'+fz+'">'+(fz?"★":"☆")+'</button></span>')+
+    '</div>'+(open?taskEditor(x):'')+'</div>';
+}
+function groupCard(G){
+  const it=G.items, late=it.filter(x=>days(x.t.due)<0).length, tod=it.filter(x=>days(x.t.due)===0).length, wk=it.filter(x=>{const n=days(x.t.due);return n>0&&n<7;}).length, hrs=it.reduce((a,x)=>a+left(x),0);
+  return '<section class="card cgrp" style="border-left-color:'+tcol(G.c)+'"><header><div class="cgh"><h2 class="cgn">'+esc(cname(G.c))+'</h2>'+(G.c?'<span class="small muted">'+esc(G.c.type)+'</span>':'')+
+    (late?'<span class="pill red">'+late+' overdue</span>':'')+(tod?'<span class="pill amber">'+tod+' due today</span>':'')+(wk?'<span class="pill">'+wk+' this week</span>':'')+'</div>'+
+    '<div class="small muted num">'+it.length+' task'+(it.length===1?"":"s")+(hrs?' · '+h(hrs)+' left':'')+(G.c?' · <button class="btn link" data-act="open" data-id="'+G.c.id+'" data-tab="tasks">Open client</button>':'')+'</div></header>'+
+    '<div class="rows">'+it.map(x=>taskRow(x,true)).join("")+'</div></section>';
+}
+function clientTasks(c){ const out=[]; c.pillars.forEach(p=>(p.client||[]).forEach(t=>out.push({t,p,c}))); return out; }
+
+
+
+/* ---------- Tasks ---------- */
+function kcard(x,kind){
+  const t=x.t;
+  const move = kind==="s" ? opt(STATUSES,t.s) : kind==="who" ? opt(TEAM.includes(t.who)?TEAM:[t.who].concat(TEAM),t.who)
+    : '<option value=""'+(S.plan[t.id]==null?" selected":"")+'>Not planned</option>'+DAYS.map((d,i)=>'<option value="'+i+'"'+(S.plan[t.id]===i?" selected":"")+'>'+d+'</option>').join("");
+  const meta=[].concat(kind==="s"?[esc(t.who)]:[], kind!=="s"?[t.s]:[], left(x)?[h(left(x))+" left"]:[]).join(" · ");
+  return '<div class="kcard'+(!t.done&&days(t.due)<0?" late":"")+'" draggable="true" data-act="tdlg" data-tid="'+t.id+'" title="Click for the detail, drag to move">'+(kind==="plan"&&!t.done?'<div style="margin-bottom:4px">'+duePill(t.due)+'</div>':'')+'<div class="t">'+esc(t.t)+'</div><div class="small muted">'+meta+(t.run?' · <span style="color:var(--info)">timer running</span>':'')+(isParked(t)?' · <span style="color:var(--warn)">with Nikki</span>':'')+'</div>'+
+    '<div class="kfoot">'+(kind==="plan"?(S.plan[t.id]!=null?'<button class="btn sm" data-act="unplan" data-tid="'+t.id+'" title="Take it out of your week and put it back in the list">Back to list</button>':'<span class="small muted">Drag to a day</span>'):t.done?'<span class="small muted num">'+h(t.used)+'</span>':duePill(t.due))+'<select class="mini" id="mv-'+kind+'-'+t.id+'" data-tk="'+kind+'" data-tid="'+t.id+'" aria-label="Move to">'+move+'</select></div></div>';
+}
+function cols(defs,kind){
+  return '<div class="cols">'+defs.map(d=>'<div class="col'+(d.now?" today":"")+'" data-drop="'+kind+'" data-val="'+esc(d.val)+'"><div class="colhead"><b>'+esc(d.label)+'</b><span class="small num '+(d.over?"overc":"muted")+'">'+esc(d.meta)+'</span></div>'+
+    (d.items.length?groups(d.items).map(G=>'<div class="kgrp" style="border-left-color:'+tcol(G.c)+'"><div class="kgh"><b>'+esc(cname(G.c))+'</b>'+(G.items.length>1?'<span class="small muted">'+G.items.length+' tasks</span>':'')+'</div>'+G.items.map(x=>kcard(x,kind)).join("")+'</div>').join("")
+      :'<div class="small muted" style="padding:6px 4px">Drop a task here</div>')+'</div>').join("")+'</div>';
+}
+function vTasks(){
+  let all=allTasks();
+  if(S.taskWho==="Mine") all=all.filter(x=>x.t.who===S.who); else if(S.taskWho!=="Everyone") all=all.filter(x=>x.t.who===S.taskWho);
+  if(S.taskSrc!=="All") all=all.filter(x=>x.src===S.taskSrc);
+  const byDue=(a,b)=>days(a.t.due)-days(b.t.due);
+  const F={late:x=>!x.t.done&&days(x.t.due)<0, today:x=>!x.t.done&&days(x.t.due)===0, nikki:x=>isParked(x.t)};
+  const cnt={late:all.filter(F.late).length, today:all.filter(F.today).length, nikki:all.filter(F.nikki).length};
+  if(S.flt) all=all.filter(F[S.flt]);
+  const pillBtn=(k,l,hot)=>'<button class="statb'+(hot&&cnt[k]?" hot":"")+'" data-act="flt" data-f="'+k+'" aria-pressed="'+(S.flt===k)+'"><b class="num">'+cnt[k]+'</b> '+l+'</button>';
+  const stats='<div class="inline">'+pillBtn("late","overdue",true)+pillBtn("today","due today")+pillBtn("nikki","with Nikki")+(S.flt?'<button class="btn link" data-act="flt" data-f="">Show all</button>':'')+'</div>';
+  const open=all.filter(x=>!x.t.done).sort(byDue);
+  const sel=(id,val,opts)=>'<select id="'+id+'">'+opt(opts,val)+'</select>';
+  let top="", body="";
+  if(S.who==="Nikki"){
+    const pk=allTasks().filter(x=>isParked(x.t));
+    if(pk.length) top='<section class="card" style="border-color:var(--warn)"><header><h2>Waiting on you</h2><span class="small muted">Parked with you by the team. Answer to hand it back.</span></header><div class="rows">'+pk.map(x=>'<div class="row"><span class="stripe amber"></span><div class="grow"><div class="t"><b class="cl">'+esc(cname(x.c))+'</b> · '+esc(x.t.t)+'</div><div class="small muted">'+esc(x.t.parked.by)+' asked, '+esc(x.t.parked.at)+': '+esc(x.t.parked.q)+'</div></div><div class="inline" style="flex:1 1 280px"><input type="text" id="an-'+x.t.id+'" placeholder="Your answer" aria-label="Answer"><button class="btn sm primary" data-act="answer" data-tid="'+x.t.id+'">Answer and hand back</button></div></div>').join("")+'</div></section>';
+  }
+  if(S.tview==="list"){
+    const fz=S.taskWho==="Mine"?focusOf(S.who).map(findTask).filter(x=>x&&!x.t.done):[];
+    const fset=new Set(fz.map(x=>x.t.id));
+    const rest=open.filter(x=>!fset.has(x.t.id)&&!(S.who==="Nikki"&&isParked(x.t)&&S.openTask!==x.t.id));
+    body=(S.taskWho==="Mine"?'<section class="card fzone"><header><h2>★ Focus Zone</h2><span class="small muted">What you are doing next, in your order. Star a task to add it.</span></header><div class="rows">'+(fz.length?fz.map((x,i)=>'<div class="fzr"><span class="fzn num">'+(i+1)+'</span><div style="flex:1;min-width:0">'+taskRow(x)+'</div></div>').join(""):'<div class="empty">Nothing starred yet.</div>')+'</div></section>':'')+
+      (rest.length?groups(rest).map(groupCard).join(""):'<section class="card"><div class="empty">Nothing else open for this filter.</div></section>');
+  } else if(S.tview==="board"){
+    const by=S.boardBy==="Person";
+    const defs = by ? TEAM.map(p=>{ const it=allTasks().filter(x=>!x.t.done&&x.t.who===p&&(S.taskSrc==="All"||x.src===S.taskSrc)).sort(byDue); return {val:p,label:p,meta:it.length+" open",items:it}; })
+      : STATUSES.map(s=>{ const it=all.filter(x=>x.t.s===s).sort(byDue); return {val:s,label:s,meta:String(it.length),items:s==="Complete"?it.slice(-6):it}; });
+    body='<div class="inline"><label class="small muted" for="board-by">Columns</label>'+sel("board-by",S.boardBy,["Status","Person"])+'<span class="small muted">Drag a card to another column, or use its menu. '+(by?"Moving a card reassigns the task.":"Moving a card changes its status in the tracker.")+'</span></div>'+cols(defs, by?"who":"s");
+  } else {
+    const mine=allTasks().filter(x=>x.t.who===S.who&&!x.t.done).sort(byDue);
+    const cap=S.cap[S.who]||30, share=cap/5;
+    const un=mine.filter(x=>S.plan[x.t.id]==null);
+    const defs=DAYS.map((d,i)=>({val:String(i),label:d,now:i===TODAY_IDX,day:true,items:mine.filter(x=>S.plan[x.t.id]===i)}));
+    defs.forEach(d=>{ const hh=d.items.reduce((a,x)=>a+left(x),0); d.meta=h(hh); d.over=d.day&&hh>share; });
+    const planned=defs.filter(d=>d.day).reduce((a,d)=>a+d.items.reduce((b,x)=>b+left(x),0),0);
+    body='<section class="card"><div class="pad inline" style="justify-content:space-between"><div><b style="color:var(--ink)">'+esc(S.who)+'\'s week of '+WEEK_LABEL+'</b><div class="small muted">Drag tasks into days. A personal plan: it does not change the tracker. A day turns red when it holds more than a fifth of your week.</div></div>'+
+      '<div class="inline">'+bar(planned,cap)+'<label class="small muted" for="week-cap">Hours a week for task work</label><input type="number" id="week-cap" min="1" step="1" value="'+cap+'" style="width:70px"></div></div></section>'+
+      '<div class="weekgrid"><section class="card unp" data-drop="plan" data-val=""><header><div><h2>To plan</h2><div class="small muted">Open tasks not in your week yet, by client, soonest due first. Open a client, then drag a task to a day.</div></div><span class="small muted num">'+un.length+' task'+(un.length===1?"":"s")+' · '+h(un.reduce((a,x)=>a+left(x),0))+'</span></header>'+
+      '<div class="unlist">'+(un.length?groups(un).map(G=>{ const k=G.c?G.c.id:"none", op=!!S.unOpen[k], first=G.items[0].t.due;
+        return '<div class="kgrp" style="border-left-color:'+tcol(G.c)+'"><button class="ctog" data-act="untog" data-k="'+k+'" aria-expanded="'+op+'"><span class="chev">'+(op?"▾":"▸")+'</span><b>'+esc(cname(G.c))+'</b><span class="small muted">'+G.items.length+' task'+(G.items.length===1?"":"s")+'</span>'+duePill(first)+'</button>'+(op?G.items.map(x=>kcard(x,"plan")).join(""):'')+'</div>'; }).join(""):'<div class="empty">Everything open is in your week. Drop a card here to take it back out.</div>')+'</div></section>'+
+      cols(defs,"plan")+'</div>';
+  }
+  return '<div class="head"><div><h1>Tasks</h1><p class="muted">Every Sabel task on an active client tracker, grouped by client, with the notes, time and plans from the current Task Hub. Client tasks are on the page of each client.</p></div>'+
+    '<div class="inline">'+(S.tview==="week"?"":'<label class="small muted" for="task-who">Show</label>'+sel("task-who",S.taskWho,["Mine","Everyone"].concat(TEAM)))+sel("task-src",S.taskSrc,["All","Tracker","Hub","Client waiting"])+'</div></div>'+
+  '<div class="inline" style="justify-content:space-between"><div class="seg" role="tablist">'+[["list","List"],["board","Board"],["week","My week"]].map(([k,l])=>'<button role="tab" data-act="tview" data-v="'+k+'" aria-selected="'+(S.tview===k)+'">'+l+'</button>').join("")+'</div>'+
+    '<button class="btn" data-act="addopen">'+(S.addOpen?"Close":"+ Add a task that is not on a tracker")+'</button></div>'+(S.tview==="week"?"":stats)+
+  (S.addOpen?'<section class="card"><form class="pad" id="add-task" style="display:flex;flex-wrap:wrap;gap:8px">'+
+    '<input type="text" id="nt-t" placeholder="What needs doing" style="flex:2 1 220px" required aria-label="Task">'+
+    '<select id="nt-who" aria-label="Who">'+opt(TEAM,S.who)+'</select>'+
+    '<select id="nt-client" aria-label="Client"><option value="">Sabel internal</option>'+S.clients.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join("")+'</select>'+
+    '<input type="date" id="nt-due" value="'+isoOf(TODAY)+'" aria-label="Due">'+
+    '<button class="btn primary">Add task</button></form></section>':'')+top+body;
+}
+
+/* ---------- Hours ---------- */
+
+
+/* ---------- Reports ---------- */
+
+
+/* ---------- Without Notion ---------- */
+function vFlow(){
+  const rows=[
+    ["Projects database row for each signed client","The client record in the Ops Hub, created when Nikki accepts a new signing"],
+    ["Contract hours, migration hours, signed date, contract start","Contract tab on the client record"],
+    ["Main contact and role","People on the client record"],
+    ["Sabel doc and Intercom SOW links","Documents on the client record"],
+    ["Tracker key and tracker URL","Set on the client record when the tracker is published"],
+    ["\"Not set up in the hub\" list in Internal Ops","New signings inbox"],
+    ["Kick-off form basics prefilled from Notion","Prefilled from the client record"],
+    ["Tasks database (mirror of the trackers)","Every Sabel task on a tracker shows in the Task Hub on its own. Status, owner, date, hours and notes changed there are written back to the tracker"],
+    ["What we need from the client","A Slack List per client in their shared channel, built from the client side of the tracker. The client ticks items in Slack and the tracker and hub follow"],
+    ["Tasks that were only in Notion (internal jobs, call actions)","Added and kept in the Task Hub"],
+    ["Hours per task","On the Sabel side of each tracker task, drawing down the pillar and the contract balance"]];
+  return '<div class="head"><div><h1>Without Notion</h1><p class="muted">What replaces each thing Notion does today, and what Richard\'s automations would need to send. For the conversation with Richard.</p></div></div>'+previewCard()+
+  '<section class="card"><header><h2>How a new client arrives</h2></header><div class="pad"><div class="flow"><div><b>1. Client signs</b>Signed SOW email or Intercom partner deal</div><div><b>2. Richard\'s automation</b>Reads the SOW, files it in Drive</div><div class="hub"><b>3. Sends to the Ops Hub</b>One message per signing, in place of the Notion row</div><div class="hub"><b>4. New signings inbox</b>Nikki checks, fixes, accepts</div><div class="hub"><b>5. Client record</b>Runbook starts; tracker, kick-off form, tasks and hours read from it</div></div></div></section>'+
+  '<section class="card"><header><h2>How tasks move</h2></header><div class="pad"><div class="flow"><div><b>Client tracker</b>The plan of record: pillars, Sabel tasks, client tasks</div><div class="hub"><b>Sabel tasks ⇄ Task Hub</b>Appear on their own. The team changes status, owner, date, hours and notes there</div><div class="hub"><b>Client tasks ⇄ Slack List</b>One list per client in their shared channel. They tick items in Slack</div><div><b>Hub-only tasks</b>Internal jobs and call actions, added and kept in the Task Hub</div></div></div></section>'+
+  '<section class="card"><header><h2>Where each Notion job goes</h2></header><div class="tablewrap"><table><thead><tr><th>In Notion today</th><th>In the redesigned hub</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join("")+'</tbody></table></div></section>'+
+  '<section class="card"><header><h2>What the automation would send</h2><span class="small muted">Draft for Richard to react to</span></header><div class="pad" style="display:flex;flex-direction:column;gap:12px"><pre>{\n  "client": "Mapleleaf Payroll Pty Ltd",\n  "signed": "2026-12-07",\n  "contractStart": "2027-01-11",\n  "contractHours": 84,\n  "migration": "no",            // yes | no | tbc\n  "migrationHours": 0,\n  "projectType": "Build",       // Build | Migration | Build + Migration | Audit | Consultation only\n  "tier": "Growth",\n  "source": "direct",           // intercom-partner | direct\n  "deliveredBy": "sabel",       // sabel | flownetic\n  "lead": "Chris",\n  "contact": { "name": "Priya Nadkarni", "role": "Head of Support", "email": "priya@…" },\n  "documents": { "signedSow": "…", "intercomSow": "", "driveFolder": "…" },\n  "pillars": [ { "name": "Foundation", "hours": 16 }, { "name": "Fin AI Agent", "hours": 40 } ],\n  "from": "Signed SOW email"\n}</pre><p class="small muted">Anything the automation cannot find is sent empty. The inbox marks it as missing so Nikki fills it in, and no placeholder text is written.</p></div></section>'+
+  '<section class="card"><header><h2>Questions for Richard</h2></header><div class="pad"><ol class="plain"><li>Can the signing automation send this message to the hub\'s store in place of creating the Notion Projects row?</li><li>Can it read hours per pillar from the SOW, or does Nikki always split them by hand?</li><li>The hourly tracker to Notion sync, and the Fireflies call actions that land in Notion: can both be pointed at the Task Hub store, then switched off?</li><li>Slack Lists: can an automation create a list per client in their shared channel, add and update items from the tracker, and hear when a client ticks one? This needs checking against what Slack allows on our plan and for people from outside Sabel in a shared channel.</li><li>Today the Task Hub writes only a task\'s status back to the tracker (Pending, In Progress, Complete). The redesign also writes the owner and the due date, so a reassignment in the hub shows on the tracker. Can the same save be extended, and which older trackers cannot take it?</li><li>Internal Ops and the kick-off form both call the Notion feed for projects. Once the record holds those fields, that feed can be removed. Is anything else reading it?</li><li>Existing clients: a one-off copy of the current Notion Projects rows onto the client records before the feed is turned off.</li></ol></div></section>';
+}
+
+/* ---------- Home ---------- */
+const DOWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function vHome(){
+  const me=S.who, items=[];
+  if(me==="Nikki"&&S.signings.length) items.push({k:"red", t:S.signings.length+" signed project"+(S.signings.length===1?"":"s")+" not set up yet", sub:S.signings.slice(0,4).map(s=>s.name).join(", ")+(S.signings.length>4?" and more":""), btn:'<button class="btn sm primary" data-act="go" data-view="signings">Check</button>', d:-99});
+  allTasks().forEach(x=>{ const pk=x.t.parked; if(!pk||x.t.done) return;
+    if(me==="Nikki"&&!pk.a) items.push({k:"amber", t:(pk.by||x.t.who)+" is blocked on "+cname(x.c)+": "+x.t.t, sub:pk.q, btn:'<button class="btn sm primary" data-act="go" data-view="tasks">Answer</button>', d:-50});
+    if(pk.a&&x.t.who===me) items.push({k:"green", t:"Nikki replied on "+cname(x.c)+": "+x.t.t, sub:pk.a, btn:'<button class="btn sm" data-act="go" data-view="tasks">Open tasks</button>', d:-40}); });
+  allTasks().filter(x=>x.t.who===me && !x.t.done && days(x.t.due)<=7).forEach(x=>items.push({k:days(x.t.due)<0?"red":"", t:cname(x.c)+": "+x.t.t, sub:x.src+(x.p?" · "+x.p.name:""), due:x.t.due, btn:'<button class="btn sm" data-act="done" data-tid="'+x.t.id+'">Mark done</button>', d:days(x.t.due)}));
+  S.clients.forEach(c=>{ if(me==="Nikki"||c.lead===me) clientTasks(c).filter(x=>x.t.s!=="Complete"&&x.t.due&&days(x.t.due)<=0).forEach(x=>items.push({k:"amber", t:"Waiting on "+c.name+": "+x.t.t, sub:x.t.who+" · client task, "+x.p.name, due:x.t.due, btn:'<button class="btn sm" data-act="open" data-id="'+c.id+'" data-tab="tasks">See list</button>', d:days(x.t.due)+.5})); });
+  S.clients.forEach(c=>{ if(me==="Nikki"||c.lead===me){ const u=cUsed(c); if(c.contract && u/c.contract>=.85) items.push({k:u>c.contract?"red":"amber", t:c.name+" is "+(u>c.contract?"over its contract hours":"nearly out of contract hours"), sub:h(u)+" logged of "+h(c.contract), btn:'<button class="btn sm" data-act="open" data-id="'+c.id+'" data-tab="hours">See hours</button>', d:50}); } });
+  items.sort((a,b)=>a.d-b.d);
+  const CAP=14, shown=S.homeAll?items:items.slice(0,CAP);
+  const live=S.clients.filter(c=>c.stage!=="Discovery");
+  return '<div class="head"><div><div class="eyebrow">'+DOWL[TODAY.getDay()]+' '+TODAY.getDate()+' '+MONL[TODAY.getMonth()]+'</div><h1>What needs '+(me==="Nikki"?"you":esc(me))+' today</h1></div></div>'+
+  (S.health.length?'<section class="card" style="border-color:var(--warn)"><header><h2>Data notes</h2><span class="small muted">What this page could not read</span></header><div class="pad small"><ul style="margin:0;padding-left:18px">'+S.health.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div></section>':'')+
+  '<section class="card"><div class="rows">'+(shown.length?shown.map(i=>'<div class="row"><span class="stripe '+i.k+'"></span><div class="grow"><div class="t">'+esc(i.t)+'</div><div class="small muted">'+esc(i.sub)+'</div></div>'+(i.due?duePill(i.due):"")+i.btn+'</div>').join(""):'<div class="empty">Nothing is waiting on '+esc(me)+' this week.</div>')+
+    (items.length>CAP&&!S.homeAll?'<div class="row"><button class="btn link" data-act="homeall">Show all '+items.length+'</button></div>':'')+'</div></section>'+
+  '<section class="card"><header><h2>Clients in delivery</h2><button class="btn link" data-act="go" data-view="clients">All clients</button></header><div class="tablewrap"><table><thead><tr><th>Client</th><th>Stage</th><th>Lead</th><th>Go-live</th><th>Open Sabel tasks</th><th>Hours</th></tr></thead><tbody>'+
+  live.map(c=>{ const op=allTasks().filter(x=>x.c===c&&!x.t.done), late=op.filter(x=>days(x.t.due)<0).length;
+    return '<tr class="click" data-act="open" data-id="'+c.id+'"><td><b style="color:var(--ink)">'+esc(c.name)+'</b><div class="small muted">'+esc(c.type||"Type not set")+'</div></td><td>'+stagePill(c)+'</td><td>'+esc(c.lead)+'</td><td class="num">'+(c.goLive?fmt(c.goLive):'<span class="muted">No go-live</span>')+'</td><td class="num">'+op.length+(late?' <span class="pill red">'+late+' overdue</span>':'')+'</td><td>'+(c.contract?bar(cUsed(c),c.contract):'<span class="muted small">No contract hours</span>')+'</td></tr>'; }).join("")+'</tbody></table></div></section>';
+}
+const stagePill=c=>'<span class="pill '+(c.stage==="Discovery"?"":c.stage==="Onboarding"?"blue":c.stage==="On hold"?"amber":"green")+'">'+esc(c.stage)+'</span>';
+const linkOr=(v,label)=>/^https?:\/\//.test(String(v||""))?'<a href="'+esc(v)+'" target="_blank" rel="noopener">'+esc(label||"Open")+'</a>':esc(v||"");
+function factL(l,v,label){ return '<div class="fact'+(v?"":" miss")+'"><span class="eyebrow">'+l+'</span><b>'+(v?linkOr(v,label):"Missing")+'</b></div>'; }
+
+/* ---------- New signings ---------- */
+function vSignings(){
+  const cards=S.signings.map(s=>{
+    const miss=[["hours","contract hours"],["contact","main contact"],["signed","signed date"],["sabelDoc","signed SOW or proposal"]].filter(x=>!s[x[0]]).map(x=>x[1]);
+    return '<section class="card sign"><header><div><h2>'+esc(s.name)+'</h2><div class="small muted">In Notion with status '+esc(s.status||"not set")+'. No client record in Internal Ops yet.</div></div><span class="pill red">Waiting for you</span></header>'+
+      (miss.length?'<div class="flags"><div class="flag"><span class="pill amber">'+miss.length+' missing</span><span>Not in Notion: '+esc(miss.join(", "))+'.</span></div></div>':'')+
+      '<div class="pad"><div class="facts">'+fact("Signed",s.signed)+fact("Signed via",s.signedSource)+fact("Contract start",s.contractStart)+fact("Contract hours",s.hours?s.hours+" h":"")+
+        fact("Migration",s.migration?(s.migration+(s.migrationHours?", "+s.migrationHours+" h":"")):"")+fact("Main contact",s.contact?(s.contact+(s.contactRole?", "+s.contactRole:"")):"")+
+        factL("Signed SOW or proposal",s.sabelDoc,"Open document")+factL("Intercom SOW",s.intercomSow,"Open SOW")+'</div>'+
+        (s.scope?'<p class="small" style="margin-top:12px;max-width:80ch"><span class="eyebrow">Scope</span><br>'+esc(s.scope)+'</p>':'')+'</div>'+
+      '<div class="actions"><a class="btn primary" href="'+BASE+'SabelInternalOps.html" target="_blank" rel="noopener">Add in Internal Ops</a>'+(s.url?'<a class="btn" href="'+esc(s.url)+'" target="_blank" rel="noopener">Open in Notion</a>':'')+
+      '<span class="small muted" style="align-self:center">Accept and start onboarding is not switched on in this preview.</span></div></section>';
+  }).join("");
+  return '<div class="head"><div><h1>New signings</h1><p class="muted">For now this lists signed projects that are in Notion and have no client record yet. When Richard\'s automation is pointed at the hub, new signings will arrive here directly.</p></div></div>'+
+    (cards || '<section class="card"><div class="empty">Every signed project in Notion already has a client record.</div></section>');
+}
+
+/* ---------- Clients ---------- */
+function vClients(){
+  const q=S.q.toLowerCase(), list=S.clients.filter(c=>!q||c.name.toLowerCase().includes(q));
+  return '<div class="head"><div><h1>Clients</h1><p class="muted">Current clients from Internal Ops and the active trackers. Contract details still come from Notion until they are copied onto the client record.</p></div><input type="text" id="client-q" placeholder="Search clients" value="'+esc(S.q)+'" aria-label="Search clients"></div>'+
+  '<section class="card"><div class="tablewrap"><table><thead><tr><th>Client</th><th>Stage</th><th>Lead</th><th>Main contact</th><th>Go-live</th><th>Hours</th></tr></thead><tbody>'+
+  (list.length?list.map(c=>'<tr class="click" data-act="open" data-id="'+c.id+'"><td><b style="color:var(--ink)">'+esc(c.name)+'</b><div class="small muted">'+esc(c.type||"Type not set")+(c.delivered==="Flownetic"?" · Flownetic":"")+(c.tracker?"":" · no tracker")+'</div></td><td>'+stagePill(c)+'</td><td>'+esc(c.lead)+'</td><td>'+esc(c.contact.name)+'</td><td class="num">'+(c.goLive?fmt(c.goLive):'<span class="muted">Not set</span>')+'</td><td>'+(c.contract?bar(cUsed(c),c.contract):'<span class="muted small">No contract hours</span>')+'</td></tr>').join(""):'<tr><td colspan="6" class="empty">No client matches that search.</td></tr>')+
+  '</tbody></table></div></section>';
+}
+
+/* ---------- Client page ---------- */
+function vClient(){
+  const c=byId(S.clientId); if(!c) return vClients();
+  const tabs=[["overview","Overview"],["contract","Contract"],["hours","Hours"],["journey","Journey"],["tasks","Tasks"]];
+  const head='<div><button class="btn link" data-act="go" data-view="clients">← All clients</button></div>'+
+    '<div class="head"><div><h1>'+esc(c.name)+'</h1><p class="muted">'+esc(c.type||"Type not set")+(c.lead?' · Lead '+esc(c.lead):'')+(c.goLive?' · Go-live '+fmt(c.goLive):'')+'</p></div>'+stagePill(c)+'</div>'+
+    (c.hold?'<section class="card" style="border-color:var(--warn)"><div class="pad"><b style="color:var(--ink)">On hold in Internal Ops.</b> '+esc(c.hold.reason||"")+(c.hold.checkBack?' Check back '+fmt(c.hold.checkBack)+'.':'')+' Its tracker tasks are left out of every list until it is resumed.</div></section>':'')+
+    '<div class="tabs" role="tablist">'+tabs.map(([k,l])=>'<button role="tab" data-act="ctab" data-tab="'+k+'" aria-selected="'+(S.ctab===k)+'">'+l+'</button>').join("")+'</div>';
+  return head+({overview:cOverview,contract:cContract,hours:cHours,journey:cJourney,tasks:cTasks}[S.ctab])(c);
+}
+function cOverview(c){
+  const open=[]; c.pillars.forEach(p=>p.tasks.forEach(t=>{ if(!t.done) open.push({t,p}); })); open.sort((a,b)=>days(a.t.due)-days(b.t.due));
+  const owed=clientTasks(c).filter(x=>x.t.s!=="Complete"), owedLate=owed.filter(x=>x.t.due&&days(x.t.due)<0).length;
+  return '<div class="grid2"><section class="card"><header><h2>Waiting on the client</h2><button class="btn link" data-act="ctab" data-tab="tasks">Their list</button></header><div class="pad">'+(owed.length?'<b class="num" style="color:var(--ink);font-size:20px">'+owed.length+'</b> open client task'+(owed.length===1?"":"s")+(owedLate?' <span class="pill red">'+owedLate+' overdue</span>':''):'<span class="muted">Nothing open on the client side.</span>')+'</div></section>'+
+  '<section class="card"><header><h2>Hours</h2><button class="btn link" data-act="ctab" data-tab="hours">By pillar</button></header><div class="pad">'+(c.contract?bar(cUsed(c),c.contract)+'<div class="small muted" style="margin-top:6px">'+h(c.contract-cUsed(c))+' left on the contract, going by time logged in the Task Hub</div>':'<span class="muted">No contract hours recorded.</span>')+'</div></section></div>'+
+  '<section class="card"><header><h2>Key facts</h2><button class="btn link" data-act="ctab" data-tab="contract">Full contract</button></header><div class="pad"><div class="facts">'+fact("Main contact",c.contact.name+(c.contact.role?", "+c.contact.role:""))+fact("Email",c.contact.email)+fact("Signed",c.signed&&fmt(c.signed))+factL("Client hub",c.trackerUrl,"Open their tracker")+factL("Internal Ops",c.opsUrl,"Open the record")+'</div></div></section>'+
+  '<section class="card"><header><h2>Coming up for Sabel</h2><button class="btn link" data-act="ctab" data-tab="tasks">All tasks</button></header><div class="rows">'+(open.length?open.slice(0,5).map(x=>'<div class="row"><div class="grow"><div class="t">'+esc(x.t.t)+'</div><div class="small muted">'+esc(x.t.who)+' · '+esc(x.p.name)+'</div></div>'+duePill(x.t.due)+'</div>').join(""):'<div class="empty">'+(c.hold?"On hold.":c.tracker?"No open Sabel tasks on the tracker.":"No tracker for this client.")+'</div>')+'</div></section>';
+}
+function cContract(c){
+  const exp=/^\d{4}-\d{2}-\d{2}/.test(c.start||"")?(()=>{const d=new Date(c.start.slice(0,10)+"T00:00:00"); d.setFullYear(d.getFullYear()+1); return d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear();})():"";
+  return '<section class="card"><header><h2>Contract</h2><span class="small muted">'+(c.hasNotion?"Read from Notion and Internal Ops. In the new hub these live on the client record.":"No matching Notion project, so most of this is blank.")+'</span></header><div class="pad"><div class="facts">'+
+    fact("Signed",c.signed&&fmt(c.signed))+fact("Signed via",c.source)+fact("Contract start",c.start&&fmt(c.start))+fact("Twelve months ends",exp)+fact("Contract hours",c.contract?c.contract+" h":"")+
+    fact("Migration",c.migFlag?(c.migFlag+(c.migration?", "+c.migration+" h":"")):"")+fact("Project type",c.type)+fact("Tier",c.tier)+fact("Delivered by",c.delivered)+fact("Sabel lead",c.lead)+'</div>'+
+    (c.hoursNote?'<p class="small muted" style="margin-top:10px">'+esc(c.hoursNote)+'</p>':'')+(c.scope?'<p class="small" style="margin-top:12px;max-width:80ch"><span class="eyebrow">Scope</span><br>'+esc(c.scope)+'</p>':'')+'</div></section>'+
+  '<div class="grid2"><section class="card"><header><h2>People</h2></header><div class="pad"><div class="facts">'+fact("Main contact",c.contact.name)+fact("Role",c.contact.role)+fact("Email",c.contact.email)+fact("Slack channel",c.slack)+'</div></div></section>'+
+  '<section class="card"><header><h2>Documents</h2></header><div class="pad"><div class="facts">'+factL("Signed SOW or proposal",c.docs.sow,"Open document")+factL("Intercom SOW",c.docs.isow,"Open SOW")+factL("Drive folder",c.docs.drive,"Open folder")+'</div></div></section></div>';
+}
+function cJourney(c){
+  return '<section class="card"><header><h2>Journey</h2>'+stagePill(c)+'</header><div class="pad"><p style="max-width:70ch">The gates and checklists for '+esc(c.name)+' are still run in Internal Ops. This page does not copy them yet.</p>'+
+    (c.opsUrl?'<p style="margin-top:10px"><a class="btn" href="'+esc(c.opsUrl)+'" target="_blank" rel="noopener">Open '+esc(c.name)+' in Internal Ops</a></p>':'<p class="muted" style="margin-top:10px">This client has a tracker but no record in Internal Ops.</p>')+'</div></section>';
+}
+function slackList(c){
+  const list=clientTasks(c).sort((a,b)=>(a.t.s==="Complete")-(b.t.s==="Complete")||days(a.t.due)-days(b.t.due));
+  const open=list.filter(x=>x.t.s!=="Complete"), done=list.length-open.length, show=S.cliDone?list:open;
+  return '<section class="card slack"><header><div><h2><span class="pill slk">Slack List</span> What we need from '+esc(c.name)+'</h2><div class="small muted">The client side of their tracker. Not connected to Slack yet: this is what their list would hold'+(c.slack?', in '+esc(c.slack):'')+'.</div></div>'+
+    (done?'<button class="btn link" data-act="clidone">'+(S.cliDone?"Hide":"Show")+' '+done+' done</button>':'')+'</header>'+
+  (show.length?'<div class="tablewrap"><table><thead><tr><th>Item</th><th>Assignee</th><th>Due</th><th>Part of</th><th>Status</th></tr></thead><tbody>'+show.map(x=>{ const d=x.t.s==="Complete";
+    return '<tr><td'+(d?' style="text-decoration:line-through;color:var(--muted)"':' style="color:var(--ink);font-weight:600"')+'>'+esc(x.t.t)+'</td><td>'+esc(x.t.who)+'</td><td>'+(d?'<span class="muted">'+fmt(x.t.due)+'</span>':duePill(x.t.due))+'</td><td class="small muted">'+esc(x.p.name)+'</td><td><span class="pill '+(d?"green":SPILL[x.t.s]||"")+'">'+(d?"Done":x.t.s==="Pending"?"To do":x.t.s)+'</span></td></tr>'; }).join("")+'</tbody></table></div>'
+  :'<div class="empty">'+(list.length?"Nothing open on the client side.":"No client tasks on the tracker.")+'</div>')+'</section>';
+}
+
+/* ---------- Reports ---------- */
+function vReports(){
+  const r=[["Readiness submissions","What clients sent in their readiness check, with the build brief.","SabelReadinessAdmin.html"],["Feedback","Client feedback scores and comments.","SabelFeedbackDashboard.html"],["Fin performance","Resolution and involvement rates per client workspace.","SabelFinPerformance.html"],["Internal Ops","Gates, checklists and the client record, as today.","SabelInternalOps.html"],["Task Hub (current)","The live Task Hub. Changes made there are the ones that save.","SabelTaskHub.html"]];
+  return '<div class="head"><div><h1>Reports and current pages</h1><p class="muted">These pages are unchanged. They open in a new tab.</p></div></div>'+
+  '<div class="grid2">'+r.map(x=>'<section class="card"><div class="pad"><h2>'+x[0]+'</h2><p class="muted small" style="margin-top:4px">'+x[1]+'</p><p style="margin-top:10px"><a class="btn sm" href="'+BASE+x[2]+'" target="_blank" rel="noopener">Open</a></p></div></section>').join("")+'</div>';
+}
+function previewCard(){
+  return '<section class="card" style="border-color:var(--warn)"><header><h2>What is real on this page</h2><span class="small muted">Read-only preview on live data</span></header><div class="pad"><ol class="plain">'+
+    '<li><b>Real, read live:</b> the client list and stages (Internal Ops), contract details (Notion), every Sabel and client task with its status, owner and date (the client trackers), and notes, logged time, Focus Zones and week plans (the current Task Hub).</li>'+
+    '<li><b>Not saved:</b> anything you change here. Status, owner, dates, hours, notes, flags, week planning and Focus all work on screen and are gone on reload. Nothing reaches a tracker, the Task Hub or Slack.</li>'+
+    '<li><b>Not built yet:</b> accepting a new signing, Slack Lists, hours split across pillars (the trackers carry no pillar hours), task estimates, decisions per task, and the gate checklists.</li>'+
+    '</ol></div></section>';
+}
+function tlogHTML(t){
+  return ((t.tlog||[]).length?'<div class="notes"><div class="eyebrow">Notes on the tracker</div>'+t.tlog.map(n=>'<div class="note"><b>'+esc(n.by)+'</b> <span class="muted small">'+esc(n.at)+'</span><div>'+esc(n.txt)+'</div></div>').join("")+'</div>':'')+
+    (t.staged?'<p class="small muted">A staged deliverable: its steps are ticked on the tracker, and it completes when every step is done.</p>':'');
+}
+function cTasks(c){
+  const all=allTasks().filter(x=>x.c===c), open=all.filter(x=>!x.t.done).sort((a,b)=>days(a.t.due)-days(b.t.due)), done=all.length-open.length;
+  const list=S.sabDone?open.concat(all.filter(x=>x.t.done)):open;
+  return '<section class="card"><header><div><h2>Sabel tasks</h2><div class="small muted">Also in the Task Hub. Click a task for its detail.</div></div>'+(done?'<button class="btn link" data-act="sabdone">'+(S.sabDone?"Hide":"Show")+' '+done+' done</button>':'')+'</header><div class="rows">'+(list.length?list.map(x=>taskRow(x,true)).join(""):'<div class="empty">'+(c.hold?"On hold: tasks are left out.":c.tracker?"No open Sabel tasks.":"No tracker for this client.")+'</div>')+'</div></section>'+slackList(c);
+}
+function cHours(c){
+  const used=cUsed(c);
+  let out='<section class="card"><header><h2>Contract balance</h2><span class="pill">Internal only. Clients never see hours.</span></header><div class="pad"><div class="facts">'+
+    '<div class="fact'+(c.contract?"":" miss")+'"><span class="eyebrow">Contracted</span><b class="num">'+(c.contract?h(c.contract):"Missing")+'</b></div>'+
+    '<div class="fact"><span class="eyebrow">Logged in the Task Hub</span><b class="num">'+h(used)+'</b></div>'+
+    (c.contract?'<div class="fact"><span class="eyebrow">Left on contract</span><b class="num">'+h(c.contract-used)+'</b></div>':'')+'</div>'+
+    '<p class="small muted" style="margin-top:10px;max-width:80ch">Logged time is what the team has timed or typed in the Task Hub, so it is only as complete as that. The client trackers carry no hours per pillar and no task estimates yet, so nothing is split across pillars here.</p></div></section>';
+  if(!c.pillars.length) return out;
+  return out+'<section class="card"><header><h2>By pillar</h2></header><div class="tablewrap"><table><thead><tr><th>Pillar</th><th class="r">Sabel tasks</th><th class="r">Done</th><th class="r">From the SOW</th><th class="r">Logged</th></tr></thead><tbody>'+
+    c.pillars.map(p=>'<tr><td style="color:var(--ink);font-weight:600">'+esc(p.name)+'</td><td class="r num">'+p.tasks.length+'</td><td class="r num">'+p.tasks.filter(t=>t.done).length+'</td><td class="r num">'+(p.alloc?h(p.alloc):'<span class="muted">Not set</span>')+'</td><td class="r num">'+h(pUsed(p))+'</td></tr>').join("")+'</tbody></table></div></section>';
+}
+function vHours(){
+  const cs=S.clients.filter(c=>c.stage!=="Discovery");
+  return '<div class="head"><div><h1>Hours</h1><p class="muted">Contract hours against time logged in the Task Hub. Internal only. Pillar splits and task estimates are not in the trackers yet, so this is the contract total only.</p></div></div>'+
+  '<section class="card"><div class="tablewrap"><table><thead><tr><th>Client</th><th class="r">Contracted</th><th>Logged</th><th class="r">Left</th></tr></thead><tbody>'+
+  cs.map(c=>{ const u=cUsed(c);
+    return '<tr class="click" data-act="open" data-id="'+c.id+'" data-tab="hours"><td><b style="color:var(--ink)">'+esc(c.name)+'</b></td><td class="r num">'+(c.contract?h(c.contract):'<span class="pill amber">Missing</span>')+'</td><td>'+(c.contract?bar(u,c.contract):'<span class="small num muted">'+h(u)+'</span>')+'</td><td class="r num">'+(c.contract?h(c.contract-u):"")+'</td></tr>'; }).join("")+
+  '</tbody></table></div></section>'+longTimerCard();
+}
+function longTimerCard(){
+  const L=S.longTimers||[]; if(!L.length) return "";
+  return '<section class="card"><header><h2>Timers left running</h2><span class="pill amber">Not counted</span></header><div class="pad"><p class="small muted" style="max-width:80ch;margin-bottom:10px">A single timer entry over 8 hours is almost always a timer nobody stopped. These are left out of the totals above. Fix or delete them on the task in the current Task Hub.</p>'+
+  L.map(x=>'<div class="small" style="padding:6px 0;border-top:1px solid var(--line)"><b style="color:var(--ink)">'+esc(x.client||"Sabel internal")+'</b> · '+esc(x.task)+' · '+esc(x.by)+' · <span class="num">'+h(x.hours)+'</span></div>').join("")+'</div></section>';
+}
+
+/* ---------- events ---------- */
+function findTask(id){ return allTasks().find(x=>x.t.id===id); }
+function applyMove(x,k,v){
+  const was = k==="s"?x.t.s : k==="who"?x.t.who : k==="due"?fmt(x.t.due) : "";
+  const now = k==="due"?fmt(v):v, word={s:"Status",who:"Owner",due:"Due date"}[k];
+  if(word && was!==now && x.src==="Tracker"){ (x.t.sync=x.t.sync||[]).unshift({txt:word+" changed from "+was+" to "+now, by:S.who}); if(k==="who"){ x.t.run=false; const f=focusOf(was), i=f.indexOf(x.t.id); if(i>=0) f.splice(i,1); } }
+  if(k==="s") setStatus(x.t,v); else if(k==="plan"){ if(v==="") delete S.plan[x.t.id]; else S.plan[x.t.id]=Number(v); } else x.t[k]=v;
+  render(); if(k!=="plan") toast(x.src==="Tracker" ? (k==="who" ? "In the real hub, "+x.c.name+"'s tracker would now show "+v+" as the owner." : "In the real hub this updates "+x.c.name+"'s tracker.") : "Changed on screen.");
+}
+document.addEventListener("dragstart", e=>{ const k=e.target.closest && e.target.closest("[draggable]"); if(!k) return; S.drag=k.dataset.tid; e.dataTransfer.setData("text/plain",S.drag); e.dataTransfer.effectAllowed="move"; });
+document.addEventListener("dragover", e=>{ if(e.target.closest && e.target.closest("[data-drop]")) e.preventDefault(); });
+document.addEventListener("drop", e=>{ const c=e.target.closest && e.target.closest("[data-drop]"); if(!c||!S.drag) return; e.preventDefault(); const x=findTask(S.drag); S.drag=null; if(x) applyMove(x,c.dataset.drop,c.dataset.val); });
+document.addEventListener("click", e=>{
+  const t=e.target.closest("[data-act]"); if(!t) return;
+  const a=t.dataset.act;
+  if(a==="go") return go(t.dataset.view);
+  if(a==="homeall"){ S.homeAll=true; return render(); }
+  if(a==="clidone"){ S.cliDone=!S.cliDone; return render(); }
+  if(a==="sabdone"){ S.sabDone=!S.sabDone; return render(); }
+  if(a==="open"){ S.clientId=t.dataset.id; S.ctab=t.dataset.tab||"overview"; return go("client"); }
+  if(a==="ctab"){ S.ctab=t.dataset.tab; return render(); }
+  if(a==="flt"){ S.flt = S.flt===t.dataset.f ? "" : t.dataset.f; return render(); }
+  if(a==="tdlg"){ if(e.target.closest("select")) return; S.dlgTask=t.dataset.tid; render(); if(!$("task-dlg").open) $("task-dlg").showModal(); return; }
+  if(a==="dlgclose"){ return $("task-dlg").close(); }
+  if(a==="untog"){ S.unOpen[t.dataset.k]=!S.unOpen[t.dataset.k]; return render(); }
+  if(a==="unplan"){ delete S.plan[t.dataset.tid]; render(); return toast("Taken out of your week. It is back in the list."); }
+  if(a==="tview"){ S.tview=t.dataset.v; return render(); }
+  if(a==="addopen"){ S.addOpen=!S.addOpen; return render(); }
+  if(a==="start"){ const x=findTask(t.dataset.tid); if(!x) return; if(x.t.run){ x.t.run=false; x.t.used+=0.25; render(); return toast("Paused. Time logged"+(x.p?" against "+x.p.name:"")+"."); } x.t.run=true; if(x.t.s!=="In Progress") setStatus(x.t,"In Progress"); render(); return toast("Started on screen."); }
+  if(a==="focus"){ const f=focusOf(S.who), i=f.indexOf(t.dataset.tid); if(i<0) f.push(t.dataset.tid); else f.splice(i,1); return render(); }
+  if(a==="flag"){ const x=findTask(t.dataset.tid), q=$("fq-"+t.dataset.tid).value.trim(); if(!x) return; if(!q) return toast("Say what you need from Nikki first."); x.t.parked={by:S.who, at:stamp(Date.now()), q}; x.t.run=false; setStatus(x.t,"Blocked"); render(); return toast("In the real hub this parks it with Nikki."); }
+  if(a==="answer"){ const x=findTask(t.dataset.tid), v=$("an-"+t.dataset.tid).value.trim(); if(!x||!v) return; x.t.parked.a=v; setStatus(x.t,"In Progress"); render(); return toast("In the real hub this hands it back to "+x.t.who+"."); }
+  if(a==="clearback"){ const x=findTask(t.dataset.tid); if(x) delete x.t.parked; return render(); }
+  if(a==="ping") return toast("In the real hub this opens a Slack message to the owner with the task filled in.");
+  if(a==="texp"){ S.openTask = S.openTask===t.dataset.tid ? null : t.dataset.tid; return render(); }
+  if(a==="logh"){ const x=findTask(t.dataset.tid), v=Number($("lh-"+t.dataset.tid).value)||0; if(!x||!v) return; x.t.used+=v; if(x.t.s==="Pending") setStatus(x.t,"In Progress"); render(); return toast(h(v)+" logged"+(x.p?" against "+x.p.name:"")+"."); }
+  if(a==="note"){ const x=findTask(t.dataset.tid), v=$("nn-"+t.dataset.tid).value.trim(); if(!x||!v) return; const isDec=$("nd-"+t.dataset.tid).checked; (isDec?(x.t.dec=x.t.dec||[]):x.t.notes).push({by:S.who, at:stamp(Date.now()), txt:v}); return render(); }
+  if(a==="ctick"){ const x=clientTasks(byId(t.dataset.cid)).find(y=>y.t.id===t.dataset.tid); if(!x) return; x.t.s = t.checked?"Complete":"Pending"; render(); return toast(t.checked?"Ticked in Slack. Tracker and Ops Hub updated.":"Unticked in Slack. Tracker and Ops Hub updated."); }
+  if(a==="accept") return acceptSigning(t.dataset.sid);
+  if(a==="unmatch"){ S.signings.find(s=>s.id===t.dataset.sid).match=""; return render(); }
+  if(a==="dismiss"){ S.signings=S.signings.filter(s=>s.id!==t.dataset.sid); render(); return toast("Removed from the inbox."); }
+  if(a==="split"){ const c=byId(t.dataset.id), names=["Foundation","Fin AI Agent","Migration","Go-live and handover"], share=[.2,.4,.25,.15]; c.pillars=names.map((n,i)=>({name:n, alloc:Math.round(c.contract*share[i]), tasks:[], client:[]})); c.pillars[3].alloc+=c.contract-cAlloc(c); return render(); }
+  if(a==="done"){ e.stopPropagation(); const x=findTask(t.dataset.tid); if(!x) return; S.doneTask=x;
+    $("done-title").textContent="Mark done: "+x.t.t;
+    $("done-sub").textContent = x.p ? "These hours come off the "+x.p.name+" pillar for "+x.c.name+"." : x.c ? "Logged against "+x.c.name+", outside the tracker pillars." : "Sabel internal. Not charged to a client.";
+    $("done-hours").value = x.t.used || x.t.est || ""; $("done-dlg").showModal(); return; }
+});
+$("task-dlg").addEventListener("close", ()=>{ S.dlgTask=null; });
+$("done-dlg").addEventListener("close", ()=>{
+  if($("done-dlg").returnValue!=="ok" || !S.doneTask) return;
+  const x=S.doneTask; x.t.used=Number($("done-hours").value)||0; setStatus(x.t,"Complete"); x.t.run=false; S.doneTask=null; render(); toast("Done. "+h(x.t.used)+" logged.");
+});
+document.addEventListener("change", e=>{
+  const t=e.target;
+  if(t.id==="who"){ S.who=t.value; try{ localStorage.setItem(WHO_KEY,S.who); }catch(e){} return render(); }
+  if(t.id==="task-who"){ S.taskWho=t.value; return render(); }
+  if(t.id==="task-src"){ S.taskSrc=t.value; return render(); }
+  if(t.id==="week-cap"){ S.cap[S.who]=Math.max(1,Number(t.value)||30); return render(); }
+  if(t.id==="board-by"){ S.boardBy=t.value; return render(); }
+  if(t.dataset.tk){ const x=findTask(t.dataset.tid); if(!x) return; applyMove(x,t.dataset.tk,t.value); return; }
+  if(t.dataset.sid && t.dataset.k){ const s=S.signings.find(x=>x.id===t.dataset.sid); if(s){ s[t.dataset.k]=t.value; render(); } }
+});
+document.addEventListener("input", e=>{
+  if(e.target.id==="client-q"){ S.q=e.target.value; render(); const i=$("client-q"); i.focus(); i.setSelectionRange(i.value.length,i.value.length); }
+});
+document.addEventListener("submit", e=>{
+  if(e.target.id!=="add-task") return; e.preventDefault();
+  S.hubTasks.push({id:uid(), t:$("nt-t").value.trim(), who:$("nt-who").value, client:$("nt-client").value, due:$("nt-due").value||isoOf(TODAY), src:"Hub", est:0, used:0, done:false, s:"Pending", notes:[]});
+  S.taskWho="Everyone"; S.tview="list"; S.addOpen=false; render(); toast("Added on screen.");
+});
+function fromHash(){ const v=(location.hash||"").slice(1); if(NAV.some(n=>n[0]===v)){ S.view=v; render(); } }
+window.addEventListener("hashchange", fromHash);
+$("who").innerHTML=TEAM.map(p=>'<option>'+p+'</option>').join("");
+$("who").value=S.who;
+render(); fromHash(); loadLive();
+</script>
+</body>
+</html>
