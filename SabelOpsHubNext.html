@@ -113,6 +113,11 @@ td.r,th.r{text-align:right}
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
 .tabs button{border:0;background:none;padding:9px 14px;cursor:pointer;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
 .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.htiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;align-items:start;margin-bottom:16px}
+.htile{margin:0} .hrows{display:flex;flex-direction:column}
+.hrow{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-top:1px solid var(--line)} .hrow .t{color:var(--ink);font-weight:600;line-height:1.3}
+.hside{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none} .htag{color:var(--ink);font-weight:600}
+.wlanes{display:flex;flex-direction:column;gap:12px;min-width:0} .wlane{margin:0} .wlane .cols{grid-auto-columns:minmax(140px,1fr)} .wlane .col{min-height:90px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 .gates{display:flex;flex-wrap:wrap;gap:6px}
 .gate{font-size:12px;font-weight:600;padding:3px 10px;border-radius:6px;background:var(--sunk);color:var(--muted)}
@@ -624,9 +629,9 @@ function kcard(x,kind){
   const t=x.t;
   const move = kind==="s" ? opt(STATUSES,t.s) : kind==="who" ? opt(TEAM.includes(t.who)?TEAM:[t.who].concat(TEAM),t.who)
     : '<option value=""'+(S.plan[t.id]==null?" selected":"")+'>Not planned</option>'+DAYS.map((d,i)=>'<option value="'+i+'"'+(S.plan[t.id]===i?" selected":"")+'>'+d+'</option>').join("");
-  const meta=[].concat(kind==="s"?[esc(t.who)]:[], kind!=="s"?[t.s]:[], left(x)?[h(left(x))+" left"]:[]).join(" · ");
-  return '<div class="kcard'+(!t.done&&days(t.due)<0?" late":"")+'" draggable="true" data-act="tdlg" data-tid="'+t.id+'" title="Click for the detail, drag to move">'+(kind==="plan"&&!t.done?'<div style="margin-bottom:4px">'+duePill(t.due)+'</div>':'')+'<div class="t">'+esc(t.t)+'</div><div class="small muted">'+meta+(t.run?' · <span style="color:var(--info)">timer running</span>':'')+(isParked(t)?' · <span style="color:var(--warn)">with Nikki</span>':'')+'</div>'+
-    '<div class="kfoot">'+(kind==="plan"?(S.plan[t.id]!=null?'<button class="btn sm" data-act="unplan" data-tid="'+t.id+'" title="Take it out of your week and put it back in the list">Back to list</button>':'<span class="small muted">Drag to a day</span>'):t.done?'<span class="small muted num">'+h(t.used)+'</span>':duePill(t.due))+'<select class="mini" id="mv-'+kind+'-'+t.id+'" data-tk="'+kind+'" data-tid="'+t.id+'" aria-label="Move to">'+move+'</select></div></div>';
+  const meta=[].concat((kind==="s"||(kind!=="who"&&weekAll()))?[esc(t.who)]:[], kind!=="s"?[t.s]:[], left(x)?[h(left(x))+" left"]:[]).join(" · ");
+  return '<div class="kcard'+(!t.done&&days(t.due)<0?" late":"")+'" draggable="true" data-act="tdlg" data-tid="'+t.id+'" title="Click for the detail, drag to move">'+((kind==="plan"||kind==="pplan")&&!t.done?'<div style="margin-bottom:4px">'+duePill(t.due)+'</div>':'')+'<div class="t">'+esc(t.t)+'</div><div class="small muted">'+meta+(t.run?' · <span style="color:var(--info)">timer running</span>':'')+(isParked(t)?' · <span style="color:var(--warn)">with Nikki</span>':'')+'</div>'+
+    '<div class="kfoot">'+(kind==="plan"||kind==="pplan"?(S.plan[t.id]!=null?'<button class="btn sm" data-act="unplan" data-tid="'+t.id+'" title="Take it out of the week and put it back in the list">Back to list</button>':'<span class="small muted">Drag to a day</span>'):t.done?'<span class="small muted num">'+h(t.used)+'</span>':duePill(t.due))+(weekAll()?'<select class="mini" id="mv-who-'+t.id+'" data-tk="who" data-tid="'+t.id+'" aria-label="Owner">'+opt(TEAM.includes(t.who)?TEAM:[t.who].concat(TEAM),t.who)+'</select>':'<select class="mini" id="mv-'+kind+'-'+t.id+'" data-tk="'+kind+'" data-tid="'+t.id+'" aria-label="Move to">'+move+'</select>')+'</div></div>';
 }
 function cols(defs,kind){
   return '<div class="cols">'+defs.map(d=>'<div class="col'+(d.now?" today":"")+'" data-drop="'+kind+'" data-val="'+esc(d.val)+'"><div class="colhead"><b>'+esc(d.label)+'</b><span class="small num '+(d.over?"overc":"muted")+'">'+esc(d.meta)+'</span></div>'+
@@ -662,22 +667,11 @@ function vTasks(){
       : STATUSES.map(s=>{ const it=all.filter(x=>x.t.s===s).sort(byDue); return {val:s,label:s,meta:String(it.length),items:s==="Complete"?it.slice(-6):it}; });
     body='<div class="inline"><label class="small muted" for="board-by">Columns</label>'+sel("board-by",S.boardBy,["Status","Person"])+'<span class="small muted">Drag a card to another column, or use its menu. '+(by?"Moving a card reassigns the task.":"Moving a card changes its status in the tracker.")+'</span></div>'+cols(defs, by?"who":"s");
   } else {
-    const mine=allTasks().filter(x=>x.t.who===S.who&&!x.t.done).sort(byDue);
-    const cap=S.cap[S.who]||30, share=cap/5;
-    const un=mine.filter(x=>S.plan[x.t.id]==null);
-    const defs=DAYS.map((d,i)=>({val:String(i),label:d,now:i===TODAY_IDX,day:true,items:mine.filter(x=>S.plan[x.t.id]===i)}));
-    defs.forEach(d=>{ const hh=d.items.reduce((a,x)=>a+left(x),0); d.meta=h(hh); d.over=d.day&&hh>share; });
-    const planned=defs.filter(d=>d.day).reduce((a,d)=>a+d.items.reduce((b,x)=>b+left(x),0),0);
-    body='<section class="card"><div class="pad inline" style="justify-content:space-between"><div><b style="color:var(--ink)">'+esc(S.who)+'\'s week of '+WEEK_LABEL+'</b><div class="small muted">Drag tasks into days. A personal plan: it does not change the tracker. A day turns red when it holds more than a fifth of your week.</div></div>'+
-      '<div class="inline">'+bar(planned,cap)+'<label class="small muted" for="week-cap">Hours a week for task work</label><input type="number" id="week-cap" min="1" step="1" value="'+cap+'" style="width:70px"></div></div></section>'+
-      '<div class="weekgrid"><section class="card unp" data-drop="plan" data-val=""><header><div><h2>To plan</h2><div class="small muted">Open tasks not in your week yet, by client, soonest due first. Open a client, then drag a task to a day.</div></div><span class="small muted num">'+un.length+' task'+(un.length===1?"":"s")+' · '+h(un.reduce((a,x)=>a+left(x),0))+'</span></header>'+
-      '<div class="unlist">'+(un.length?groups(un).map(G=>{ const k=G.c?G.c.id:"none", op=!!S.unOpen[k], first=G.items[0].t.due;
-        return '<div class="kgrp" style="border-left-color:'+tcol(G.c)+'"><button class="ctog" data-act="untog" data-k="'+k+'" aria-expanded="'+op+'"><span class="chev">'+(op?"▾":"▸")+'</span><b>'+esc(cname(G.c))+'</b><span class="small muted">'+G.items.length+' task'+(G.items.length===1?"":"s")+'</span>'+duePill(first)+'</button>'+(op?G.items.map(x=>kcard(x,"plan")).join(""):'')+'</div>'; }).join(""):'<div class="empty">Everything open is in your week. Drop a card here to take it back out.</div>')+'</div></section>'+
-      cols(defs,"plan")+'</div>';
+    body=weekView(byDue);
   }
   return '<div class="head"><div><h1>Tasks</h1><p class="muted">Every Sabel task on an active client tracker, grouped by client, with the notes, time and plans from the current Task Hub. Client tasks are on the page of each client.</p></div>'+
     '<div class="inline">'+(S.tview==="week"?"":'<label class="small muted" for="task-who">Show</label>'+sel("task-who",S.taskWho,["Mine","Everyone"].concat(TEAM)))+sel("task-src",S.taskSrc,["All","Tracker","Hub","Client waiting"])+'</div></div>'+
-  '<div class="inline" style="justify-content:space-between"><div class="seg" role="tablist">'+[["list","List"],["board","Board"],["week","My week"]].map(([k,l])=>'<button role="tab" data-act="tview" data-v="'+k+'" aria-selected="'+(S.tview===k)+'">'+l+'</button>').join("")+'</div>'+
+  '<div class="inline" style="justify-content:space-between"><div class="seg" role="tablist">'+[["list","List"],["board","Board"],["week","Week plan"]].map(([k,l])=>'<button role="tab" data-act="tview" data-v="'+k+'" aria-selected="'+(S.tview===k)+'">'+l+'</button>').join("")+'</div>'+
     '<button class="btn" data-act="addopen">'+(S.addOpen?"Close":"+ Add a task that is not on a tracker")+'</button></div>'+(S.tview==="week"?"":stats)+
   (S.addOpen?'<section class="card"><form class="pad" id="add-task" style="display:flex;flex-wrap:wrap;gap:8px">'+
     '<input type="text" id="nt-t" placeholder="What needs doing" style="flex:2 1 220px" required aria-label="Task">'+
@@ -720,23 +714,60 @@ const DOWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturda
 const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function vHome(){
   const me=S.who, items=[];
-  if(me==="Nikki"&&S.signings.length) items.push({k:"red", t:S.signings.length+" signed project"+(S.signings.length===1?"":"s")+" not set up yet", sub:S.signings.slice(0,4).map(s=>s.name).join(", ")+(S.signings.length>4?" and more":""), btn:'<button class="btn sm primary" data-act="go" data-view="signings">Check</button>', d:-99});
+  const add=(c,o)=>{ o.c=c||null; items.push(o); };
   allTasks().forEach(x=>{ const pk=x.t.parked; if(!pk||x.t.done) return;
-    if(me==="Nikki"&&!pk.a) items.push({k:"amber", t:(pk.by||x.t.who)+" is blocked on "+cname(x.c)+": "+x.t.t, sub:pk.q, btn:'<button class="btn sm primary" data-act="go" data-view="tasks">Answer</button>', d:-50});
-    if(pk.a&&x.t.who===me) items.push({k:"green", t:"Nikki replied on "+cname(x.c)+": "+x.t.t, sub:pk.a, btn:'<button class="btn sm" data-act="go" data-view="tasks">Open tasks</button>', d:-40}); });
-  allTasks().filter(x=>x.t.who===me && !x.t.done && days(x.t.due)<=7).forEach(x=>items.push({k:days(x.t.due)<0?"red":"", t:cname(x.c)+": "+x.t.t, sub:x.src+(x.p?" · "+x.p.name:""), due:x.t.due, btn:'<button class="btn sm" data-act="done" data-tid="'+x.t.id+'">Mark done</button>', d:days(x.t.due)}));
-  S.clients.forEach(c=>{ if(me==="Nikki"||c.lead===me) clientTasks(c).filter(x=>x.t.s!=="Complete"&&x.t.due&&days(x.t.due)<=0).forEach(x=>items.push({k:"amber", t:"Waiting on "+c.name+": "+x.t.t, sub:x.t.who+" · client task, "+x.p.name, due:x.t.due, btn:'<button class="btn sm" data-act="open" data-id="'+c.id+'" data-tab="tasks">See list</button>', d:days(x.t.due)+.5})); });
-  S.clients.forEach(c=>{ if(me==="Nikki"||c.lead===me){ const u=cUsed(c); if(c.contract && u/c.contract>=.85) items.push({k:u>c.contract?"red":"amber", t:c.name+" is "+(u>c.contract?"over its contract hours":"nearly out of contract hours"), sub:h(u)+" logged of "+h(c.contract), btn:'<button class="btn sm" data-act="open" data-id="'+c.id+'" data-tab="hours">See hours</button>', d:50}); } });
-  items.sort((a,b)=>a.d-b.d);
-  const CAP=14, shown=S.homeAll?items:items.slice(0,CAP);
+    if(me==="Nikki"&&!pk.a) add(x.c,{k:"amber", tag:"Blocked", t:(pk.by||x.t.who)+" is blocked: "+x.t.t, sub:pk.q, btn:'<button class="btn sm primary" data-act="go" data-view="tasks">Answer</button>', d:-50});
+    if(pk.a&&x.t.who===me) add(x.c,{k:"green", tag:"Answered", t:"Nikki replied: "+x.t.t, sub:pk.a, btn:'<button class="btn sm" data-act="go" data-view="tasks">Open</button>', d:-40}); });
+  allTasks().filter(x=>x.t.who===me && !x.t.done && days(x.t.due)<=7).forEach(x=>add(x.c,{k:days(x.t.due)<0?"red":"", tag:"Yours", t:x.t.t, sub:x.src+(x.p?" · "+x.p.name:""), due:x.t.due, btn:'<button class="btn sm" data-act="done" data-tid="'+x.t.id+'">Done</button>', d:days(x.t.due)}));
+  S.clients.forEach(c=>{ if(me==="Nikki"||c.lead===me) clientTasks(c).filter(x=>x.t.s!=="Complete"&&x.t.due&&days(x.t.due)<=0).forEach(x=>add(c,{k:"amber", tag:"Client", t:x.t.t, sub:"Waiting on "+x.t.who+" · "+x.p.name, due:x.t.due, btn:"", d:days(x.t.due)+.5})); });
+  S.clients.forEach(c=>{ if(me==="Nikki"||c.lead===me){ const u=cUsed(c); if(c.contract && u/c.contract>=.85) add(c,{k:u>c.contract?"red":"amber", tag:"Hours", t:u>c.contract?"Over its contract hours":"Nearly out of contract hours", sub:h(u)+" logged of "+h(c.contract), btn:'<button class="btn sm" data-act="open" data-id="'+c.id+'" data-tab="hours">Hours</button>', d:50}); } });
+  /* one tile per company, the most urgent company first */
+  const tiles=[], by={};
+  items.forEach(i=>{ const k=i.c?i.c.id:"none"; if(!by[k]){ by[k]={k:k,c:i.c,items:[]}; tiles.push(by[k]); } by[k].items.push(i); });
+  tiles.forEach(T=>{ T.items.sort((a,b)=>a.d-b.d); T.late=T.items.filter(i=>i.due&&days(i.due)<0).length; T.first=T.items[0].d; });
+  tiles.sort((a,b)=>a.first-b.first);
+  const CAP=5; S.homeOpen=S.homeOpen||{};
+  const row=i=>'<div class="hrow"><span class="stripe '+i.k+'"></span><div class="grow"><div class="t">'+esc(i.t)+'</div><div class="small muted"><b class="htag">'+i.tag+'</b> · '+esc(i.sub||"")+'</div></div><div class="hside">'+(i.due?duePill(i.due):"")+i.btn+'</div></div>';
+  const tile=T=>{ const open=!!S.homeOpen[T.k], shown=open?T.items:T.items.slice(0,CAP), nCli=T.items.filter(i=>i.tag==="Client").length, nMe=T.items.filter(i=>i.tag==="Yours").length;
+    return '<section class="card htile" style="border-top:3px solid '+tcol(T.c)+'"><header><div><h2>'+esc(cname(T.c))+'</h2><div class="small muted">'+[nMe?nMe+" for "+(me==="Nikki"?"you":esc(me)):"", nCli?nCli+" waiting on the client":""].filter(Boolean).join(" · ")+'</div></div><div class="inline">'+(T.late?'<span class="pill red">'+T.late+' overdue</span>':'')+(T.c?'<button class="btn link" data-act="open" data-id="'+T.c.id+'" data-tab="tasks">Open client</button>':'<button class="btn link" data-act="go" data-view="tasks">Open tasks</button>')+'</div></header>'+
+      '<div class="hrows">'+shown.map(row).join("")+(T.items.length>CAP?'<div class="hrow"><button class="btn link" data-act="hometog" data-k="'+T.k+'">'+(open?"Show fewer":"Show all "+T.items.length)+'</button></div>':'')+'</div></section>'; };
   const live=S.clients.filter(c=>c.stage!=="Discovery");
-  return '<div class="head"><div><div class="eyebrow">'+DOWL[TODAY.getDay()]+' '+TODAY.getDate()+' '+MONL[TODAY.getMonth()]+'</div><h1>What needs '+(me==="Nikki"?"you":esc(me))+' today</h1></div></div>'+
+  return '<div class="head"><div><div class="eyebrow">'+DOWL[TODAY.getDay()]+' '+TODAY.getDate()+' '+MONL[TODAY.getMonth()]+'</div><h1>What needs '+(me==="Nikki"?"you":esc(me))+' today</h1><p class="muted">One tile per company, the most urgent first. '+items.length+' action'+(items.length===1?"":"s")+' across '+tiles.length+' compan'+(tiles.length===1?"y":"ies")+'.</p></div></div>'+
   (S.health.length?'<section class="card" style="border-color:var(--warn)"><header><h2>Data notes</h2><span class="small muted">What this page could not read</span></header><div class="pad small"><ul style="margin:0;padding-left:18px">'+S.health.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div></section>':'')+
-  '<section class="card"><div class="rows">'+(shown.length?shown.map(i=>'<div class="row"><span class="stripe '+i.k+'"></span><div class="grow"><div class="t">'+esc(i.t)+'</div><div class="small muted">'+esc(i.sub)+'</div></div>'+(i.due?duePill(i.due):"")+i.btn+'</div>').join(""):'<div class="empty">Nothing is waiting on '+esc(me)+' this week.</div>')+
-    (items.length>CAP&&!S.homeAll?'<div class="row"><button class="btn link" data-act="homeall">Show all '+items.length+'</button></div>':'')+'</div></section>'+
+  (me==="Nikki"&&S.signings.length?'<section class="card" style="border-color:var(--accent)"><div class="rows"><div class="row" style="border-top:0"><span class="stripe red"></span><div class="grow"><div class="t">'+S.signings.length+' signed project'+(S.signings.length===1?"":"s")+' not set up yet</div><div class="small muted">'+esc(S.signings.slice(0,4).map(s=>s.name).join(", ")+(S.signings.length>4?" and more":""))+'</div></div><button class="btn sm primary" data-act="go" data-view="signings">Check</button></div></div></section>':'')+
+  (tiles.length?'<div class="htiles">'+tiles.map(tile).join("")+'</div>':'<section class="card"><div class="empty">Nothing is waiting on '+esc(me)+' this week.</div></section>')+
   '<section class="card"><header><h2>Clients in delivery</h2><button class="btn link" data-act="go" data-view="clients">All clients</button></header><div class="tablewrap"><table><thead><tr><th>Client</th><th>Stage</th><th>Lead</th><th>Go-live</th><th>Open Sabel tasks</th><th>Hours</th></tr></thead><tbody>'+
   live.map(c=>{ const op=allTasks().filter(x=>x.c===c&&!x.t.done), late=op.filter(x=>days(x.t.due)<0).length;
     return '<tr class="click" data-act="open" data-id="'+c.id+'"><td><b style="color:var(--ink)">'+esc(c.name)+'</b><div class="small muted">'+esc(c.type||"Type not set")+'</div></td><td>'+stagePill(c)+'</td><td>'+esc(c.lead)+'</td><td class="num">'+(c.goLive?fmt(c.goLive):'<span class="muted">No go-live</span>')+'</td><td class="num">'+op.length+(late?' <span class="pill red">'+late+' overdue</span>':'')+'</td><td>'+(c.contract?bar(cUsed(c),c.contract):'<span class="muted small">No contract hours</span>')+'</td></tr>'; }).join("")+'</tbody></table></div></section>';
+}
+
+/* ---------- Week plan: one person, or everyone so work can be handed out ---------- */
+const weekWho=()=>S.weekWho||(S.who==="Nikki"?"Everyone":S.who);
+const weekAll=()=>S.tview==="week"&&weekWho()==="Everyone";
+function weekView(byDue){
+  const W=weekWho(), pool=allTasks().filter(x=>!x.t.done&&(S.taskSrc==="All"||x.src===S.taskSrc)).sort(byDue);
+  const picker='<div class="seg" role="tablist" aria-label="Whose week">'+["Everyone"].concat(TEAM).map(p=>'<button role="tab" data-act="weekwho" data-v="'+p+'" aria-selected="'+(W===p)+'">'+p+'</button>').join("")+'</div>';
+  const toPlan=(un,sub,empty)=>'<section class="card unp" data-drop="plan" data-val=""><header><div><h2>To plan</h2><div class="small muted">'+sub+'</div></div><span class="small muted num">'+un.length+' task'+(un.length===1?"":"s")+'</span></header>'+
+    '<div class="unlist">'+(un.length?groups(un).map(G=>{ const k=G.c?G.c.id:"none", op=!!S.unOpen[k], first=G.items[0].t.due;
+      return '<div class="kgrp" style="border-left-color:'+tcol(G.c)+'"><button class="ctog" data-act="untog" data-k="'+k+'" aria-expanded="'+op+'"><span class="chev">'+(op?"▾":"▸")+'</span><b>'+esc(cname(G.c))+'</b><span class="small muted">'+G.items.length+' task'+(G.items.length===1?"":"s")+'</span>'+duePill(first)+'</button>'+(op?G.items.map(x=>kcard(x,"plan")).join(""):'')+'</div>'; }).join(""):'<div class="empty">'+empty+'</div>')+'</div></section>';
+  const dayDefs=(mine,cap,valOf)=>{ const defs=DAYS.map((d,i)=>({val:valOf(i),label:d,now:i===TODAY_IDX,day:true,items:mine.filter(x=>S.plan[x.t.id]===i)}));
+    defs.forEach(d=>{ const hh=d.items.reduce((a,x)=>a+left(x),0); d.meta=d.items.length?d.items.length+" task"+(d.items.length===1?"":"s"):""; d.over=hh>cap/5; }); return defs; };
+  if(W!=="Everyone"){
+    const mine=pool.filter(x=>x.t.who===W), cap=S.cap[W]||30, un=mine.filter(x=>S.plan[x.t.id]==null), n=mine.length-un.length;
+    return '<section class="card"><div class="pad inline" style="justify-content:space-between"><div><b style="color:var(--ink)">'+esc(W)+'\'s week of '+WEEK_LABEL+'</b><div class="small muted">'+n+' of '+mine.length+' open tasks planned. Drag tasks into days. Planning a day does not change the tracker.</div></div>'+picker+'</div></section>'+
+      '<div class="weekgrid">'+toPlan(un,"Open tasks for "+esc(W)+" not in the week yet, by client, soonest due first.","Everything open is in the week. Drop a card here to take it back out.")+cols(dayDefs(mine,cap,i=>String(i)),"plan")+'</div>';
+  }
+  const un=pool.filter(x=>S.plan[x.t.id]==null);
+  const lanes=TEAM.map(p=>{ const mine=pool.filter(x=>x.t.who===p), pl=mine.filter(x=>S.plan[x.t.id]!=null).length;
+    return '<section class="card wlane"><header><div><h2>'+esc(p)+'</h2><div class="small muted">'+pl+' planned this week · '+(mine.length-pl)+' open and not planned</div></div><button class="btn link" data-act="weekwho" data-v="'+p+'">Only '+esc(p)+'</button></header><div class="pad">'+cols(dayDefs(mine,S.cap[p]||30,i=>p+"|"+i),"pplan")+'</div></section>'; }).join("");
+  return '<section class="card"><div class="pad inline" style="justify-content:space-between"><div><b style="color:var(--ink)">Everyone\'s week of '+WEEK_LABEL+'</b><div class="small muted">Drag a task onto a person\'s day to plan it for them. If it belongs to someone else, it is reassigned to that person, and the tracker follows.</div></div>'+picker+'</div></section>'+
+    '<div class="weekgrid">'+toPlan(un,"Every open task not planned yet, whoever owns it. Open a client, then drag a task to a person\'s day, or pick the owner on the card.","Everything open is planned.")+'<div class="wlanes">'+lanes+'</div></div>';
+}
+function planFor(x,v){
+  const i=v.lastIndexOf("|"), p=v.slice(0,i), d=Number(v.slice(i+1)), was=x.t.who;
+  if(was!==p){ if(x.src==="Tracker") (x.t.sync=x.t.sync||[]).unshift({txt:"Owner changed from "+was+" to "+p, by:S.who}); x.t.run=false; const f=focusOf(was), j=f.indexOf(x.t.id); if(j>=0) f.splice(j,1); x.t.who=p; }
+  S.plan[x.t.id]=d; render();
+  toast(was!==p ? "Given to "+p+" for "+DAYS[d]+"."+(x.src==="Tracker"?" In the real hub, "+x.c.name+"'s tracker would now show "+p+" as the owner.":"") : "Planned for "+p+" on "+DAYS[d]+".");
 }
 const stagePill=c=>'<span class="pill '+(c.stage==="Discovery"?"":c.stage==="Onboarding"?"blue":c.stage==="On hold"?"amber":"green")+'">'+esc(c.stage)+'</span>';
 const linkOr=(v,label)=>/^https?:\/\//.test(String(v||""))?'<a href="'+esc(v)+'" target="_blank" rel="noopener">'+esc(label||"Open")+'</a>':esc(v||"");
@@ -859,6 +890,7 @@ function longTimerCard(){
 /* ---------- events ---------- */
 function findTask(id){ return allTasks().find(x=>x.t.id===id); }
 function applyMove(x,k,v){
+  if(k==="pplan") return planFor(x,v);
   const was = k==="s"?x.t.s : k==="who"?x.t.who : k==="due"?fmt(x.t.due) : "";
   const now = k==="due"?fmt(v):v, word={s:"Status",who:"Owner",due:"Due date"}[k];
   if(word && was!==now && x.src==="Tracker"){ (x.t.sync=x.t.sync||[]).unshift({txt:word+" changed from "+was+" to "+now, by:S.who}); if(k==="who"){ x.t.run=false; const f=focusOf(was), i=f.indexOf(x.t.id); if(i>=0) f.splice(i,1); } }
@@ -872,7 +904,6 @@ document.addEventListener("click", e=>{
   const t=e.target.closest("[data-act]"); if(!t) return;
   const a=t.dataset.act;
   if(a==="go") return go(t.dataset.view);
-  if(a==="homeall"){ S.homeAll=true; return render(); }
   if(a==="clidone"){ S.cliDone=!S.cliDone; return render(); }
   if(a==="sabdone"){ S.sabDone=!S.sabDone; return render(); }
   if(a==="open"){ S.clientId=t.dataset.id; S.ctab=t.dataset.tab||"overview"; return go("client"); }
@@ -881,8 +912,10 @@ document.addEventListener("click", e=>{
   if(a==="tdlg"){ if(e.target.closest("select")) return; S.dlgTask=t.dataset.tid; render(); if(!$("task-dlg").open) $("task-dlg").showModal(); return; }
   if(a==="dlgclose"){ return $("task-dlg").close(); }
   if(a==="untog"){ S.unOpen[t.dataset.k]=!S.unOpen[t.dataset.k]; return render(); }
-  if(a==="unplan"){ delete S.plan[t.dataset.tid]; render(); return toast("Taken out of your week. It is back in the list."); }
+  if(a==="unplan"){ delete S.plan[t.dataset.tid]; render(); return toast("Taken out of the week. It is back in the list."); }
   if(a==="tview"){ S.tview=t.dataset.v; return render(); }
+  if(a==="weekwho"){ S.weekWho=t.dataset.v; return render(); }
+  if(a==="hometog"){ S.homeOpen[t.dataset.k]=!S.homeOpen[t.dataset.k]; return render(); }
   if(a==="addopen"){ S.addOpen=!S.addOpen; return render(); }
   if(a==="start"){ const x=findTask(t.dataset.tid); if(!x) return; if(x.t.run){ x.t.run=false; x.t.used+=0.25; render(); return toast("Paused. Time logged"+(x.p?" against "+x.p.name:"")+"."); } x.t.run=true; if(x.t.s!=="In Progress") setStatus(x.t,"In Progress"); render(); return toast("Started on screen."); }
   if(a==="focus"){ const f=focusOf(S.who), i=f.indexOf(t.dataset.tid); if(i<0) f.push(t.dataset.tid); else f.splice(i,1); return render(); }
