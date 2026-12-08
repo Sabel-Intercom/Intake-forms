@@ -7699,8 +7699,8 @@ loadInitial().then(()=>{applyHash();render();refreshForms();});
 </script>
 <script id="ph-ui">
 function phNormal(){P.forEach(p=>['sabel','client'].forEach(g=>(T[p.id][g]||[]).forEach(t=>{if(t.ph!==1&&t.ph!==2)t.ph=phF||PH_BY_PILLAR[p.id]||1;})));}
-function phSet(v){phF=v;try{localStorage.setItem('kinatico-phase-focus',String(v));}catch(e){}if(typeof flowOpen!=='undefined')flowOpen=null;render();}
-function phBar(){const seg=[[1,'Phase 1'],[2,'Phase 2'],[0,'All']].map(x=>`<button class="${phF===x[0]?'on':''}" aria-pressed="${phF===x[0]}" onclick="phSet(${x[0]})">${x[1]}</button>`).join('');
+function phFocusSet(v){phF=v;try{localStorage.setItem('kinatico-phase-focus',String(v));}catch(e){}if(typeof flowOpen!=='undefined')flowOpen=null;render();}
+function phBar(){const seg=[[1,'Phase 1'],[2,'Phase 2'],[0,'All']].map(x=>`<button class="${phF===x[0]?'on':''}" aria-pressed="${phF===x[0]}" onclick="phFocusSet(${x[0]})">${x[1]}</button>`).join('');
   const hrs='';
   return `<div class="ph-bar"><div class="ph-seg" role="group" aria-label="Show phase">${seg}</div><div class="ph-cap">${PH_CAP[phF]}</div>${hrs}</div>`;}
 function phFields(t){return {ph:t.ph,week:t.week,wkEnd:t.wkEnd,due:t.due,dueEnd:t.dueEnd,gate:t.gate,dayOff:t.dayOff,phPrev:t.phPrev,
