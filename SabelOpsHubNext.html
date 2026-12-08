@@ -195,6 +195,10 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 dialog form{display:flex;flex-direction:column;gap:12px;padding:18px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--ground);padding:8px 16px;border-radius:8px;font-weight:600;font-size:14px;z-index:9}
 
+.app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+.side{flex-direction:row;align-items:center;gap:20px;padding:8px 24px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden}
+.nav{flex-direction:row;gap:4px;flex:1 0 auto} .nav button{white-space:nowrap;padding:7px 12px}
+.side .who{margin:0 0 0 auto;flex-direction:row;align-items:center;gap:8px;flex:none;padding:0;white-space:nowrap} .side select{width:auto}
 @media (max-width:760px){
   .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
   .side{flex-direction:row;align-items:center;gap:10px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line)}
@@ -409,7 +413,7 @@ async function loadLive(){
   const mk=(c,tr)=>{
     const n=(c&&notionFor(c))||(tr&&notion.find(p=>p.trackerKey===tr.key))||{}, hold=c&&c.hold&&c.hold.on&&['Complete','Outreach'].indexOf(c.stage)<0;
     const hrs=parseFloat(n.hours||(c&&c.hours)||(tr&&tr.sowHours)||0)||0;
-    return { id:(c&&c.id)||('trk:'+tr.key), name:(c&&c.name)||tr.name, type:(c&&c.type)||'', stage:hold?'On hold':((c&&c.stage)||'Active'), hold:hold?c.hold:null,
+    return { id:(c&&c.id)||('trk:'+tr.key), name:(c&&c.name)||tr.name, type:(c&&c.type)||'', stage:hold?'On hold':((c&&c.stage)||'Active'), stage0:(c&&c.stage)||'Active', hold:hold?c.hold:null,
       lead:(c&&c.owner)||'', goLive:(c&&c.goLiveDate)||'', contact:{name:(c&&c.contactName)||n.contact||'', role:n.contactRole||'', email:(c&&c.contactEmail)||''},
       signed:(c&&c.signedDate)||n.signed||'', start:n.contractStart||'', source:n.signedSource||'', delivered:c&&c.partner==='flownetic'?'Flownetic':'Sabel', tier:(c&&c.tier)||'',
       contract:hrs, migration:parseFloat(n.migrationHours)||0, migFlag:n.migration||'', hoursNote:n.hoursNote||'', scope:n.scope||'',
@@ -425,7 +429,6 @@ async function loadLive(){
   const plan={};
   loaded.forEach(({tr,trk,st})=>{
     const c=byKey[tr.key];
-    if(c.hold) return;                                   // on hold in Internal Ops: no tasks, as in the Task Hub
     if(!st.reached){ health.push(tr.name+': saved progress could not be read, so its tasks are left out.'); return; }
     const saved=st.data;
     if(Array.isArray(saved)||(saved&&Array.isArray(saved.phases))){ health.push(tr.name+': an older tracker format this page does not read yet.'); return; }
@@ -476,6 +479,9 @@ async function loadLive(){
       if(P.tasks.length||P.client.length) c.pillars.push(P);
     });
   });
+
+  /* On hold in Internal Ops: its tasks stay out of every list, as in the Task Hub, and come back on Resume. */
+  clients.forEach(c=>{ if(c.hold){ c._pillars=c.pillars; c.pillars=[]; } });
 
   /* Reminders in the Task Hub's store are the tasks that are not on a tracker. */
   const hub=[];
@@ -804,8 +810,9 @@ function vClient(){
   const c=byId(S.clientId); if(!c) return vClients();
   const tabs=[["overview","Overview"],["contract","Contract"],["hours","Hours"],["journey","Journey"],["tasks","Tasks"]];
   const head='<div><button class="btn link" data-act="go" data-view="clients">← All clients</button></div>'+
-    '<div class="head"><div><h1>'+esc(c.name)+'</h1><p class="muted">'+esc(c.type||"Type not set")+(c.lead?' · Lead '+esc(c.lead):'')+(c.goLive?' · Go-live '+fmt(c.goLive):'')+'</p></div>'+stagePill(c)+'</div>'+
-    (c.hold?'<section class="card" style="border-color:var(--warn)"><div class="pad"><b style="color:var(--ink)">On hold in Internal Ops.</b> '+esc(c.hold.reason||"")+(c.hold.checkBack?' Check back '+fmt(c.hold.checkBack)+'.':'')+' Its tracker tasks are left out of every list until it is resumed.</div></section>':'')+
+    '<div class="head"><div><h1>'+esc(c.name)+'</h1><p class="muted">'+esc(c.type||"Type not set")+(c.lead?' · Lead '+esc(c.lead):'')+(c.goLive?' · Go-live '+fmt(c.goLive):'')+'</p></div><div class="inline">'+stagePill(c)+(c.hold?'<button class="btn primary" data-act="resume" data-id="'+c.id+'">Resume</button>':(c.stage!=="Discovery"?'<button class="btn" data-act="parkopen">'+(S.parkOpen?"Cancel":"Park client")+'</button>':''))+'</div></div>'+
+    (c.hold?'<section class="card" style="border-color:var(--warn)"><div class="pad"><b style="color:var(--ink)">Parked'+(c.hold.at?' on '+esc(stamp(c.hold.at)):'')+(c.hold.by?' by '+esc(c.hold.by):'')+'.</b> '+esc(c.hold.reason||"No reason given.")+(c.hold.checkBack?' Check back '+fmt(c.hold.checkBack)+'.':'')+'<div class="small muted" style="margin-top:6px">Everything recorded is kept. Its tasks are left out of Home, Tasks and the week plan until it is resumed.</div></div></section>':'')+
+    (!c.hold&&S.parkOpen?'<section class="card" style="border-color:var(--warn)"><header><h2>Park '+esc(c.name)+'</h2><span class="small muted">Puts the client on hold. Nothing is deleted.</span></header><form class="pad" id="park-form" data-id="'+c.id+'" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end"><label class="small muted" style="flex:2 1 280px;display:grid;gap:4px">Why it is parked<input type="text" id="park-why" required placeholder="For example: waiting on their legal sign-off"></label><label class="small muted" style="display:grid;gap:4px">Check back on<input type="date" id="park-back"></label><button class="btn primary">Park client</button></form></section>':'')+
     '<div class="tabs" role="tablist">'+tabs.map(([k,l])=>'<button role="tab" data-act="ctab" data-tab="'+k+'" aria-selected="'+(S.ctab===k)+'">'+l+'</button>').join("")+'</div>';
   return head+({overview:cOverview,contract:cContract,hours:cHours,journey:cJourney,tasks:cTasks}[S.ctab])(c);
 }
@@ -887,6 +894,18 @@ function longTimerCard(){
   L.map(x=>'<div class="small" style="padding:6px 0;border-top:1px solid var(--line)"><b style="color:var(--ink)">'+esc(x.client||"Sabel internal")+'</b> · '+esc(x.task)+' · '+esc(x.by)+' · <span class="num">'+h(x.hours)+'</span></div>').join("")+'</div></section>';
 }
 
+/* ---------- Park and resume a client (same thing as "Put on hold" in Internal Ops) ---------- */
+function parkClient(id,why,back){
+  const c=byId(id); if(!c||c.hold) return;
+  c.hold={on:true, reason:why, checkBack:back||"", by:S.who, at:Date.now()}; c.stage="On hold"; c._pillars=c.pillars; c.pillars=[]; S.parkOpen=false;
+  render(); toast(c.name+" is parked on screen. In the real hub this puts it on hold on the client record.");
+}
+function resumeClient(id){
+  const c=byId(id); if(!c||!c.hold) return;
+  c.hold=null; c.stage=c.stage0||"Active"; c.pillars=c._pillars||[]; c._pillars=null;
+  render(); toast(c.name+" is resumed on screen. Its tasks are back in the lists.");
+}
+
 /* ---------- events ---------- */
 function findTask(id){ return allTasks().find(x=>x.t.id===id); }
 function applyMove(x,k,v){
@@ -906,8 +925,10 @@ document.addEventListener("click", e=>{
   if(a==="go") return go(t.dataset.view);
   if(a==="clidone"){ S.cliDone=!S.cliDone; return render(); }
   if(a==="sabdone"){ S.sabDone=!S.sabDone; return render(); }
-  if(a==="open"){ S.clientId=t.dataset.id; S.ctab=t.dataset.tab||"overview"; return go("client"); }
+  if(a==="open"){ S.parkOpen=false; S.clientId=t.dataset.id; S.ctab=t.dataset.tab||"overview"; return go("client"); }
   if(a==="ctab"){ S.ctab=t.dataset.tab; return render(); }
+  if(a==="parkopen"){ S.parkOpen=!S.parkOpen; return render(); }
+  if(a==="resume") return resumeClient(t.dataset.id);
   if(a==="flt"){ S.flt = S.flt===t.dataset.f ? "" : t.dataset.f; return render(); }
   if(a==="tdlg"){ if(e.target.closest("select")) return; S.dlgTask=t.dataset.tid; render(); if(!$("task-dlg").open) $("task-dlg").showModal(); return; }
   if(a==="dlgclose"){ return $("task-dlg").close(); }
@@ -955,6 +976,7 @@ document.addEventListener("input", e=>{
   if(e.target.id==="client-q"){ S.q=e.target.value; render(); const i=$("client-q"); i.focus(); i.setSelectionRange(i.value.length,i.value.length); }
 });
 document.addEventListener("submit", e=>{
+  if(e.target.id==="park-form"){ e.preventDefault(); return parkClient(e.target.dataset.id,$("park-why").value.trim(),$("park-back").value); }
   if(e.target.id!=="add-task") return; e.preventDefault();
   S.hubTasks.push({id:uid(), t:$("nt-t").value.trim(), who:$("nt-who").value, client:$("nt-client").value, due:$("nt-due").value||isoOf(TODAY), src:"Hub", est:0, used:0, done:false, s:"Pending", notes:[]});
   S.taskWho="Everyone"; S.tview="list"; S.addOpen=false; render(); toast("Added on screen.");
