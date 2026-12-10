@@ -1469,6 +1469,15 @@ async function loadAll(){
               stage:cur.l,ph:t.ph===2?2:0,stepTitles:oc.map(s=>s.t),steps:cur.sub.length,stepsOpen:oc.length,gate:false,form:'',milestone:false,link:t.link||cl[cid]||'',card:cn[cid]||'',log:[],staged:true});
           }
         }
+        /* STEP-OWNERS: open steps the client owns under a plain Sabel task are owed to us too, each by its own date. */
+        if(!stages&&(stt[cid]||t.s)!=='Complete'){
+          const oc=sub.filter(s=>s&&s.s!=='Complete'&&s.o&&!isTeam(who(s.o)));
+          if(oc.length){
+            const ds=oc.map(s=>s.due?dOf(s.due):null).filter(Boolean).sort((a,b)=>a-b),e=ds[0]||dt.end;
+            owed.push({id:tr.key+':'+cid+':c',key:tr.key,cid,pid,pillar:trk.pillars[pid]||pid,title:t.t,owner:who(oc[0].o)||tr.name,status:'Pending',start:dt.start,end:e,late:e,
+              stage:'',ph:t.ph===2?2:0,stepTitles:oc.map(s=>s.t+(s.who?' ('+s.who+')':'')),steps:sub.length,stepsOpen:oc.length,gate:false,form:'',milestone:false,link:t.link||cl[cid]||'',card:cn[cid]||'',log:[],stepOwed:true});
+          }
+        }
         tasks.push({id:tr.key+':'+cid,key:tr.key,cid,pid,pillar:trk.pillars[pid]||pid,title:t.t,owner:who(t.o),lead:who(t.lead||''),
           status:stt[cid]||t.s||'Pending',start:dt.start,end:dt.end,late:dt.late,wk:dt.wk||0,wkEnd:dt.wkEnd||0,
           est:t.hrs||alH(tr.key,cid)||null,desc:t.desc||'',bg:t.notes||'',card:cn[cid]||'',tip:t.tip||'',link:t.link||cl[cid]||'',
@@ -1979,8 +1988,13 @@ const onDesk=()=>S.who===COORD;
 /* Whose tasks are on screen. Everyone and the desk see the whole team's. */
 function scope(){
   const a=allTasks();
-  return (S.who==='Everyone'||onDesk())?a.filter(t=>isTeam(t.owner)):a.filter(t=>t.owner===S.who);
+  return (S.who==='Everyone'||onDesk())?a.filter(t=>isTeam(t.owner)):a.filter(t=>t.owner===S.who||myStep(t,S.who));
 }
+/* STEP-OWNERS (10 Dec 2026): a step on the tracker can have its own owner (s.o) and due date (s.due).
+   A task with an open step owned by another teammate also shows on that teammate's list. Staged
+   deliverables are left alone: their row already follows whoever holds the current stage. */
+const myStep=(t,p)=>!t.stages&&!isDone(t)&&(t.sub||[]).some(s=>s&&s.s!=='Complete'&&s.o&&who(s.o)===p);
+const stepDue=s=>{const d=s&&s.due?dOf(s.due):null;return d?'<small'+(s.s!=='Complete'&&d<today()?' style="color:var(--red,#d64545);font-weight:600"':'')+' title="This step has its own due date">due '+fD(d)+'</small>':'';};
 /* The stat pills and the client dropdown narrow what the List and Board show. */
 /* A client is a tracker key, or "name:<Client>" for one with no tracker (set by hand). */
 const isNameKey=k=>/^name:/.test(k||'');
@@ -2443,7 +2457,7 @@ function actionsHTML(t){
 function stepsHTML(t,steps,stageOwner){
   return steps.filter(s=>isTeam(s.o||stageOwner||t.owner)).map(s=>{
     const d=s.s==='Complete',e=fEst(s.est),can=!t.src&&isTeam(s.o||stageOwner||t.owner);
-    const body='<i></i><span>'+esc(s.t)+(s.o?'<small>'+esc(who(s.o))+'</small>':'')+(e?'<small title="Estimate">'+e+'</small>':'')+'</span>';
+    const body='<i></i><span>'+esc(s.t)+(s.o?'<small>'+esc(who(s.o))+'</small>':'')+stepDue(s)+(e?'<small title="Estimate">'+e+'</small>':'')+'</span>';
     return can?'<button type="button" class="step tick'+(d?' d':'')+'" data-act="step" data-step="'+esc(norm(s.t))+'" aria-pressed="'+d+'">'+body+'</button>'
       :'<div class="step'+(d?' d':'')+'" title="A client step. It is ticked on the client tracker.">'+body+'</div>';
   }).join('');
@@ -2885,7 +2899,7 @@ function chaseText(o){
   const c=CLIENTS[o.key],n=dueIn(o),ask=fDow(nextWorkDay(today(),2));
   let s='Hi team, a quick one on the '+(c?c.name:'')+' tracker. ';
   if(o.readiness)s+='In your readiness check, “'+o.title+'” is marked as '+(o.status==='In Progress'?'in progress':'not started')+(o.owner&&c&&o.owner!==c.name?', with '+o.owner:'')+(o.end?', expected by '+fD(o.end)+(n<0?' ('+(-n)+' day'+(n===-1?'':'s')+' ago)':''):'')+'. ';
-  else if(o.staged)s+='“'+o.title+'” is waiting on your side for: '+o.stepTitles.join('; ')+'. ';
+  else if(o.staged||o.stepOwed)s+='“'+o.title+'” is waiting on your side for: '+o.stepTitles.join('; ')+'. ';
   else s+='“'+o.title+'”'+(o.stepsOpen>1?' ('+o.stepsOpen+' parts still open)':'')+(o.end?' was due '+fD(o.end)+(n<0?' ('+(-n)+' day'+(n===-1?'':'s')+' ago)':''):'')+'. ';
   if(o.gate)s+='It is a gate on the plan: the next build step cannot start until it lands. ';
   else if(o.form)s+='It is the '+o.form+' form, and the build is planned off its answers. ';
@@ -2922,7 +2936,7 @@ function owedRowHTML(o){
   if(o.waiting)tags+='<span class="tag">Waiting on Sabel first</span>';
   else if(o.status==='In Progress')tags+='<span class="tag blue">Started</span>';
   return '<div class="owr'+(late?' late':'')+(o.waiting?' dep':'')+'" data-oid="'+esc(o.id)+'"><div class="owt"><b>'+esc(o.title)+'</b><div class="rm">'+(o.pillar?'<span>'+esc(o.pillar)+'</span>':'')+'<span class="own">'+esc(o.owner)+'</span>'+tags+
-      (o.staged?'<span>Open on their side: '+esc(o.stepTitles.join('; '))+'</span>':'')+(o.card?'<span>'+esc(o.card.length>90?o.card.slice(0,88)+'…':o.card)+'</span>':'')+'</div></div>'+
+      (o.staged||o.stepOwed?'<span>Open on their side: '+esc(o.stepTitles.join('; '))+'</span>':'')+(o.card?'<span>'+esc(o.card.length>90?o.card.slice(0,88)+'…':o.card)+'</span>':'')+'</div></div>'+
     '<div class="owc'+(late?' hot':'')+'">'+dueHTML(o)+'<br>'+(ch?'Chased '+fStamp(ch.at)+(ch.by?' by '+esc(ch.by):''):'<span style="color:var(--faint)">Not chased yet</span>')+'</div>'+
     '<div class="owa">'+(o.waiting?'':'<button type="button" class="pb sm" data-act="ow-copy" title="Copy a ready-to-send chase">Copy chase</button><button type="button" class="pb sm amber" data-act="ow-log" title="Log that you chased this today">Chased</button>')+'</div></div>';
 }
