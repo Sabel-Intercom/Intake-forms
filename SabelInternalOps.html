@@ -633,7 +633,7 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px 16
   <p>Greg's own projects, run through Sabel. Set "Delivered by" to Flownetic in Details. Greg manages them, so there is no tracker and no data to fill in: the steps are the Slack thread, Rocketlane and a weekly update that opens again every Monday. If the type is Migration or Build + Migration, Richard is doing migration work and the migration gates apply too, without the signing and paperwork steps. Taking the mark off puts the client back as they were.</p>
 
   <h3>On hold</h3>
-  <p>"Park" on the Board and "Put on hold" on the client are the same thing. A held client leaves the Board and the Today list, keeps everything recorded, and comes back with "Resume". The Task Hub pauses the client too: none of their tracker or Notion tasks show or count as overdue for the team until you resume them here. Always give a reason and a check-back date.</p>
+  <p>To park a client, open them and use "Put on hold". A held client leaves the Board and the Today list, keeps everything recorded, and comes back with "Resume". The Task Hub pauses the client too: none of their tracker or Notion tasks show or count as overdue for the team until you resume them here. Always give a reason and a check-back date.</p>
 
   <h3>If you need to do something while Nikki is away</h3>
   <ul>
@@ -1598,8 +1598,7 @@ function boardRowHTML(r){
     '<div>'+cnt+'</div>'+
     '<div class="prog">'+prog+'</div>'+
     '<div class="open">'+open+'</div>'+
-    '<div class="act">'+(r.url?'<a class="btn sm" href="'+esc(r.url)+'" target="_blank" rel="noopener">Tracker ↗</a>':'')+
-      '<button class="btn sm ghost" data-act="board-park" data-id="'+c.id+'" title="Put this client on hold">Park</button></div>'+
+    '<div class="act">'+(r.url?'<a class="btn sm" href="'+esc(r.url)+'" target="_blank" rel="noopener">Tracker ↗</a>':'')+'</div>'+
   '</div>';
 }
 function boardView(){
@@ -1613,7 +1612,7 @@ function boardView(){
      '<span class="sub">'+rows.length+' client'+(rows.length===1?"":"s")+' · '+soon+' landing in 14 days</span></div>';
   h+='<div class="bdctl">'+pills("board-type",[["","All types"]].concat(Object.entries(TYPE_LABEL)),P.type)+pills("board-status",BOARD_STATUS,P.status)+
      '<span class="spacer"></span><span class="lbl">Sort within group</span>'+pills("board-sort",BOARD_SORT,P.sort)+'</div>';
-  h+='<div class="sub" style="font-size:13px;color:var(--muted)">Grouped by how close each go-live is. Type and Park write to the client record; the go-live and the progress come from the client’s tracker. Tasks are worked in the tracker.</div>';
+  h+='<div class="sub" style="font-size:13px;color:var(--muted)">Grouped by how close each go-live is. Type writes to the client record; to park a client, open them and use Put on hold; the go-live and the progress come from the client’s tracker. Tasks are worked in the tracker.</div>';
   let body="";
   BOARD_GROUPS.forEach(g=>{
     const list=boardSort(rows.filter(r=>boardGroup(r)===g.k), g.k, P.sort); if(!list.length) return;
@@ -2645,7 +2644,6 @@ document.addEventListener("click", e=>{
     case "brief-copy": copyBrief(t); return;
     case "brief-send": sendBrief(); return;
     case "brief-close": $("brief-dlg").close(); return;
-    case "board-park": { if(!c) return; S.holdEdit=c.id; openClient(c.id); return; }
     case "board-type": S.prefs.board=Object.assign({}, S.prefs.board||{}, {type:t.dataset.v}); savePrefs(); return render(true);
     case "board-status": S.prefs.board=Object.assign({}, S.prefs.board||{}, {status:t.dataset.v}); savePrefs(); return render(true);
     case "board-sort": S.prefs.board=Object.assign({}, S.prefs.board||{}, {sort:t.dataset.v}); savePrefs(); return render(true);
