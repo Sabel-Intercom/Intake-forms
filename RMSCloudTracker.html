@@ -2174,6 +2174,14 @@ body.on-home #main .mnw{max-width:1344px!important;margin:0 auto!important}
 /* List view (15 Dec 2026): the Harbourline modules' brand vars, mapped onto this tracker's tokens. */
 .fl-wrap,#hn-pop,#ws-selbar{--bg:var(--k0F1117,#0F1117);--panel:var(--k161B26,#161B26);--panel2:var(--k1E2433,#1E2433);--line:var(--k2A3145,#2A3145);--ink:var(--kE2E8F0,#E2E8F0);--mut:var(--k94A3B8,#94A3B8);--dim:var(--k64748B,#64748B);--red:#E10600;--red-06:rgba(225,6,0,.08);--client:var(--k94A3B8,#94A3B8);--status-done:var(--k4ADE80,#4ADE80);--status-in-progress:var(--k60A5FA,#60A5FA);--status-not-started:var(--k64748B,#64748B);--status-blocked:var(--kF87171,#F87171);--status-at-risk:var(--kFBBF24,#FBBF24);--live:var(--k4ADE80,#4ADE80);--font-mono:'DM Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
 .fl-wrap:has(.ol) .fl-legend,.fl-wrap:has(.ws) .fl-legend{display:none}
+.ol-gh{cursor:pointer;user-select:none;border-radius:10px 10px 0 0}
+.ol-grp.closed .ol-gh{border-radius:10px}
+.ol-gh:hover{background:color-mix(in srgb,var(--panel2) 70%,transparent)}
+.ol-gh:hover .ol-tg{color:var(--ink)}
+.ol-grp.pc{border-color:var(--olpb)}
+.ol-grp.pc .ol-gh{background:var(--olpt);box-shadow:inset 3px 0 0 var(--olpc);border-bottom-color:var(--olpb)}
+.ol-grp.pc .ol-gh:hover{background:color-mix(in srgb,var(--olpt) 100%,var(--panel2) 40%)}
+.ol-grp.pc .ol-cnt{color:var(--olpc)}
 .ol-flash{animation:olflash 2.4s ease}
 @keyframes olflash{0%{box-shadow:inset 0 0 0 2px rgba(251,146,60,.95);background:rgba(251,146,60,.14)}60%{box-shadow:inset 0 0 0 2px rgba(251,146,60,.45)}100%{box-shadow:inset 0 0 0 0 rgba(251,146,60,0)}}
 </style>
@@ -2318,7 +2326,8 @@ function olList(items,now){
     const dot=p?`<span class="ol-pd" style="--pc:${p.c}"></span>`:(g==='court'&&k!=='done'?`<span class="ol-court" data-c="${k}" style="font-size:9px">●</span>`:'');
     const rows=arr.map((it,i)=>olRow(it,now,{g,i,n:arr.length,tools})).join('');
     const body=closed?'':`${go?goBanner(gl):''}${progs.length&&g==='due'?`<div class="ol-sess">${progs.map(progCard).join('')}</div>`:''}${arr.length?rows:`<div class="ol-empty">${k==='overdue'?'Nothing overdue.':(g==='pillar'&&items.some(it=>it.p.id===k)?'Everything here is done.':'Nothing lands here.')}</div>`}${p&&tools&&typeof openAddMenu==='function'?`<div class="ol-foot"><button onclick="openAddMenu(event,'${p.id}','client')"><i class="ti ti-plus"></i>Add a ${esc(CLIENT_LABEL)} task</button><button onclick="openAddMenu(event,'${p.id}','sabel')"><i class="ti ti-plus"></i>Add a Sabel task</button></div>`:''}`;
-    const sec=`<section class="ol-grp${k==='overdue'?' od':''}${closed?' closed':''}" id="${g==='pillar'?'flow-'+k:'ol-g-'+k}" data-key="${key}" data-n="${arr.length}"><div class="ol-gh"><button class="ol-tg" onclick="olGTog('${key}')" aria-expanded="${!closed}">${closed?'▸':'▾'}</button><span class="ol-gt">${dot}${G.title(k)}<span class="ol-cnt">${arr.length}</span></span>${extra}<span class="ol-hint">${p?esc(pillarWeeks(items,k))+(olHint(g,k,arr,now)?' · ':''):''}${olHint(g,k,arr,now)}</span></div>${body}</section>`;
+    const pst=p?`--olpc:${p.c};--olpt:${(typeof flowTint==='function'&&flowTint(p.c,.13))||'var(--panel2)'};--olpb:${(typeof flowTint==='function'&&flowTint(p.c,.5))||'var(--line)'}`:'';
+    const sec=`<section class="ol-grp${k==='overdue'?' od':''}${closed?' closed':''}${p?' pc':''}" style="${pst}" id="${g==='pillar'?'flow-'+k:'ol-g-'+k}" data-key="${key}" data-n="${arr.length}"><div class="ol-gh" onclick="olGTog('${key}')" title="${closed?'Show':'Hide'} this group"><button class="ol-tg" aria-expanded="${!closed}" aria-label="${closed?'Show':'Hide'} this group">${closed?'▸':'▾'}</button><span class="ol-gt">${dot}${G.title(k)}<span class="ol-cnt">${arr.length}</span></span>${extra}<span class="ol-hint">${p?esc(pillarWeeks(items,k))+(olHint(g,k,arr,now)?' · ':''):''}${olHint(g,k,arr,now)}</span></div>${body}</section>`;
     return sec+(g==='pillar'&&progs.length?`<div class="ol-sess">${progs.map(progCard).join('')}</div>`:'');}).join('');
   return `<div class="ol-list">${colhead}${secs||'<div class="ol-empty">Nothing matches. Clear a filter.</div>'}</div>`;}
 // ── Rows ────────────────────────────────────────────────────────────────────
