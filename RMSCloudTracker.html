@@ -2182,7 +2182,7 @@ body.on-home #main .mnw{max-width:1344px!important;margin:0 auto!important}
 .ol-grp.pc .ol-gh{background:var(--olpt);box-shadow:inset 3px 0 0 var(--olpc);border-bottom-color:var(--olpb)}
 .ol-grp.pc .ol-gh:hover{background:color-mix(in srgb,var(--olpt) 100%,var(--panel2) 40%)}
 .ol-grp.pc .ol-cnt{color:var(--olpc)}
-.ol-tools .ol-all{padding:0 10px}
+.fl-bh .fl-all{padding:5px 12px;margin-left:8px;white-space:nowrap}
 .ol-flash{animation:olflash 2.4s ease}
 @keyframes olflash{0%{box-shadow:inset 0 0 0 2px rgba(251,146,60,.95);background:rgba(251,146,60,.14)}60%{box-shadow:inset 0 0 0 2px rgba(251,146,60,.45)}100%{box-shadow:inset 0 0 0 0 rgba(251,146,60,0)}}
 </style>
@@ -2303,7 +2303,7 @@ function olTools(items,now){
   const pil=`<select class="ol-sel${olPillar?' on':''}" aria-label="Pillar" onchange="olPillar=this.value;olKeepClear();olRenderList()"><option value="">All pillars</option>${P.map(p=>`<option value="${p.id}"${olPillar===p.id?' selected':''}>${esc(p.l)}</option>`).join('')}</select>`;
   const side=[['all','Both sides'],['sabel','Sabel'],['client',CLIENT_LABEL]].map(([k,l])=>`<button class="${olSide===k?'on':''}" onclick="olSide='${k}';olKeepClear();olRenderList()">${esc(l)}</button>`).join('');
   const tools=false?`<span class="ol-add"><button class="fl-hide" onclick="sessNew()" title="Add a light session: a training, check-in or ad hoc call">+ Session</button><button class="fl-hide" onclick="progNewForm()" title="Add a progression session between two pillars">+ Progression</button></span>`:'';
-  return `<div class="ol-tools" id="ol-tools"><span class="ol-lbl">Group</span><div class="ol-chips">${grp}</div><button class="fl-hide ol-all" id="ol-all" onclick="olAllTog()" title="Fold or unfold every group">Collapse all</button>${pil}<div class="ol-chips">${side}</div><button class="fl-hide${hideDone?' on':''}" onclick="toggleHideDone()"><span class="sw"></span>Hide completed</button><input class="ol-search" type="search" placeholder="Search title, ID or owner" value="${esc(olQ)}" oninput="olQ=this.value;olKeepClear();olRenderList()">${tools}<span class="ol-sum" id="ol-sum">${olSummary(items,now)}</span></div>`;}
+  return `<div class="ol-tools" id="ol-tools"><span class="ol-lbl">Group</span><div class="ol-chips">${grp}</div>${pil}<div class="ol-chips">${side}</div><button class="fl-hide${hideDone?' on':''}" onclick="toggleHideDone()"><span class="sw"></span>Hide completed</button><input class="ol-search" type="search" placeholder="Search title, ID or owner" value="${esc(olQ)}" oninput="olQ=this.value;olKeepClear();olRenderList()">${tools}<span class="ol-sum" id="ol-sum">${olSummary(items,now)}</span></div>`;}
 function olList(items,now){
   const q=olQ.trim().toLowerCase();
   const match=it=>!q||(it.t.t+' '+it.id+' '+it.who).toLowerCase().includes(q)||it.kids.some(k=>String(k).toLowerCase().includes(q));
@@ -5887,7 +5887,7 @@ function flowView(){
       <div class="fl-prog"><div class="r"><span>Overall progress</span><b>${pct}%</b></div><div class="t"><i style="width:${pct}%"></i></div><div class="fl-pills">${pills.join('')}</div></div></div>
     <div class="fl-card"><div class="fl-cardh"><span class="fl-lab">Checkpoints · kick-off → handover</span><span class="fl-hint">Click a checkpoint to open that block</span></div>
       <div class="fl-chain"><div class="fl-track"></div><div class="fl-fill" style="width:${chainW}"></div><div class="fl-nodes${seq.length>14?' dense':''}">${nodes}</div></div></div>
-    <div class="fl-bh"><div class="wk-left">${wkToggle()}<span class="fl-lab">${flowBy==='list'?'Every task, one line each':flowBy==='week'?wkCount(rows,now):`${rows.length} blocks${nProg?' · '+nProg+' sessions':''} · in order`}</span></div>${(typeof toolsOn!=='undefined'&&toolsOn&&typeof sessNew==='function')?`<span class="fl-add"><button class="fl-hide" onclick="sessNew()" title="Add a light session: a training, check-in or ad hoc call">+ Add a session</button><button class="fl-hide" onclick="progNewForm()" title="Add a progression session between two blocks or at the end of a phase">+ Add a progression session</button></span>`:''}
+    <div class="fl-bh"><div class="wk-left">${wkToggle()}<button class="fl-hide fl-all" id="fl-all" onclick="flowAllTog()">Collapse all</button><span class="fl-lab">${flowBy==='list'?'Every task, one line each':flowBy==='week'?wkCount(rows,now):`${rows.length} blocks${nProg?' · '+nProg+' sessions':''} · in order`}</span></div>${(typeof toolsOn!=='undefined'&&toolsOn&&typeof sessNew==='function')?`<span class="fl-add"><button class="fl-hide" onclick="sessNew()" title="Add a light session: a training, check-in or ad hoc call">+ Add a session</button><button class="fl-hide" onclick="progNewForm()" title="Add a progression session between two blocks or at the end of a phase">+ Add a progression session</button></span>`:''}
       <div class="fl-legend"><button class="fl-hide${hideDone?' on':''}" onclick="toggleHideDone()"><span class="sw"></span>Hide completed</button>
         <span><i style="background:var(--k4ADE80,#4ADE80)"></i>Done</span><span><i style="background:var(--k60A5FA,#60A5FA)"></i>In progress</span><span><i style="border:1.5px dashed var(--kFF4D45,#FF4D45)"></i>Waiting on ${esc(CLIENT_NAME)}</span><span><i style="border:1.5px solid var(--k475569,#475569)"></i>Upcoming</span></div></div>
     ${flowBy==='list'?olPage():flowBy==='week'?wkBlocks(rows,now):`<div class="fl-blocks"><div class="fl-spine"></div>${blocks}</div>`}
@@ -8666,15 +8666,31 @@ window.olApplyFocus=function(){const f=window.__olFocus;if(!f)return;
 // Popovers the list opens get the list's date styling; every other popover keeps the tracker's.
 const op=pvPop;pvPop=function(){const el=document.getElementById('hn-pop');if(el)el.classList.remove('olp');return op.apply(this,arguments);};
 window.olPopTag=function(){const el=document.getElementById('hn-pop');if(el)el.classList.add('olp');};
-// Collapse all / Expand all: folds every group shown, or opens them all when all are folded.
-function grps(){return [...document.querySelectorAll('#ol-list section.ol-grp[data-key]')];}
-window.olAllLabel=function(){const b=document.getElementById('ol-all');if(!b)return;const s=grps();
-  const open=s.some(x=>!x.classList.contains('closed'));b.textContent=open?'Collapse all':'Expand all';b.style.display=s.length?'':'none';};
-window.olAllTog=function(){const s=grps();if(!s.length)return;const fold=s.some(x=>!x.classList.contains('closed'));
-  s.forEach(x=>{__olState.closed[x.dataset.key]=fold;});olRenderList();};
-const orl=window.olRenderList;window.olRenderList=function(){const r=orl.apply(this,arguments);olAllLabel();return r;};
-const rm=renderMain;renderMain=function(){const r=rm.apply(this,arguments);try{olAllLabel();olApplyFocus();}catch(e){}return r;};
-if(cur==='flow'&&flowBy==='list'){try{render();}catch(e){}}
+// Collapse all / Expand all (Nikki, 15 Dec): one button beside the view switch, in every view.
+// By pillar: the pillar blocks. By due date: the date blocks. List: every group and every open
+// row of steps. Work sheet: every open task and every bundle (Expand all unfolds the bundles).
+const OPEN_SEL='.fl-blocks .fl-blk.open,#ol-list section.ol-grp:not(.closed),#ol-list .ol-tg[aria-expanded="true"],.ws-det,.ws-bh:not(.closed)';
+const ANY_SEL='.fl-blocks .fl-blk,#ol-list section.ol-grp,.ws-det,.ws-bh';
+window.flowAllLabel=function(){const b=document.getElementById('fl-all');if(!b)return;
+  const any=!!document.querySelector(ANY_SEL),open=!!document.querySelector(OPEN_SEL);
+  b.style.display=any?'':'none';b.textContent=open?'Collapse all':'Expand all';
+  b.title=open?'Fold everything on this view':'Unfold every group on this view';};
+function bundles(){const s=new Set();P.forEach(p=>['client','sabel'].forEach(g=>(T[p.id]&&T[p.id][g]||[]).forEach(t=>{if(t.bundle)s.add(t.bundle);})));return s;}
+window.flowAllTog=function(){const fold=!!document.querySelector(OPEN_SEL);
+  if(flowBy==='pillar'){if(!flowOpen)flowOpen=new Set();if(fold)flowOpen.clear();else P.forEach(p=>flowOpen.add(p.id));renderMain();}
+  else if(flowBy==='week'){if(!wkOpen)wkOpen=new Set();if(fold)wkOpen.clear();else WK_BOX.forEach(k=>wkOpen.add(k));renderMain();}
+  else if(document.getElementById('ws')){const W=window.__wsState;
+    if(fold){[...W.X].forEach(t=>{const c=cidOfT(t);if(c){pvOpen.delete(c);if(typeof qEdit!=='undefined')qEdit.delete(c);}});W.X.clear();bundles().forEach(b=>W.BC.add(b));}
+    else W.BC.clear();
+    renderMain();}
+  else{document.querySelectorAll('#ol-list section.ol-grp[data-key]').forEach(x=>{__olState.closed[x.dataset.key]=fold;});
+    if(fold){const now=currentWeek();window.__ol.olItems(now).forEach(it=>__olState.x.delete(it.t));}
+    olRenderList();}
+  flowAllLabel();};
+function cidOfT(t){let out='';P.forEach(p=>['client','sabel'].forEach(g=>(T[p.id]&&T[p.id][g]||[]).forEach((x,i)=>{if(!out&&x===t)out=p.id+'-'+(g==='sabel'?'s':'c')+'-'+i;})));return out;}
+['olRenderList','wsRenderBody','wsTog'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);try{flowAllLabel();}catch(e){}return r;};});
+const rm=renderMain;renderMain=function(){const r=rm.apply(this,arguments);try{flowAllLabel();olApplyFocus();}catch(e){}return r;};
+if(cur==='flow'&&flowBy==='list'){try{render();}catch(e){}}else{try{flowAllLabel();}catch(e){}}
 })();
 </script>
 </body>
