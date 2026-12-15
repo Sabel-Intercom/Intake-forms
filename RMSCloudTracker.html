@@ -1877,6 +1877,794 @@ body.on-home #main .mnw{max-width:1344px!important;margin:0 auto!important}
 @media(max-width:900px){.sd-hero{grid-template-columns:1fr}.sd-hero .l,.sd-hero .rgt{grid-column:auto}.sd-h1{font-size:36px}.sd-two{grid-template-columns:1fr}.sd-wst{overflow-x:auto}.sd-wst .h,.sd-wst .rw{min-width:640px}}
 @media(max-width:600px){.sd-four{grid-template-columns:1fr}.sd-hero .rgt{grid-template-columns:1fr}.sd-ruler .lab{display:none}.sd-mats{grid-template-columns:1fr}}
 </style>
+<style id="one-list">
+/* One list (7 Dec 2026): the tracker page as one grouped list. Brand vars only. */
+.mnw:has(.ol),.fl-wrap:has(.ol){max-width:1400px}
+.ol{margin-top:26px;--olc:18px 86px 96px 122px minmax(0,1fr) 140px 112px 140px;--olpad:14px}
+@media(min-width:1700px){.ol{--olc:18px 92px 100px 132px minmax(0,1fr) 150px 118px 148px}}
+.ol .k{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:500}
+.ol-tools{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ol-tools .ol-lbl{font-size:12px;color:var(--dim);margin-right:-6px}
+.ol-chips{display:inline-flex;gap:2px}
+.ol-chips button{height:26px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--mut);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.ol-chips button:hover{color:var(--ink)}
+.ol-chips button.on{background:var(--panel2);color:var(--ink)}
+.ol-sel{height:28px;padding:0 8px;font:inherit;font-size:12.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;max-width:200px}
+.ol-sel.on{border-color:var(--mut)}
+.ol-search{height:28px;width:220px;padding:0 10px;font:inherit;font-size:12.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.ol-search::placeholder{color:var(--dim)}
+.ol-search:focus{outline:2px solid var(--red);outline-offset:1px}
+.ol-sum{margin-left:auto;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.ol-sum b{color:var(--mut);font-weight:500}.ol-sum .od{color:var(--status-blocked)}
+.ol-tools .fl-hide{height:28px;padding:0 10px 0 6px}
+.ol-tools .ol-add{display:inline-flex;gap:6px}
+.ol-colhead{display:grid;grid-template-columns:var(--olc);gap:10px;padding:14px calc(var(--olpad) + 1px) 4px}
+.ol-list{display:flex;flex-direction:column;gap:12px}
+.ol-grp{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:visible}
+.ol-gh{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 14px;border-bottom:1px solid var(--line)}
+.ol-grp.closed .ol-gh{border-bottom:0}
+.ol-tg{background:none;border:0;padding:0;color:var(--dim);font:inherit;font-size:11px;width:14px;text-align:center;cursor:pointer;flex:none}
+.ol-tg:hover{color:var(--ink)}
+.ol-gt{font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.ol-cnt{font-family:var(--font-mono);font-size:10.5px;color:var(--dim);font-weight:400}
+.ol-grp.od .ol-gh{background:var(--red-06)}
+.ol-grp.od .ol-gt{color:var(--status-blocked)}
+.ol-hint{margin-left:auto;font-size:11.5px;color:var(--dim);text-align:right}
+.ol-hint .od{color:var(--status-blocked)}
+.ol-pct{font-family:var(--font-mono);font-size:10.5px;color:var(--mut)}
+.ol-bar{width:90px;height:2px;background:var(--line);border-radius:1px;overflow:hidden;flex:none}
+.ol-bar i{display:block;height:100%}
+.ol-pd{display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--pc,var(--dim));flex:none}
+.ol-row{display:grid;grid-template-columns:var(--olc);gap:10px;align-items:center;min-height:36px;padding:4px var(--olpad);border-bottom:1px solid var(--line);font-size:13px;color:var(--ink)}
+.ol-row:last-child{border-bottom:0}
+.ol-row.top{cursor:pointer}
+.ol-row:hover,.ol-row.top.x{background:var(--panel2)}
+.ol-row.done .ol-ti{color:var(--dim);font-weight:400}
+.ol-court{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--client);white-space:nowrap}
+.ol-court[data-c="sabel"]{color:var(--red)}
+.ol-court[data-c="blocked"]{color:var(--status-blocked)}
+.ol-court[data-c="done"]{color:var(--dim)}
+.ol-id{display:inline-block;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.02em;color:var(--mut);border:1px solid var(--line);border-radius:3px;padding:1px 5px;line-height:1.3;white-space:nowrap;justify-self:start}
+.ol-pchip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);white-space:nowrap;min-width:0}
+.ol-pchip span{overflow:hidden;text-overflow:ellipsis}
+.ol-t{min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;row-gap:2px}
+.ol-t .ol-ti{flex:1 1 180px}
+.ol-ti{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500;cursor:pointer;line-height:1.3;min-width:0}
+.ol-row.top:hover .ol-ti{color:var(--red)}
+.ol-row.bucket .ol-ti{font-weight:600}
+.ol-prog{font-family:var(--font-mono);font-size:10.5px;color:var(--mut);white-space:nowrap}
+.ol-prog .od{color:var(--status-blocked)}
+.ol-sub{font-size:11px;color:var(--dim);white-space:nowrap}
+.ol-sub.mono{font-family:var(--font-mono);font-size:10.5px}
+.ol-ord{display:inline-flex;gap:2px;margin-left:auto}
+.ol-ord button{width:18px;height:16px;padding:0;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--mut);cursor:pointer;display:grid;place-items:center;font-size:10px}
+.ol-ord button:hover:not(:disabled){color:var(--ink);border-color:var(--mut)}
+.ol-ord button:disabled{opacity:.3;cursor:default}
+.ol-pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:5px;font:inherit;font-size:11.5px;font-weight:500;color:var(--mut);white-space:nowrap;border:1px solid transparent;background:transparent;cursor:pointer;max-width:100%;justify-self:start;text-align:left}
+.ol-pill:hover{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.ol-pill i{width:6px;height:6px;border-radius:50%;background:var(--sc,var(--dim));flex:none}
+.ol-pill span{overflow:hidden;text-overflow:ellipsis}
+.ol-pill.own i{background:var(--client)}
+.ol-pill.own[data-side="sabel"] i{background:var(--red)}
+.ol-pill.st[data-s="done"]{--sc:var(--status-done)}
+.ol-pill.st[data-s="in-progress"],.ol-pill.st[data-s="stage"]{--sc:var(--status-in-progress)}
+.ol-pill.st[data-s="not-started"]{--sc:var(--status-not-started)}
+.ol-pill.st[data-s="blocked"]{--sc:var(--status-blocked);color:var(--status-blocked)}
+.ol-pill.st[data-s="waiting"]{--sc:var(--status-at-risk)}
+.ol-pill.due{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.01em;color:var(--mut)}
+.ol-pill.due.late{color:var(--status-blocked)}
+.ol-pill.due.none{color:var(--dim)}
+.ol-pill.due.done{color:var(--dim)}
+.ol-pill.ro{cursor:default}.ol-pill.ro:hover{background:transparent;border-color:transparent;color:var(--mut)}
+/* bucket children */
+.ol-row.d1{background:color-mix(in srgb,var(--bg) 55%,transparent);padding-left:calc(var(--olpad) + 18px)}
+.ol-row.d1:hover{background:color-mix(in srgb,var(--bg) 30%,var(--panel2))}
+.ol-row.d1 .ol-ti{font-weight:400;cursor:default}
+.ol-row.d1 .ol-ti:hover{color:inherit}
+.ol-row.d1.stage .ol-ti{font-weight:500}
+.ol-row.d1.stage.sdone .ol-ti{color:var(--dim)}
+.ol-stk{font-family:var(--font-mono);font-size:10.5px;color:var(--mut);white-space:nowrap}
+.ol-row.d1.stage.act .ol-stk{color:var(--ink)}
+.ol-static{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ol-static.mono{font-family:var(--font-mono);font-size:11px}
+.ol-static.late{color:var(--status-blocked)}
+.ol-row.d2{padding-left:calc(var(--olpad) + 40px);min-height:30px}
+.ol-step{display:flex;align-items:center;gap:9px;min-width:0;width:100%;text-align:left;font:inherit;font-size:12.5px;color:var(--ink);background:none;border:0;padding:0;cursor:pointer}
+.ol-step .bx{width:14px;height:14px;border:1px solid var(--dim);border-radius:3px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#fff;line-height:1}
+.ol-step.half .bx{border-color:var(--status-in-progress)}
+.ol-step.half .bx::after{content:'';width:6px;height:6px;border-radius:1px;background:var(--status-in-progress)}
+.ol-step.done .bx{background:var(--status-done);border-color:var(--status-done)}
+.ol-step.done span{color:var(--dim);text-decoration:line-through}
+.ol-step>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* open card in place */
+.ol-open{padding:10px var(--olpad);border-bottom:1px solid var(--line)}
+.ol-open .wk-tags{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.ol-open .fl-open{padding:0}
+.ol-empty{padding:14px var(--olpad);color:var(--dim);font-size:12.5px}
+.ol-foot{display:flex;gap:8px;padding:8px var(--olpad);border-top:1px dashed var(--line)}
+.ol-foot button{display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px dashed var(--dim);border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;color:var(--mut);cursor:pointer}
+.ol-foot button:hover{border-color:var(--mut);color:var(--ink)}
+/* sessions and go-live between or inside groups */
+.ol-sess{display:flex;flex-direction:column;gap:8px}
+.ol-sess .fl-pg{max-width:none;padding:8px 14px;border-radius:8px}
+.ol-sess .fl-pg .t{font-size:13px;margin-top:2px}
+.ol-grp .ol-sess{padding:8px var(--olpad);border-bottom:1px solid var(--line)}
+.ol-go{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border:1px solid color-mix(in srgb,var(--live) 55%,transparent);border-radius:8px;background:color-mix(in srgb,var(--live) 10%,transparent);font-size:13px;color:var(--ink)}
+.ol-go b{color:var(--live)}
+.ol-grp .ol-go{border-radius:0;border-left:0;border-right:0;border-top:0}
+/* popover additions (inside the engine's #hn-pop) */
+#hn-pop .ol-sec{padding:7px 10px 3px;font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+#hn-pop .ol-sep{border-top:1px solid var(--line);margin:5px 0}
+#hn-pop .ol-r{margin-left:auto;font-family:var(--font-mono);font-size:10.5px;color:var(--dim)}
+#hn-pop .ol-note{padding:6px 10px;font-size:12px;color:var(--mut);max-width:260px}
+#hn-pop.olp .pp-date button{background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit;font-size:12px;color:var(--mut);cursor:pointer}
+#hn-pop.olp .pp-date input{font:inherit;font-size:12.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+@media(max-width:900px){
+  .ol-colhead{display:none}
+  .ol-row{display:flex;flex-wrap:wrap;gap:6px 10px;padding:8px var(--olpad)}
+  .ol-row .ol-t{flex:1 1 100%;order:-1}
+  .ol-row.d1 .ol-t{order:0}
+  .ol-ti{white-space:normal}
+  .ol-sum{margin-left:0;white-space:normal}
+}
+</style>
+<style id="work-sheet">
+/* Work sheet (10 Dec 2026): one line per task, opens in place, bundles. Brand vars only. */
+.mnw:has(.ws),.fl-wrap:has(.ws){max-width:1640px!important}
+.fl-wrap:has(.ws) .fl-hero,.fl-wrap:has(.ws) .fl-card{display:none}
+.ws-vb{display:flex;align-items:center;gap:10px;margin-top:22px}
+.ws-vb+.ol{margin-top:10px}
+.ws-vb .ol-lbl{font-size:12px;color:var(--dim)}
+.ws-seg{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.ws-seg button{height:26px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:var(--mut);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.ws-seg button:hover{color:var(--ink)}
+.ws-seg button.on{background:var(--panel2);color:var(--ink)}
+.ws{--wsc:16px 18px minmax(220px,1.25fr) 136px 122px 126px 106px minmax(200px,1fr);--wsg:10px;--wsp:12px}
+@media(min-width:1700px){.ws{--wsc:16px 18px minmax(0,1.25fr) 170px 130px 150px 120px minmax(260px,1fr)}}
+.ws-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:4px 0 12px}
+.ws-top h1{margin:0;font-size:20px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.ws-staff{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);border:1px solid var(--red);border-radius:4px;padding:1px 7px}
+.ws-top .ws-sum{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.ws-top .ws-sum b{color:var(--mut);font-weight:500}.ws-top .ws-sum .od{color:var(--status-blocked)}
+.ws .ol-tools{border-top:1px solid var(--line)}
+.ws .ol-tools .ol-sel{max-width:160px}
+.ws .ol-tools .ol-search{flex:1 1 180px;width:auto;max-width:320px}
+.ws-sheet{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.ws-head{display:grid;grid-template-columns:var(--wsc);gap:var(--wsg);align-items:center;padding:0 var(--wsp);height:34px;border-bottom:1px solid var(--line);position:sticky;top:var(--ws-top,44px);z-index:3;background:var(--panel);border-radius:10px 10px 0 0}
+.ws-head button{background:none;border:0;padding:0;text-align:left;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:500;cursor:pointer;white-space:nowrap}
+.ws-head button:hover,.ws-head button.on{color:var(--ink)}
+.ws-row{display:grid;grid-template-columns:var(--wsc);gap:var(--wsg);align-items:center;height:36px;padding:0 var(--wsp);border-bottom:1px solid var(--line);font-size:13px;color:var(--ink)}
+.ws-sheet>.ws-row:last-child,.ws-sheet>.ws-det:last-child{border-bottom:0;border-radius:0 0 10px 10px}
+.ws-row{cursor:pointer}
+.ws-row:hover{background:var(--panel2)}
+#ws-pad{height:0}
+/* Client view (editing tools off): no task IDs in the grouped list. */
+.tools-off .ol{--olc:18px 86px 0px 122px minmax(0,1fr) 140px 112px 140px}
+.tools-off .ol .ol-id,.tools-off .ol-colhead>:nth-child(3){visibility:hidden;width:0;padding:0;border:0;overflow:hidden}
+.tools-off .ol .ol-stk{overflow:visible}
+.ol .ws-det{padding:14px 18px 18px 376px;cursor:default}
+.ol .ws-dtitle{display:none}
+.ol .ws-dtitle+.ws-desc{margin-top:10px}
+@media(min-width:1700px){.ol .ws-det{padding-left:396px}}
+@media(max-width:1100px){.ol .ws-det{padding-left:14px;grid-template-columns:1fr}}
+.ws-lk{flex:none;font-size:11px;color:var(--mut);text-decoration:none;border:1px solid var(--line);border-radius:4px;padding:0 6px;line-height:18px;white-space:nowrap}
+.ws-lk:hover{color:var(--ink);border-color:var(--mut)}
+.ws-stp{display:flex;align-items:center;gap:8px;min-width:0}
+.ws-stp .ol-step{width:auto;flex:0 1 auto}
+.ws-stp .ws-sg{flex:1 1 8px}
+.ws-edp.fl{float:right;margin-left:10px}
+.ws-edp{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex:none}
+.ws-edp .ws-sp{flex:none;max-width:150px;height:20px;font-size:11px}
+.ws-edp .ws-sp.inh{color:var(--dim)}.ws-edp .ws-sp.inh i{opacity:.45}
+.ws-stp .ws-sp{flex:none;max-width:150px;height:20px;font-size:11px}
+.ws-stp .ws-sp.inh{color:var(--dim)}.ws-stp .ws-sp.inh i{opacity:.45}
+.ws-stp .ws-sp.due{min-width:76px;justify-content:flex-end;text-align:right}
+.ws-stp:hover{background:color-mix(in srgb,var(--panel2) 60%,transparent);border-radius:5px}
+.ws-help{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:70ch}
+.ws-help input{flex:1 1 240px;min-width:0;height:28px;padding:0 9px;font:inherit;font-size:12.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.ws-help input::placeholder{color:var(--dim)}
+.ws-help input:focus{outline:2px solid var(--red);outline-offset:1px}
+.ws-help button{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:transparent;font:inherit;font-size:12px;color:var(--mut);cursor:pointer}
+.ws-hl{font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--red);white-space:nowrap}
+.ws-row.x{background:var(--panel2)}
+.ws-row.sel{background:var(--red-06)}
+.ws-row.done .ws-ti{color:var(--dim);font-weight:400;text-decoration:line-through}
+.ws-tw{background:none;border:0;padding:0;width:16px;color:var(--dim);font:inherit;font-size:11px;cursor:pointer;text-align:center}
+.ws-tw:hover{color:var(--ink)}
+.ws-ck{display:grid;place-items:center}
+.ws-ck input{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin:0;padding:0;border:1px solid var(--dim);border-radius:3px;background:transparent;cursor:pointer;opacity:.55;display:grid;place-items:center}
+.ws-ck input:checked{background:var(--red);border-color:var(--red);opacity:1}
+.ws-ck input:checked::after{content:'';width:7px;height:4px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+.ws-row:hover .ws-ck input,.ws-bh:hover .ws-ck input{opacity:1;border-color:var(--mut)}
+.ws-name{min-width:0;display:flex;align-items:center;gap:8px;cursor:pointer;height:100%}
+.ws-ti{flex:1 1 auto;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.ws-name:hover .ws-ti{color:var(--red)}
+.ws-meta{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-mono);font-size:10.5px;color:var(--mut);white-space:nowrap}
+.ws-meta .od{color:var(--status-blocked)}
+.ws-btag{flex:none;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 6px;line-height:18px}
+.ws-row .ol-pill{max-width:100%}
+.ws-note{display:flex;align-items:center;gap:6px;min-width:0;width:100%;height:26px;padding:0 6px;margin-left:-6px;background:none;border:1px solid transparent;border-radius:5px;font:inherit;font-size:12px;color:var(--mut);text-align:left;cursor:pointer}
+.ws-note:hover{border-color:var(--line);background:var(--panel);color:var(--ink)}
+.ws-note span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-note b{font-weight:600;color:var(--ink)}
+.ws-note i{flex:none;font-style:normal;font-family:var(--font-mono);font-size:10px;color:var(--dim);border:1px solid var(--line);border-radius:8px;padding:0 5px;line-height:15px}
+.ws-note.none span{opacity:0;color:var(--dim)}
+.ws-row:hover .ws-note.none span{opacity:1}
+/* bundles */
+.ws-bh{display:grid;grid-template-columns:var(--wsc);gap:var(--wsg);align-items:center;height:38px;padding:0 var(--wsp);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 45%,var(--panel));font-size:13px;color:var(--ink)}
+.ws-bh .ws-name{cursor:pointer}
+.ws-bh .ws-bn{font-weight:700;flex:0 1 auto;min-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-bh .ti-stack-2{color:var(--mut);font-size:15px;flex:none}
+.ws-bact{display:none;gap:4px;margin-left:4px;flex:none}
+.ws-bh:hover .ws-bact{display:inline-flex}
+.ws-bact button{background:transparent;border:1px solid var(--line);border-radius:5px;height:22px;padding:0 7px;font:inherit;font-size:11px;color:var(--mut);cursor:pointer;white-space:nowrap}
+.ws-bact button:hover{color:var(--ink);border-color:var(--mut)}
+.ws-bsum{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws-bsum.mono{font-family:var(--font-mono);font-size:11.5px}.ws-bsum.late{color:var(--status-blocked)}
+.ws-bdots{display:inline-flex;gap:4px;align-items:center}
+.ws-bbar{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:10.5px;color:var(--mut)}
+.ws-bbar u{display:block;flex:1;max-width:70px;height:3px;border-radius:2px;background:var(--line);overflow:hidden;text-decoration:none}
+.ws-bbar u i{display:block;height:100%;background:var(--status-done)}
+.ws-row.inb{box-shadow:inset 3px 0 0 var(--line)}
+.ws-row.inb .ws-name{padding-left:14px}
+.ws-det.inb{box-shadow:inset 3px 0 0 var(--line)}
+/* the open panel */
+.ws-det{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;padding:14px 18px 18px calc(var(--wsp) + 16px + 18px + var(--wsg)*2);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 60%,var(--panel));border-left:2px solid var(--wsa,var(--line))}
+.ws-det.full{display:block}
+.ws-det.full .fl-open{padding:0}
+.ws-det.full .wk-tags{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.ws-dmeta{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;font-size:11.5px;color:var(--mut)}
+.ws-dest{display:inline-flex;align-items:center;gap:5px}
+.ws-dest i{font-size:13px}
+.ws-bbtn{background:transparent;border:1px dashed var(--dim);border-radius:5px;height:22px;padding:0 8px;font:inherit;font-size:11.5px;color:var(--mut);cursor:pointer}
+.ws-bbtn:hover{border-color:var(--mut);color:var(--ink)}
+.ws-bbtn.has{border-style:solid;border-color:var(--line);color:var(--ink)}
+.ws-dtitle{margin:10px 0 0;font-size:15px;font-weight:600;line-height:1.35;color:var(--ink)}
+.ws-desc{margin:6px 0 0;font-size:13px;line-height:1.55;color:var(--mut);max-width:70ch}
+.ws-lab{margin:14px 0 6px;font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.ws-steps{display:flex;flex-direction:column;gap:6px}
+.ws-steps .ol-step>span:last-child{white-space:normal}
+.ws-stage{padding:8px 0 4px;border-top:1px solid var(--line)}
+.ws-stage:first-child{border-top:0;padding-top:0}
+.ws-sth{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:12.5px;color:var(--ink)}
+.ws-sth b{font-weight:600}
+.ws-stage.sdone .ws-sth b{color:var(--dim);font-weight:500}
+.ws-stage.act .ol-stk{color:var(--ink)}
+.ws-dim{font-size:11.5px;color:var(--dim)}
+.ws-dact{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.ws-dact button{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font:inherit;font-size:12px;color:var(--ink);cursor:pointer}
+.ws-dact button:hover{border-color:var(--mut)}
+.ws-dr .pv-notes{margin:0;padding:0;border:0}
+.ws-old{font-size:12.5px;color:var(--mut);margin-bottom:10px}
+.ws-empty{padding:18px var(--wsp);color:var(--dim);font-size:12.5px}
+/* selection bar */
+#ws-selbar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;display:none;align-items:center;gap:8px;padding:8px 10px 8px 14px;background:var(--panel2);border:1px solid var(--mut);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:12.5px;color:var(--ink);white-space:nowrap}
+#ws-selbar.on{display:flex}
+#ws-selbar b{font-weight:600;margin-right:4px}
+#ws-selbar button{height:28px;padding:0 11px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font:inherit;font-size:12px;color:var(--ink);cursor:pointer}
+#ws-selbar button:hover{border-color:var(--mut)}
+#ws-selbar button.go{background:var(--red);border-color:var(--red);color:#fff}
+#ws-selbar button.q{background:transparent;border-color:transparent;color:var(--mut)}
+/* Narrower screens (10 Dec 2026, Nikki): the task name and the Latest note column always stay.
+   Columns drop out in this order: pillar name (dot stays), status and pillar, owner, due. */
+@media(max-width:1340px){
+  .ws{--wsc:16px 18px minmax(200px,1.3fr) 124px 112px 12px 104px minmax(160px,1fr)}
+  .ws-row .ol-pchip>span:last-child{display:none}
+  .ws-head>:nth-child(6){visibility:hidden}
+  .ws-bdots>:nth-child(n+2){display:none}
+}
+@media(max-width:1120px){
+  .ws{--wsc:16px 18px minmax(170px,1.2fr) 118px 108px minmax(150px,1fr)}
+  .ws-head>:nth-child(6),.ws-row>:nth-child(6),.ws-bh>:nth-child(6),.ws-head>:nth-child(7),.ws-row>:nth-child(7),.ws-bh>:nth-child(7){display:none}
+}
+@media(max-width:900px){
+  .ws{--wsc:16px 18px minmax(0,1.2fr) 104px minmax(110px,1fr)}
+  .ws-head>:nth-child(4),.ws-row>:nth-child(4),.ws-bh>:nth-child(4){display:none}
+  .ws-det{grid-template-columns:1fr;padding-left:var(--wsp)}
+  .ws-row .ws-meta,.ws-row .ws-lk,.ws-row .ws-btag{display:none}
+  .ws-ti{min-width:0}
+}
+@media(max-width:560px){
+  .ws{--wsc:16px 18px minmax(0,1.2fr) minmax(0,1fr)}
+  .ws-head>:nth-child(5),.ws-row>:nth-child(5),.ws-bh>:nth-child(5){display:none}
+  .ws-row{height:auto;min-height:40px}.ws-ti{white-space:normal}
+}
+</style>
+<style id="rms-list-shim">
+/* List view (15 Dec 2026): the Harbourline modules' brand vars, mapped onto this tracker's tokens. */
+.fl-wrap,#hn-pop,#ws-selbar{--bg:var(--k0F1117,#0F1117);--panel:var(--k161B26,#161B26);--panel2:var(--k1E2433,#1E2433);--line:var(--k2A3145,#2A3145);--ink:var(--kE2E8F0,#E2E8F0);--mut:var(--k94A3B8,#94A3B8);--dim:var(--k64748B,#64748B);--red:#E10600;--red-06:rgba(225,6,0,.08);--client:var(--k94A3B8,#94A3B8);--status-done:var(--k4ADE80,#4ADE80);--status-in-progress:var(--k60A5FA,#60A5FA);--status-not-started:var(--k64748B,#64748B);--status-blocked:var(--kF87171,#F87171);--status-at-risk:var(--kFBBF24,#FBBF24);--live:var(--k4ADE80,#4ADE80);--font-mono:'DM Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+.fl-wrap:has(.ol) .fl-legend,.fl-wrap:has(.ws) .fl-legend{display:none}
+.ol-gh{cursor:pointer;user-select:none;border-radius:10px 10px 0 0}
+.ol-grp.closed .ol-gh{border-radius:10px}
+.ol-gh:hover{background:color-mix(in srgb,var(--panel2) 70%,transparent)}
+.ol-gh:hover .ol-tg{color:var(--ink)}
+.ol-grp.pc{border-color:var(--olpb)}
+.ol-grp.pc .ol-gh{background:var(--olpt);box-shadow:inset 3px 0 0 var(--olpc);border-bottom-color:var(--olpb)}
+.ol-grp.pc .ol-gh:hover{background:color-mix(in srgb,var(--olpt) 100%,var(--panel2) 40%)}
+.ol-grp.pc .ol-cnt{color:var(--olpc)}
+.fl-bh .fl-all{padding:5px 12px;margin-left:8px;white-space:nowrap}
+.ol-flash{animation:olflash 2.4s ease}
+@keyframes olflash{0%{box-shadow:inset 0 0 0 2px rgba(251,146,60,.95);background:rgba(251,146,60,.14)}60%{box-shadow:inset 0 0 0 2px rgba(251,146,60,.45)}100%{box-shadow:inset 0 0 0 0 rgba(251,146,60,0)}}
+</style>
+<script id="rms-list-ids">
+// Task IDs for the list (hub_direction's scheme, 10 Dec 2026): client initials, pillar code, side,
+// number. perm-ids (work_sheet.py) then keeps each one on the task as `pid`.
+(function(){
+const PCODE={setup:'SET',blueprint:'BLU',foundations:'FND',automation:'AUT',fin:'FIN',migration:'MIG',uat:'UAT',golive:'GOL',post:'PST'};
+function prefix(){const lab=String(typeof CLIENT_LABEL!=='undefined'&&CLIENT_LABEL||'');if(/^[A-Z]{3}$/.test(lab))return lab;const w=String(typeof CLIENT_NAME!=='undefined'&&CLIENT_NAME||'CLI').replace(/[^A-Za-z0-9 ]/g,' ').trim().split(/\s+/).filter(Boolean);
+  let p=w.map(x=>x[0].toUpperCase()).join('').slice(0,3);const last=w[w.length-1]||'';
+  for(const ch of last.slice(1)){if(p.length>=3)break;if(/[^aeiouAEIOU0-9]/.test(ch))p+=ch.toUpperCase();}
+  for(const ch of last.slice(1)){if(p.length>=3)break;p+=ch.toUpperCase();}return (p||'CLI').slice(0,3);}
+function code(pid){return PCODE[pid]||String(pid||'').replace(/[^A-Za-z0-9]/g,'').slice(0,3).toUpperCase();}
+if(typeof window.taskPublicId!=='function')window.taskPublicId=function(cid){
+  const m=/^(.+)-([cs])-(\d+)$/.exec(String(cid||''));if(!m)return '';
+  return prefix()+'-'+code(m[1])+'-'+m[2].toUpperCase()+String(parseInt(m[3],10)+1).padStart(2,'0');};
+// The one-list model needs the week a date falls in.
+window.olWkOfDate=function(d){const mx=(typeof maxWeek==='function'?maxWeek():30)+40;let n=0;for(let i=1;i<=mx;i++){if(weekStartDate(i)<=d)n=i;else break;}return n||1;};
+// Rows kept on screen after an edit, until a filter changes.
+window.olKeep=new WeakSet();window.olKeepClear=function(){window.olKeep=new WeakSet();};
+})();
+</script>
+<script id="one-list-lib">
+// One list renderer and actions. In <head> so the engine's first synchronous render can call olPage();
+// everything here only touches engine globals at call time.
+(function(){
+if(window.__oneListLib)return;window.__oneListLib=true;
+const LS='sabel-onelist-group',DAY=86400000;
+const GROUPS={due:'By due date',pillar:'By pillar',owner:'By owner',court:'By court'};
+window.olGroup=(()=>{try{const v=localStorage.getItem(LS);return GROUPS[v]?v:'due';}catch(e){return 'due';}})();
+window.olPillar='';window.olSide='all';window.olQ='';
+const olClosed={};          // 'group:key' -> true when folded (Later and Completed start folded)
+const olX=new WeakSet();    // expanded bucket rows, keyed by task object (cids are positional)
+window.__olState={closed:olClosed,x:olX};
+function today(){const n=new Date();n.setHours(0,0,0,0);return n;}
+function fri(n){const d=new Date(weekStartDate(n));d.setDate(d.getDate()+4);return d;}
+function fmtD(d){return (typeof wkFmt==='function')?wkFmt(d):hnFmt(d);}
+function range(n){const s=weekStartDate(n),e=new Date(s);e.setDate(e.getDate()+6);return hnFmt(s)+' to '+hnFmt(e);}
+function stLabel(s){return s==='Done'?'done':s==='Blocked'?'blocked':s==='Waiting'?'waiting':(s==='In progress'||s==='Ongoing')?'in-progress':/^Stage/.test(s)?'stage':'not-started';}
+function daysLate(d){return Math.max(1,Math.round((today()-d)/DAY));}
+// Weeks with anything planned (a week with nothing planned but later work is a pause, e.g. the holidays).
+function planned(){const s=new Set();P.forEach(p=>['client','sabel'].forEach(g=>(T[p.id]&&T[p.id][g]||[]).forEach(t=>{if(t.parked)return;
+  const a=t.week||0,b=endWeek(t)||a;for(let w=a;w<=b;w++)if(w)s.add(w);
+  (t.phases||[]).forEach(x=>{const a2=x.week||0,b2=(x.wkEnd&&x.wkEnd>a2)?x.wkEnd:a2;for(let w=a2;w<=b2;w++)if(w)s.add(w);});})));return s;}
+function isPause(w){const s=planned();if(s.has(w))return false;let later=false;s.forEach(x=>{if(x>w)later=true;});return later;}
+// ── One item per task ───────────────────────────────────────────────────────
+function olItems(now){
+  const out=[];
+  P.forEach(p=>['client','sabel'].forEach(side=>(T[p.id]&&T[p.id][side]||[]).forEach((t,idx)=>{
+    if(t.parked)return;
+    const cid=p.id+'-'+(side==='sabel'?'s':'c')+'-'+idx,ph=isPhased(t);
+    if(ph)syncPhased(t);
+    const done=t.s==='Complete';
+    const eff=ph?qSide(t):((side==='client'||t.o===CLIENT_LABEL)?'client':'sabel');
+    const court=done?'done':(t.s==='Blocked'?'blocked':eff);
+    let d=wkDue(t),late=wkLate(t,d),od=0,open=0,total=0,prog='',kids=[],ai=-1;
+    const bucket=ph||!!(t.sub&&t.sub.length);
+    if(ph){ai=activePhaseIdx(t);let first=null;
+      t.phases.forEach(s=>{const items=s.sub||[],sd=sdDueDate(s),o=items.filter(x=>x.s!=='Complete').length;total+=items.length;open+=o;kids.push(s.l);items.forEach(x=>kids.push(x.t));
+        items.forEach(x=>{if(x.s==='Complete')return;const xd=x.due?new Date(x.due+'T00:00:00'):null,e=(xd&&!isNaN(xd))?xd:sd;
+          if(e){if(!first||e<first)first=e;if(e<today())od++;}});});
+      if(first)d=first;late=!done&&!!d&&d<today();
+      prog=ai<0?`${t.phases.length} stages done`:`Stage ${ai+1} of ${t.phases.length} · ${esc(t.phases[ai].l)}`;}
+    else if(bucket){total=t.sub.length;open=t.sub.filter(x=>x.s!=='Complete').length;
+      t.sub.forEach(x=>{kids.push(x.t);if(x.s!=='Complete'&&x.due){const sd=new Date(x.due+'T00:00:00');if(!isNaN(sd)){if(!d||sd<d)d=sd;if(sd<today())od++;}}});
+      if(od)late=!done;prog=`${total-open}/${total} steps`;}
+    let who;
+    if(ph){const all=sdStages(t);who=ai<0?(t.lead||'Sabel'):sdWho(t,all[ai]);if(who===CLIENT_LABEL&&t.who)who+=' · '+t.who;}
+    else who=eff==='client'?(CLIENT_LABEL+(t.who?' · '+t.who:'')):qFirst(t.o||'Sabel');
+    const stat=done?'Done':ph?`Stage ${ai+1} of ${t.phases.length}`:(t.s==='Dependency'&&eff==='client'?'Waiting':pvStatusLabel(t));
+    out.push({t,cid,p,side,idx,ph,ai,done,eff,court,d,late,od,open,total,prog,kids,who,stat,bucket,id:(typeof taskPublicId==='function'?taskPublicId(cid):'')});
+  })));
+  return out;}
+function olBox(it,now){if(it.done)return 'done';if(!it.d)return 'nodate';if(it.late)return 'overdue';const w=olWkOfDate(it.d);if(w<=now)return 'this';if(w===now+1)return 'next';return 'later';}
+const RANK={client:0,blocked:0,sabel:1,done:2};
+function olSort(a,b,g){const r=(RANK[a.court]??1)-(RANK[b.court]??1);if(r)return r;
+  if(a.court==='blocked'!==(b.court==='blocked'))return (a.eff==='client'?0:1)-(b.eff==='client'?0:1);
+  if(g==='pillar'&&typeof ordCmp==='function'){const o=ordCmp(a.t,b.t);if(o)return o;}
+  if(a.done&&b.done)return String(b.t.doneAt||'').localeCompare(String(a.t.doneAt||''));
+  const x=a.d?a.d.getTime():9e15,y=b.d?b.d.getTime():9e15;if(x!==y)return x-y;return a.id<b.id?-1:a.id>b.id?1:0;}
+const DUE_KEYS=[['overdue','Overdue'],['this','This week'],['next','Next week'],['later','Later'],['nodate','No date'],['done','Completed']];
+function olGroups(vis,now){const g=olGroup;let keys,keyOf,title;
+  if(g==='due'){keys=DUE_KEYS.map(x=>x[0]);keyOf=it=>olBox(it,now);title=k=>DUE_KEYS.find(x=>x[0]===k)[1];}
+  else if(g==='pillar'){keys=P.map(p=>p.id);keyOf=it=>it.p.id;title=k=>(P.find(p=>p.id===k)||{}).l||k;}
+  else if(g==='owner'){const seen=[...new Set(vis.map(it=>it.who))];
+    keys=SABEL_TEAM.filter(n=>seen.includes(n)).concat(seen.filter(n=>!SABEL_TEAM.includes(n)).sort((a,b)=>a===CLIENT_LABEL?-1:b===CLIENT_LABEL?1:a.localeCompare(b)));
+    keyOf=it=>it.who;title=k=>k;}
+  else{keys=['client','sabel','blocked','done'];keyOf=it=>it.court;title=k=>({client:CLIENT_LABEL+"'s court",sabel:"Sabel's court",blocked:'Blocked',done:'Completed'})[k];}
+  if(hideDone)keys=keys.filter(k=>k!=='done');
+  const m={};keys.forEach(k=>m[k]=[]);vis.forEach(it=>{const k=keyOf(it);(m[k]=m[k]||[]).push(it);});
+  Object.values(m).forEach(a=>a.sort((x,y)=>olSort(x,y,g)));
+  return {g,keys:Object.keys(m),m,title};}
+function olHint(g,k,arr,now){const od=arr.filter(it=>olBox(it,now)==='overdue').length,w=arr.filter(it=>it.court==='client').length;
+  if(g==='due'){
+    if(k==='overdue')return arr.length?`${w} with ${esc(CLIENT_LABEL)} · ${arr.length-w} with Sabel · oldest ${Math.max(...arr.map(it=>daysLate(it.d)))} days`:'';
+    if(k==='this')return now>=1?`Week ${now} · ${range(now)}`:'';
+    if(k==='next')return now>=1?`Week ${now+1} · ${range(now+1)}${isPause(now+1)?' · nothing is planned this week':''}`:'';
+    if(k==='later')return 'From '+hnFmt(weekStartDate(Math.max(now+2,1)));
+    if(k==='nodate')return 'Give these a week or a date';return '';}
+  return [od?`<span class="od">${od} overdue</span>`:'',w?`${w} with ${esc(CLIENT_LABEL)}`:''].filter(Boolean).join(' · ');}
+function pillarPct(items,pid){const a=items.filter(it=>it.p.id===pid);return a.length?Math.round(a.filter(it=>it.done).length/a.length*100):0;}
+function pillarWeeks(items,pid){let a=0,b=0;items.filter(it=>it.p.id===pid).forEach(it=>{const t=it.t;if(t.week&&t.week>=1){if(!a||t.week<a)a=t.week;const e=endWeek(t);if(e>b)b=e;}});return a?(a===(b||a)?'Week '+a:'Weeks '+a+' to '+b):'Not scheduled';}
+function progCard(s){return `<button class="fl-pg" onclick="setP('prog:${s.x.id}')"><div><div class="m"><span>Progression ${s.n}</span>${s.when?`<span>${esc(s.when)}</span>`:''}<span class="st ${s.state}">${esc(s.label||'')}</span></div><div class="t">${esc(s.x.title||'Progression session')}</div></div><span class="go">Open session &rarr;</span></button>`;}
+function goBanner(g){return `<div class="ol-go"><i class="ti ti-rocket"></i><b>Go-live ${esc(fmtD(g))}</b>${esc(typeof GO_LIVE_NOTE!=='undefined'&&GO_LIVE_NOTE||'')}</div>`;}
+// ── The page ────────────────────────────────────────────────────────────────
+window.olPage=function(){
+  // The old routes keep working: #flow/week = By due date; #flow/<pillarId> = By pillar with that pillar open.
+      const now=currentWeek(),items=olItems(now);
+  return `<div class="ol" id="ol">${olTools(items,now)}<div id="ol-list">${olList(items,now)}</div></div>`;};
+window.olRenderList=function(){const el=document.getElementById('ol-list');if(!el){renderMain();return;}const now=currentWeek(),items=olItems(now);el.innerHTML=olList(items,now);const s=document.getElementById('ol-sum');if(s)s.innerHTML=olSummary(items,now);const sel=document.querySelector('.ol-sel');if(sel)sel.classList.toggle('on',!!olPillar);};
+window.olSetGroup=function(g){if(!GROUPS[g])return;olGroup=g;try{localStorage.setItem(LS,g);}catch(e){}olKeepClear();renderMain();};
+window.olGTog=function(k){olClosed[k]=!olClosed[k];olRenderList();};
+window.olXTog=function(cid){const t=resolveTask(cid);if(!t)return;if(olX.has(t))olX.delete(t);else olX.add(t);olRenderList();};
+function olSummary(items,now){const open=items.filter(it=>!it.done).length,od=items.filter(it=>olBox(it,now)==='overdue').length,tw=items.filter(it=>olBox(it,now)==='this').length,w=items.filter(it=>it.court==='client').length;
+  return `<b>${open}</b> open · <span class="od">${od} overdue</span> · <b>${tw}</b> this week · <b>${w}</b> with ${esc(CLIENT_LABEL)}`;}
+function olTools(items,now){
+  const grp=Object.entries(GROUPS).map(([k,l])=>`<button class="${olGroup===k?'on':''}" onclick="olSetGroup('${k}')">${l}</button>`).join('');
+  const pil=`<select class="ol-sel${olPillar?' on':''}" aria-label="Pillar" onchange="olPillar=this.value;olKeepClear();olRenderList()"><option value="">All pillars</option>${P.map(p=>`<option value="${p.id}"${olPillar===p.id?' selected':''}>${esc(p.l)}</option>`).join('')}</select>`;
+  const side=[['all','Both sides'],['sabel','Sabel'],['client',CLIENT_LABEL]].map(([k,l])=>`<button class="${olSide===k?'on':''}" onclick="olSide='${k}';olKeepClear();olRenderList()">${esc(l)}</button>`).join('');
+  const tools=false?`<span class="ol-add"><button class="fl-hide" onclick="sessNew()" title="Add a light session: a training, check-in or ad hoc call">+ Session</button><button class="fl-hide" onclick="progNewForm()" title="Add a progression session between two pillars">+ Progression</button></span>`:'';
+  return `<div class="ol-tools" id="ol-tools"><span class="ol-lbl">Group</span><div class="ol-chips">${grp}</div>${pil}<div class="ol-chips">${side}</div><button class="fl-hide${hideDone?' on':''}" onclick="toggleHideDone()"><span class="sw"></span>Hide completed</button><input class="ol-search" type="search" placeholder="Search title, ID or owner" value="${esc(olQ)}" oninput="olQ=this.value;olKeepClear();olRenderList()">${tools}<span class="ol-sum" id="ol-sum">${olSummary(items,now)}</span></div>`;}
+function olList(items,now){
+  const q=olQ.trim().toLowerCase();
+  const match=it=>!q||(it.t.t+' '+it.id+' '+it.who).toLowerCase().includes(q)||it.kids.some(k=>String(k).toLowerCase().includes(q));
+  let vis=items.filter(it=>olKeep.has(it.t)||((!olPillar||it.p.id===olPillar)&&(olSide==='all'||it.eff===olSide)&&match(it)));
+  if(hideDone)vis=vis.filter(it=>!it.done||olKeep.has(it.t));
+  const G=olGroups(vis,now),g=G.g,filtered=!!(q||olPillar||olSide!=='all');
+  const tools=typeof pvTools==='function'&&pvTools();
+  // Sessions and the go-live banner: by date box (By due date) or after their pillar (By pillar).
+  const progsBy={};let goBox='';const gl=hnGoLive();
+  if(g==='due'||g==='pillar'){P.forEach(p=>flowProgs(p.id,now).forEach(s=>{
+      const k=g==='pillar'?p.id:(s.state==='done'?'done':(()=>{const w=s.x.date?olWkOfDate(new Date(s.x.date+'T00:00:00')):s.week;return (w&&w<now)?'overdue':w===now?'this':w===now+1?'next':'later';})());
+      if(!(olPillar&&p.id!==olPillar)&&!(q)&&!(hideDone&&k==='done'))(progsBy[k]=progsBy[k]||[]).push(s);}));
+    if(gl&&gl>=today()&&!q&&!olPillar){const w=olWkOfDate(gl);goBox=g==='due'?(w<=now?'this':w===now+1?'next':'later'):(P.some(p=>p.id==='golive')?'golive':P[P.length-1].id);}}
+  const colhead=`<div class="ol-colhead"><span></span><span class="k">Court</span><span class="k">ID</span><span class="k">Pillar</span><span class="k">Task</span><span class="k">Owner</span><span class="k">Status</span><span class="k">Due</span></div>`;
+  const secs=G.keys.map(k=>{const arr=G.m[k],progs=progsBy[k]||[],go=goBox===k;
+    const always=!filtered&&((g==='due'&&(k==='overdue'||k==='this'||k==='next'))||g==='pillar');
+    if(!arr.length&&!progs.length&&!go&&!always)return '';
+    const key=g+':'+k,closed=olClosed[key]!==undefined?olClosed[key]:(k==='later'||k==='done');
+    const p=g==='pillar'?P.find(x=>x.id===k):null;
+    const extra=p?`<span class="ol-pct">${pillarPct(items,k)}%</span><span class="ol-bar"><i style="width:${pillarPct(items,k)}%;background:${p.c}"></i></span>`:'';
+    const dot=p?`<span class="ol-pd" style="--pc:${p.c}"></span>`:(g==='court'&&k!=='done'?`<span class="ol-court" data-c="${k}" style="font-size:9px">●</span>`:'');
+    const rows=arr.map((it,i)=>olRow(it,now,{g,i,n:arr.length,tools})).join('');
+    const body=closed?'':`${go?goBanner(gl):''}${progs.length&&g==='due'?`<div class="ol-sess">${progs.map(progCard).join('')}</div>`:''}${arr.length?rows:`<div class="ol-empty">${k==='overdue'?'Nothing overdue.':(g==='pillar'&&items.some(it=>it.p.id===k)?'Everything here is done.':'Nothing lands here.')}</div>`}${p&&tools&&typeof openAddMenu==='function'?`<div class="ol-foot"><button onclick="openAddMenu(event,'${p.id}','client')"><i class="ti ti-plus"></i>Add a ${esc(CLIENT_LABEL)} task</button><button onclick="openAddMenu(event,'${p.id}','sabel')"><i class="ti ti-plus"></i>Add a Sabel task</button></div>`:''}`;
+    const pst=p?`--olpc:${p.c};--olpt:${(typeof flowTint==='function'&&flowTint(p.c,.13))||'var(--panel2)'};--olpb:${(typeof flowTint==='function'&&flowTint(p.c,.5))||'var(--line)'}`:'';
+    const sec=`<section class="ol-grp${k==='overdue'?' od':''}${closed?' closed':''}${p?' pc':''}" style="${pst}" id="${g==='pillar'?'flow-'+k:'ol-g-'+k}" data-key="${key}" data-n="${arr.length}"><div class="ol-gh" onclick="olGTog('${key}')" title="${closed?'Show':'Hide'} this group"><button class="ol-tg" aria-expanded="${!closed}" aria-label="${closed?'Show':'Hide'} this group">${closed?'▸':'▾'}</button><span class="ol-gt">${dot}${G.title(k)}<span class="ol-cnt">${arr.length}</span></span>${extra}<span class="ol-hint">${p?esc(pillarWeeks(items,k))+(olHint(g,k,arr,now)?' · ':''):''}${olHint(g,k,arr,now)}</span></div>${body}</section>`;
+    return sec+(g==='pillar'&&progs.length?`<div class="ol-sess">${progs.map(progCard).join('')}</div>`:'');}).join('');
+  return `<div class="ol-list">${colhead}${secs||'<div class="ol-empty">Nothing matches. Clear a filter.</div>'}</div>`;}
+// ── Rows ────────────────────────────────────────────────────────────────────
+function courtLabel(c){return c==='sabel'?'Sabel':c==='client'?CLIENT_LABEL:c==='blocked'?'Blocked':'Done';}
+function duePill(it){const t=it.t;let txt,cls='';
+  if(it.done){txt=t.doneAt?'Done '+hnFmt(new Date(t.doneAt+'T00:00:00')):'Done';cls=' done';}
+  else if(!it.d){txt='No date';cls=' none';}
+  else{txt=(t.due&&typeof isDueRange==='function'&&isDueRange(t)&&!it.ph)?dueText(t):fmtD(it.d);if(it.late){txt+=` · ${daysLate(it.d)}d`;cls=' late';}}
+  return `<button class="ol-pill due${cls}" onclick="olDueMenu(event,'${it.cid}')" title="Change the due date">${esc(txt)}</button>`;}
+function ownerPill(it){return `<button class="ol-pill own" data-side="${it.eff}" onclick="olOwnerMenu(event,'${it.cid}')" title="Change the owner"><i></i><span>${esc(it.who)}</span></button>`;}
+function statusPill(it){return `<button class="ol-pill st" data-s="${stLabel(it.stat)}" onclick="olStatusMenu(event,'${it.cid}')" title="Change the status"><i></i>${esc(it.stat)}</button>`;}
+function olRow(it,now,ctx){const t=it.t,cid=it.cid;
+  // 10 Dec 2026: the line never turns into a card. work_sheet.py opens a panel BELOW it (wsDetFor).
+  const dx=typeof wsDetFor==='function'?wsDetFor(it):'';
+  const open=it.bucket&&olX.has(t);
+  let prog=it.prog?`<span class="ol-prog">${it.prog}</span>`:'';
+  if(it.ph&&!it.done&&it.total)prog+=`<span class="ol-prog">${it.open} of ${it.total} items open${it.od?` · <span class="od">${it.od} overdue</span>`:''}</span>`;
+  else if(it.bucket&&!it.done&&it.od)prog+=`<span class="ol-prog"><span class="od">${it.od} overdue</span></span>`;
+  const tags=(t.kind==='milestone'?'<span class="ol-sub">milestone</span>':'')+(t.call?'<span class="ol-sub">from a call</span>':'')+(INTERNAL&&typeof hrsOf==='function'&&hrsOf(t)!==null?`<span class="ol-sub mono">${fmtH(hrsOf(t))}</span>`:'');
+  const ord=(ctx.g==='pillar'&&ctx.tools&&typeof ordMove==='function')?`<span class="ol-ord"><button onclick="ordMove(event,'${it.p.id}','${it.eff}','${cid}',-1)" title="Move up"${ctx.i===0?' disabled':''}><i class="ti ti-chevron-up"></i></button><button onclick="ordMove(event,'${it.p.id}','${it.eff}','${cid}',1)" title="Move down"${ctx.i===ctx.n-1?' disabled':''}><i class="ti ti-chevron-down"></i></button></span>`:'';
+  const main=`<div class="ol-row top${it.bucket?' bucket':''}${it.done?' done':''}${dx?' x':''}" data-cid="${cid}" onclick="if(typeof wsRowClick==='function')wsRowClick(event,'${cid}')">${it.bucket?`<button class="ol-tg" onclick="olXTog('${cid}')" aria-expanded="${open}" title="${open?'Hide the items':'Show the items'}">${open?'▾':'▸'}</button>`:'<span></span>'}<span class="ol-court" data-c="${it.court}">${esc(courtLabel(it.court))}</span><span class="ol-id" title="Task ID ${it.id}">${it.id}</span><span class="ol-pchip"><span class="ol-pd" style="--pc:${it.p.c}"></span><span>${esc(it.p.l)}</span></span><div class="ol-t"><span class="ol-ti">${esc(t.t)}</span>${typeof wsLinkIcon==='function'?wsLinkIcon(t,cid):''}${prog}${tags}${ord}</div>${ownerPill(it)}${statusPill(it)}${duePill(it)}</div>`;
+  if(!open)return main+dx;
+  let inner='';
+  if(it.ph){const all=sdStages(t);
+    inner=t.phases.map((s,i)=>{const st=all[i],dn=st.done,act=i===it.ai,items=s.sub||[],sd=sdDueDate(s),late=!dn&&sd&&sd<today();
+      const c=dn?'done':(typeof stOwner==='function'?stOwner(t,s):(st.c.clientAction?'client':'sabel'));
+      const steps=items.map((x,j)=>`<div class="ol-row d1 d2"><span></span><span></span><span></span><span></span><button class="ol-step${x.s==='Complete'?' done':x.s==='In Progress'?' half':''}" onclick="olTickStage(event,'${cid}',${i},${j})" title="${x.s==='Complete'?'Mark not done':'Mark done'}"><span class="bx">${x.s==='Complete'?'✓':''}</span><span>${esc(x.t)}</span></button><span class="ol-static">${esc(x.o?(x.o+(x.who?' · '+x.who:'')):'')}</span><span class="ol-static">${x.s==='In Progress'?'In progress':''}</span><span class="ol-static mono${x.due&&x.s!=='Complete'&&new Date(x.due+'T00:00:00')<today()?' late':''}">${x.due?esc(fmtD(new Date(x.due+'T00:00:00'))):''}</span></div>`).join('');
+      return `<div class="ol-row d1 stage${dn?' sdone':''}${act?' act':''}"><span></span><span class="ol-court" data-c="${c}">${esc(courtLabel(c))}</span><span class="ol-stk">Stage ${i+1}/${t.phases.length}</span><span></span><div class="ol-t"><span class="ol-ti">${esc(s.l)}</span><span class="ol-prog">${items.filter(x=>x.s==='Complete').length}/${items.length} items${act?' · now':dn?'':' · next'}</span></div><span class="ol-static">${esc(sdWho(t,st))}</span><span class="ol-static">${dn?'Complete':act?'In progress':'Not started'}</span><span class="ol-static mono${late?' late':''}">${sd?esc(fmtD(sd)):''}</span></div>`+steps;}).join('');}
+  else{inner=t.sub.map((x,j)=>`<div class="ol-row d1"><span></span><span></span><span></span><span></span><button class="ol-step${x.s==='Complete'?' done':x.s==='In Progress'?' half':''}" onclick="olTickStep(event,'${cid}',${j})" title="${x.s==='Complete'?'Mark not done':'Mark done'}"><span class="bx">${x.s==='Complete'?'✓':''}</span><span>${esc(x.t)}</span></button><span class="ol-static">${esc(x.o?(x.o+(x.who?' · '+x.who:'')):'')}</span><span class="ol-static">${x.s==='In Progress'?'In progress':''}</span><span class="ol-static mono${x.due&&x.s!=='Complete'&&new Date(x.due+'T00:00:00')<today()?' late':''}">${x.due?esc(fmtD(new Date(x.due+'T00:00:00'))):''}</span></div>`).join('');}
+  return main+dx+inner;}
+// ── Actions (two-state ticks; the engine's stepNext is a three-state cycle) ──
+function twoState(fn){const o=stepNext;stepNext=s=>s==='Complete'?'Pending':'Complete';try{return fn();}finally{stepNext=o;}}
+window.olTickStep=function(e,cid,j){olMark(cid);twoState(()=>toggleSub(e,cid,j));};
+window.olTickStage=function(e,cid,i,j){olMark(cid);twoState(()=>togglePhaseSub(e,cid,i,j));};
+// Status: the engine's five-label menu for plain tasks; a stage list for staged ones.
+window.olStatusMenu=function(e,cid){const t=resolveTask(cid);if(!t)return;olMark(cid);
+  if(!isPhased(t))return pvStatusMenu(e,cid);
+  const ai=activePhaseIdx(t);
+  const list=t.phases.map((p,i)=>`<button class="${i===ai?'on':''}" onclick="olStageSet('${cid}',${i})"><i style="background:${phaseDone(p)?'var(--status-done)':i===ai?'var(--red)':'var(--dim)'}"></i>${esc(p.l)}<span class="ol-r">${esc(sdDue(p))}</span></button>`).join('');
+  pvPop(e,`<div class="ol-sec">Move to stage</div>${list}<div class="ol-sep"></div><button class="${t.blocked?'on':''}" onclick="olStageBlock('${cid}')"><i style="background:var(--status-blocked)"></i>${t.blocked?'Unblock':'Blocked'}</button><button onclick="olStageAll('${cid}')"><i style="background:var(--status-done)"></i>${ai<0?'Reopen the last stage':'All stages done'}</button>`);};
+window.olStageSet=function(cid,i){pvPopClose();const t=resolveTask(cid);if(!t||!t.phases[i])return;
+  t.phases.forEach((p,j)=>(p.sub||[]).forEach(x=>{x.s=j<i?'Complete':'Pending';}));delete t.blocked;syncPhased(t);render();scheduleAutoSave();showToast('Stage '+(i+1)+' is live');};
+window.olStageBlock=function(cid){pvPopClose();const t=resolveTask(cid);if(!t)return;if(t.blocked)delete t.blocked;else t.blocked=true;syncPhased(t);render();scheduleAutoSave();};
+window.olStageAll=function(cid){pvPopClose();toggleComplete({stopPropagation(){}},cid);};
+// Owner: Sabel names move the task through pvSetOwner (side moves included); a named client person uses t.who.
+window.olOwnerMenu=function(e,cid){const t=resolveTask(cid);if(!t)return;olMark(cid);
+  if(isPhased(t)){const ai=activePhaseIdx(t);if(ai<0){pvPop(e,'<div class="ol-note">All stages are done. Reopen a stage to change its owner.</div>');return;}
+    const st=sdStages(t)[ai],cur=st.c.clientAction?CLIENT_LABEL:sdWho(t,st);
+    pvPop(e,`<div class="ol-sec">Stage ${ai+1} owner</div>`+SABEL_TEAM.map(o=>`<button class="${cur===o?'on':''}" onclick="olSetStageOwner('${cid}',${ai},'${esc(o)}')"><i style="background:var(--red)"></i>${esc(o)}</button>`).join('')+`<button class="${cur===CLIENT_LABEL?'on':''}" onclick="olSetStageOwner('${cid}',${ai},'')"><i style="background:var(--client)"></i>${esc(CLIENT_LABEL)}</button>`);return;}
+  const cl=!pvIsSabel(t);
+  pvPop(e,`<div class="ol-sec">Sabel</div>`+SABEL_TEAM.map(o=>`<button class="${!cl&&t.o===o?'on':''}" onclick="pvSetOwner('${cid}','${esc(o)}')"><i style="background:var(--red)"></i>${esc(o)}</button>`).join('')
+    +`<div class="ol-sec">${esc(CLIENT_LABEL)}</div><button class="${cl&&!t.who?'on':''}" onclick="olSetWho('${cid}','')"><i style="background:var(--client)"></i>${esc(CLIENT_LABEL)}</button>${cl&&t.who?`<button class="on" onclick="pvPopClose()"><i style="background:var(--client)"></i>${esc(CLIENT_LABEL)} · ${esc(t.who)}</button>`:''}<div class="ol-sep"></div><div class="pp-date"><label>Name a person at ${esc(CLIENT_LABEL)}</label><input type="text" value="${esc(t.who||'')}" placeholder="e.g. Garth Kay" onkeydown="if(event.key==='Enter'){olSetWho('${cid}',this.value)}">${t.who?`<button onclick="olSetWho('${cid}','')">Clear the named person</button>`:''}</div>`);olPopTag();};
+window.olSetWho=function(cid,name){pvPopClose();const t=resolveTask(cid);if(!t)return;name=String(name||'').trim();
+  if(pvIsSabel(t))pvSetOwner(cid,CLIENT_LABEL);   // moves it to the client side; the task object is kept
+  if(name)t.who=name;else delete t.who;renderMain();scheduleAutoSave();showToast(name?'Owner: '+CLIENT_LABEL+' · '+name:'Owner: '+CLIENT_LABEL);};
+window.olSetStageOwner=function(cid,ai,o){pvPopClose();const t=resolveTask(cid);const p=t&&t.phases&&t.phases[ai];if(!p)return;
+  if(o){p.owner='sabel';p.o=o;}else{p.owner='client';p.o=CLIENT_LABEL;}syncPhased(t);render();scheduleAutoSave();};
+// Due: quick picks and an exact date; t.due via setTaskDue (weeks resync), the active stage's p.due via qSetStageDue.
+window.olDueMenu=function(e,cid){const t=resolveTask(cid);if(!t)return;olMark(cid);const now=currentWeek(),ph=isPhased(t),ai=ph?activePhaseIdx(t):-1;
+  if(ph&&ai<0){pvPop(e,'<div class="ol-note">All stages are done.</div>');return;}
+  const cur=ph?sdDueDate(t.phases[ai]):wkDue(t),curIso=cur?isoDate(cur):'',g=hnGoLive();
+  const picks=[];if(now>=1){picks.push(['Fri this week',isoDate(fri(now))]);picks.push(['Fri next week'+(isPause(now+1)?' (nothing planned)':''),isoDate(fri(now+1))]);}
+  if(g)picks.push(['Go-live',isoDate(g)]);
+  const items=picks.map(([l,v])=>`<button class="${v===curIso?'on':''}" onclick="olSetDue('${cid}','${v}')">${l}<span class="ol-r">${esc(fmtD(new Date(v+'T00:00:00')))}</span></button>`).join('');
+  const exact=ph?!!t.phases[ai].due:!!t.due;
+  pvPop(e,`<div class="ol-sec">${ph?'Stage '+(ai+1)+' due':'Due date'}</div>${items}<div class="ol-sep"></div><div class="pp-date"><label>Exact date</label><input type="date" value="${curIso}" onchange="olSetDue('${cid}',this.value)">${exact?`<button onclick="olSetDue('${cid}','')">Back to the planned week</button>`:''}</div>`);olPopTag();};
+window.olSetDue=function(cid,iso){const t=resolveTask(cid);if(!t)return;
+  if(isPhased(t)){const ai=activePhaseIdx(t);if(ai<0)return;qSetStageDue(cid,ai,iso||'');return;}
+  setTaskDue(cid,iso||'');};
+// Shared with later patch modules (work_sheet.py): the item model and the row pills.
+window.__ol={olItems,olBox,olSort,stLabel,daysLate,fmtD,today,duePill,ownerPill,statusPill,twoState};
+})();
+</script>
+<script id="ws-staff">
+// One document (Nikki, 10 Dec 2026): the staff view is this same page with the sidebar's editing
+// tools switch on. Off (the default in the client file) = the client's view.
+window.wsStaff=function(){return typeof toolsOn!=='undefined'&&!!toolsOn;};
+</script>
+<script id="perm-ids">
+// Permanent task IDs (10 Dec 2026). The ID used to be worked out from a task's position, so
+// deleting a task renumbered the ones after it. Now each task keeps its ID in `pid`: set once
+// (from its position the first time it is seen, or the next free number for a new task) and saved
+// with the task. Moving a task between sides or reordering never changes it.
+(function(){
+if(window.__permIds)return;window.__permIds=true;
+const base=window.taskPublicId;
+function each(fn){P.forEach(p=>['client','sabel'].forEach(g=>(T[p.id][g]||[]).forEach((t,i)=>fn(t,p.id+'-'+(g==='sabel'?'s':'c')+'-'+i))));}
+function ensure(){const used=new Set(),todo=[];each((t,cid)=>{if(t.pid)used.add(t.pid);else todo.push([t,cid]);});
+  todo.forEach(([t,cid])=>{let id=base(cid);
+    if(!id)return;
+    if(used.has(id)){const pre=id.replace(/\d+$/,'');let n=0;used.forEach(u=>{if(u.indexOf(pre)===0){const k=parseInt(u.slice(pre.length),10);if(k>n)n=k;}});id=pre+String(n+1).padStart(2,'0');}
+    t.pid=id;used.add(id);});}
+window.taskPublicId=function(cid){try{ensure();const t=resolveTask(cid);if(t&&t.pid)return t.pid;}catch(e){}return base(cid);};
+window.taskCidFromPublicId=function(id){id=String(id||'').trim().toUpperCase();let out='';try{ensure();each((t,cid)=>{if(!out&&t.pid===id)out=cid;});}catch(e){}return out;};
+})();
+</script>
+<script id="work-sheet-lib">
+// Work sheet view. In <head>, after one-list-lib: wraps olPage so the engine's first render can draw
+// either view. Reads the one-list item model through window.__ol.
+(function(){
+if(window.__wsLib)return;window.__wsLib=true;
+const LSV='sabel-tracker-view',LSB='sabel-sheet-bundles';
+const L=()=>window.__ol;
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+const qv=(()=>{try{return new URLSearchParams(location.search).get('view');}catch(e){return null;}})();
+if(qv==='sheet'||qv==='list')lsSet(LSV,qv);
+// The work sheet is staff only (10 Dec 2026): shown only while the editing tools switch is on.
+window.wsView=lsGet(LSV,'sheet')==='list'?'list':'sheet';
+const sheetOn=()=>wsStaff()&&wsView==='sheet';
+window.wsBundles=lsGet(LSB,'1')!=='0';
+window.wsOwner='';
+let sort={k:'due',dir:1};
+const X=new Set(),SEL=new Set(),BC=new Set();   // open tasks, ticked tasks (task objects), folded bundle names
+let BN=[];                                      // bundle names in the last draw (handlers pass an index)
+let M={names:[],targets:[]};                    // the open bundle menu
+window.__wsState={X,SEL,BC,sort:()=>sort};
+const first=s=>String(s||'').trim().split(/\s+/)[0];
+const rowEl=cid=>document.querySelector('.ws-row[data-cid="'+cid+'"],.ol-row.top[data-cid="'+cid+'"]');
+const linkOf=(t,cid)=>(typeof cardLinks!=='undefined'&&cardLinks[cid]!==undefined)?cardLinks[cid]:(t.link||'');
+const isClientTask=(t,cid)=>/-c-\d+$/.test(cid)||(typeof pvIsSabel==='function'&&!pvIsSabel(t));
+window.wsLinkIcon=function(t,cid){if(!isClientTask(t,cid)&&!isPhased(t))return '';const l=linkOf(t,cid);return l?`<a class="ws-lk" href="${esc(l)}" target="_blank" rel="noopener" title="Open the help guide">Guide &#8599;</a>`:'';};
+function noteAt(x){const n=typeof x.at==='number'?x.at:new Date(x.at).getTime();return isNaN(n)?0:n;}
+function lastNote(t){const log=noteLog(t);return log.length?log[log.length-1]:null;}
+// ── Model ───────────────────────────────────────────────────────────────────
+function itemsNow(){return L().olItems(currentWeek());}
+function visible(items){
+  const q=String(window.olQ||'').trim().toLowerCase();
+  const match=it=>!q||(it.t.t+' '+it.id+' '+it.who+' '+(it.t.bundle||'')).toLowerCase().includes(q)
+    ||it.kids.some(k=>String(k).toLowerCase().includes(q))||noteLog(it.t).some(n=>(String(n.txt||'')+' '+(n.att?(n.att.title||'')+' '+String(n.att.html||'').replace(/<[^>]+>/g,' '):'')).toLowerCase().includes(q));
+  return items.filter(it=>olKeep.has(it.t)||(!olPillar||it.p.id===olPillar)&&(olSide==='all'||it.eff===olSide)&&(!wsOwner||it.who===wsOwner)&&match(it)
+    &&(!hideDone||!it.done||X.has(it.t)));}
+const ST_RANK={blocked:0,'in-progress':1,stage:1,waiting:2,'not-started':3,done:4};
+const VAL={
+  task:it=>it.t.t.toLowerCase(),
+  owner:it=>it.who.toLowerCase(),
+  due:it=>it.done?9.5e15:(it.d?it.d.getTime():9e15),
+  pillar:it=>P.indexOf(it.p),
+  status:it=>ST_RANK[L().stLabel(it.stat)]??3,
+  notes:it=>{const n=lastNote(it.t);return n?-noteAt(n):(it.t.notes?1:2);}
+};
+function cmp(a,b){const f=VAL[sort.k]||VAL.due,x=f(a),y=f(b);
+  if(x!==y)return (x<y?-1:1)*sort.dir;
+  const dx=VAL.due(a),dy=VAL.due(b);if(dx!==dy)return dx-dy;
+  return a.id<b.id?-1:a.id>b.id?1:0;}
+function bundleNames(items){return [...new Set((items||itemsNow()).map(it=>it.t.bundle).filter(Boolean))].sort((a,b)=>a.localeCompare(b));}
+function model(items){
+  const vis=visible(items);
+  if(!wsBundles)return vis.sort(cmp).map(it=>({it}));
+  const by={},out=[];
+  vis.forEach(it=>{const b=it.t.bundle;if(b)(by[b]=by[b]||[]).push(it);else out.push({it});});
+  Object.keys(by).forEach(b=>out.push({b,kids:by[b].sort(cmp),mem:items.filter(x=>x.t.bundle===b)}));
+  out.sort((x,y)=>{
+    if(sort.k==='task'){const a=(x.b||x.it.t.t).toLowerCase(),c=(y.b||y.it.t.t).toLowerCase();if(a!==c)return (a<c?-1:1)*sort.dir;}
+    return cmp(x.b?x.kids[0]:x.it,y.b?y.kids[0]:y.it);});
+  return out;}
+// ── Page ────────────────────────────────────────────────────────────────────
+function viewBar(){if(!wsStaff())return '';return `<div class="ws-vb"><span class="ol-lbl">View</span><div class="ws-seg" role="group" aria-label="Tracker view"><button class="${wsView==='list'?'on':''}" onclick="wsSetView('list')" aria-pressed="${wsView==='list'}">Grouped list</button><button class="${wsView==='sheet'?'on':''}" onclick="wsSetView('sheet')" aria-pressed="${wsView==='sheet'}">Work sheet</button></div></div>`;}
+window.wsSetView=function(v){if(!wsStaff())return;padH=0;wsView=v==='sheet'?'sheet':'list';lsSet(LSV,wsView);SEL.clear();renderMain();};
+function summary(items){const now=currentWeek(),B=L().olBox;
+  const open=items.filter(it=>!it.done).length,od=items.filter(it=>B(it,now)==='overdue').length,tw=items.filter(it=>B(it,now)==='this').length,w=items.filter(it=>it.court==='client').length;
+  return `<b>${typeof hnPct==='function'?hnPct():0}%</b> done · <b>${open}</b> open · <span class="od">${od} overdue</span> · <b>${tw}</b> this week · <b>${w}</b> with ${esc(CLIENT_LABEL)}`;}
+function tools(items){
+  const pil=`<select class="ol-sel${olPillar?' on':''}" aria-label="Pillar" onchange="olPillar=this.value;olKeepClear();wsRenderBody()"><option value="">All pillars</option>${P.map(p=>`<option value="${p.id}"${olPillar===p.id?' selected':''}>${esc(p.l)}</option>`).join('')}</select>`;
+  const owners=[...new Set(items.map(it=>it.who))];if(wsOwner&&!owners.includes(wsOwner))wsOwner='';
+  const own=`<select class="ol-sel${wsOwner?' on':''}" aria-label="Owner" onchange="wsOwner=this.value;olKeepClear();wsRenderBody()"><option value="">All owners</option>${owners.map(o=>`<option value="${esc(o)}"${wsOwner===o?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  const side=[['all','Both sides'],['sabel','Sabel'],['client',CLIENT_LABEL]].map(([k,l])=>`<button class="${olSide===k?'on':''}" onclick="olSide='${k}';olKeepClear();wsRenderBody(true)">${esc(l)}</button>`).join('');
+  const add=(typeof pvTools==='function'&&pvTools()&&typeof addTask==='function')?`<button class="fl-hide" onclick="wsAddMenu(event)" title="Add a task to any pillar">+ Task</button>`:'';
+  return `<div class="ol-tools" id="ws-tools">${viewBar().replace('class="ws-vb"','class="ws-vb" style="margin:0"')}<button class="fl-hide${wsBundles?' on':''}" onclick="wsToggleBundles()" title="Group bundled tasks under their bundle row"><span class="sw"></span>Bundles</button>${pil}${own}<div class="ol-chips" id="ws-side">${side}</div><button class="fl-hide${hideDone?' on':''}" onclick="toggleHideDone()"><span class="sw"></span>Hide completed</button><input class="ol-search" type="search" placeholder="Search tasks, notes, owners, IDs" value="${esc(window.olQ||'')}" oninput="olQ=this.value;olKeepClear();wsRenderBody()">${add}</div>`;}
+window.wsPage=function(){const items=itemsNow();
+  return `<div class="ws" id="ws"><div class="ws-top"><h1>${esc(CLIENT_NAME)} · work sheet</h1><span class="ws-staff">Staff view · hidden when editing tools are off</span><span class="ws-sum" id="ws-sum">${summary(items)}</span></div>${tools(items)}<div id="ws-body">${body(items)}</div><div id="ws-pad" style="height:${padH}px"></div></div>`;};
+function head(){const c=[['task','Task'],['owner','Owner'],['due','Due'],['pillar','Pillar'],['status','Status'],['notes','Latest note']];
+  return `<div class="ws-head"><span></span><span></span>${c.map(([k,l])=>`<button class="${sort.k===k?'on':''}" onclick="wsSort('${k}')" title="Sort by ${l.toLowerCase()}">${l}${sort.k===k?(sort.dir>0?' ↑':' ↓'):''}</button>`).join('')}</div>`;}
+function body(items){const rows=model(items);BN=[];
+  const html=rows.map(r=>r.b?bundleRow(r):row(r.it,false)).join('');
+  return `<div class="ws-sheet">${head()}${html||'<div class="ws-empty">Nothing matches. Clear a filter.</div>'}</div>`;}
+window.wsRenderBody=function(sideToo){const el=document.getElementById('ws-body');if(!el){renderMain();return;}
+  const items=itemsNow();keepScroll(()=>{el.innerHTML=body(items);});
+  const s=document.getElementById('ws-sum');if(s)s.innerHTML=summary(items);
+  document.querySelectorAll('#ws-tools .ol-sel').forEach(x=>x.classList.toggle('on',!!x.value));
+  if(sideToo){const sd=document.getElementById('ws-side');if(sd)[...sd.children].forEach((b,i)=>b.classList.toggle('on',['all','sabel','client'][i]===olSide));}
+  selBar();};
+window.wsSort=function(k){if(sort.k===k)sort.dir=-sort.dir;else sort={k,dir:1};wsRenderBody();};
+window.wsToggleBundles=function(){wsBundles=!wsBundles;lsSet(LSB,wsBundles?'1':'0');renderMain();};
+// ── Rows ────────────────────────────────────────────────────────────────────
+function noteCell(it){const t=it.t,log=noteLog(t),n=log.length,last=n?log[n-1]:null;
+  const txt=last?`<b>${esc(first(last.by))}</b> ${esc(last.txt)}`:(t.notes?esc(t.notes):'');
+  return `<button class="ws-note${txt?'':' none'}" onclick="wsTog('${it.cid}',1)" title="${last?esc(last.by+': '+last.txt):'Add a note'}"><span>${txt||'Add a note'}</span>${log.some(x=>x.att)?'<em class="ti ti-paperclip ws-clip" title="Has attached text"></em>':''}${n>1?`<i>${n}</i>`:''}</button>`;}
+function row(it,inb){const t=it.t,cid=it.cid,o=L();
+  if(pvOpen.has(cid))X.add(t);
+  const x=X.has(t);
+  let meta='';
+  if(it.ph&&!it.done)meta=`<span class="ws-meta">${it.ai<0?'':'Stage '+(it.ai+1)+'/'+t.phases.length}${it.od?` · <span class="od">${it.od} overdue</span>`:''}</span>`;
+  else if(it.bucket&&!it.done)meta=`<span class="ws-meta">${it.total-it.open}/${it.total} steps</span>`;
+  const btag=(!wsBundles&&t.bundle)?`<span class="ws-btag" title="Bundle: ${esc(t.bundle)}">${esc(t.bundle)}</span>`:'';
+  return `<div class="ws-row${it.done?' done':''}${x?' x':''}${SEL.has(t)?' sel':''}${inb?' inb':''}" data-cid="${cid}" onclick="wsRowClick(event,'${cid}')"><button class="ws-tw" onclick="wsTog('${cid}')" aria-expanded="${x}" title="${x?'Close':'Open'}">${x?'▾':'▸'}</button><label class="ws-ck" title="Tick to bundle"><input type="checkbox"${SEL.has(t)?' checked':''} onchange="wsPick('${cid}',this.checked)"></label><div class="ws-name" title="${esc(t.t)} · ${it.id}"><span class="ws-ti">${esc(t.t)}</span>${wsLinkIcon(t,cid)}${meta}${btag}</div>${o.ownerPill(it)}${o.duePill(it)}<span class="ol-pchip"><span class="ol-pd" style="--pc:${it.p.c}"></span><span>${esc(it.p.l)}</span></span>${o.statusPill(it)}${noteCell(it)}</div>${x?det(it,inb):''}`;}
+function bundleRow(r){const i=BN.push(r.b)-1,closed=BC.has(r.b),mem=r.mem,o=L(),td=o.today();
+  const done=mem.filter(it=>it.done).length,od=mem.filter(it=>it.late&&!it.done).length;
+  const owners=[...new Set(mem.filter(it=>!it.done).map(it=>first(it.who)))];
+  const ds=mem.filter(it=>!it.done&&it.d).map(it=>it.d.getTime()),d=ds.length?new Date(Math.min(...ds)):null;
+  const pils=[...new Set(mem.map(it=>it.p))];
+  const allSel=r.kids.length&&r.kids.every(it=>SEL.has(it.t));
+  const hd=`<div class="ws-bh${closed?' closed':''}" data-b="${i}"><button class="ws-tw" onclick="wsBTog(${i})" aria-expanded="${!closed}">${closed?'▸':'▾'}</button><label class="ws-ck" title="Tick every task in this bundle"><input type="checkbox"${allSel?' checked':''} onchange="wsPickBundle(${i},this.checked)"></label><div class="ws-name" onclick="wsBTog(${i})"><i class="ti ti-stack-2"></i><span class="ws-bn">${esc(r.b)}</span><span class="ws-meta">${mem.length} tasks${od?` · <span class="od">${od} overdue</span>`:''}</span><span class="ws-bact" onclick="event.stopPropagation()"><button onclick="wsBundleRename(event,${i})">Rename</button><button onclick="wsBundleUngroup(${i})">Unbundle</button></span></div><span class="ws-bsum">${owners.length?esc(owners.slice(0,2).join(', '))+(owners.length>2?' +'+(owners.length-2):''):'All done'}</span><span class="ws-bsum mono${d&&d<td?' late':''}">${d?esc(o.fmtD(d)):(done===mem.length?'Done':'No date')}</span><span class="ws-bdots">${pils.map(p=>`<span class="ol-pd" style="--pc:${p.c}" title="${esc(p.l)}"></span>`).join('')}</span><span class="ws-bbar"><u><i style="width:${mem.length?Math.round(done/mem.length*100):0}%"></i></u>${done}/${mem.length}</span><span></span></div>`;
+  return hd+(closed?'':r.kids.map(it=>row(it,true)).join(''));}
+// ── The open panel ──────────────────────────────────────────────────────────
+// Steps and stage items can have their own owner and due date (Nikki, 10 Dec 2026). Stored on the
+// step: `o` (a Sabel name or the client label), `who` (a named person at the client), `due` (ISO).
+// With none set the step follows its stage or task, shown in grey.
+function stepOwn(x){if(!x.o&&!x.who)return '';const cl=x.o===CLIENT_LABEL||(!x.o&&x.who);return cl?CLIENT_LABEL+(x.who?' · '+x.who:''):x.o;}
+function stepDate(x){if(!x.due)return null;const dt=new Date(x.due+'T00:00:00');return isNaN(dt)?null:dt;}
+function stepPills(x,key,inh){const o=L(),own=stepOwn(x),sd=stepDate(x),dn=x.s==='Complete',who=own||inh.who||'',dt=sd||inh.d||null,late=!dn&&dt&&dt<o.today();
+  const cl=who.indexOf(CLIENT_LABEL)===0;
+  return `<button class="ol-pill own ws-sp${own?'':' inh'}" data-side="${cl?'client':'sabel'}" onclick="wsStepOwner(event,'${key}')" title="${own?'This step has its own owner':'Same owner as the '+inh.of+'. Click to give this step its own'}"><i></i><span>${esc(who||'Owner')}</span></button><button class="ol-pill due ws-sp${sd?'':' inh'}${late?' late':''}" onclick="wsStepDue(event,'${key}')" title="${sd?'This step has its own due date':'Same date as the '+inh.of+'. Click to give this step its own'}">${dt?esc(o.fmtD(dt)):'No date'}</button>`;}
+function stepBtn(x,call,key,inh){const dn=x.s==='Complete';
+  return `<div class="ws-stp"><button class="ol-step${dn?' done':x.s==='In Progress'?' half':''}" onclick="${call}" title="${dn?'Mark not done':'Mark done'}"><span class="bx">${dn?'✓':''}</span><span>${esc(x.t)}</span></button>${x.link?`<a class="ws-lk" href="${esc(x.link)}" target="_blank" rel="noopener" title="Open the help guide">Guide &#8599;</a>`:''}<span class="ws-sg"></span>${stepPills(x,key,inh)}</div>`;}
+// The engine's own card (Edit task): the same owner and date pills on every step and stage item.
+// The card's HTML is the engine's; the pills are added after each step title, found by its tick call.
+function cardWithPills(html,t,cid,it){
+  html=html.replace(/(toggleSub\(event,'[^']+',(\d+)\)"[^>]*>[\s\S]*?<\/button>\s*<span class="qit[^>]*>[^<]*<\/span>)/g,(m,all,i)=>{const x=(t.sub||[])[+i];
+    return x?all+`<span class="ws-edp" onclick="event.stopPropagation()">${stepPills(x,cid+':s:'+i,{who:it.who,d:wkDue(t),of:'task'})}</span>`:all;});
+  if(isPhased(t)){const all=sdStages(t);
+    html=html.replace(/(togglePhaseSub\(event,'[^']+',(\d+),(\d+)\)"[^>]*>[\s\S]*?<\/button>\s*<span class="qit[^>]*>[^<]*<\/span>)/g,(m,a,pi,si)=>{const p=t.phases[+pi],x=p&&(p.sub||[])[+si];
+      return x?a+`<span class="ws-edp" onclick="event.stopPropagation()">${stepPills(x,cid+':p:'+pi+':'+si,{who:sdWho(t,all[+pi]),d:sdDueDate(p),of:'stage'})}</span>`:a;});
+    // the staged card (stage tabs): items are ticked with pcTick
+    html=html.replace(/(pcTick\(event,'[^']+',(\d+),(\d+)\)"[^>]*><\/button><div[^>]*>)(<span class="ptc-it[^>]*>[^<]*<\/span>)/g,(m,a,pi,si,sp)=>{const p=t.phases[+pi],x=p&&(p.sub||[])[+si];
+      return x?a+`<span class="ws-edp fl" onclick="event.stopPropagation()">${stepPills(x,cid+':p:'+pi+':'+si,{who:sdWho(t,all[+pi]),d:sdDueDate(p),of:'stage'})}</span>`+sp:m;});}
+  return html;}
+function stepObj(key){return typeof decObj==='function'?decObj(key):null;}
+function stepSaved(msg){pvPopClose();renderMain();scheduleAutoSave();if(msg)showToast(msg);}
+window.wsStepOwner=function(e,key){const x=stepObj(key);if(!x)return;const cur=stepOwn(x),clOn=cur.indexOf(CLIENT_LABEL)===0;
+  pvPop(e,`<div class="ol-sec">Step owner: Sabel</div>`+SABEL_TEAM.map((n,i)=>`<button class="${cur===n?'on':''}" onclick="wsStepSetOwner('${key}',${i})"><i style="background:var(--red)"></i>${esc(n)}</button>`).join('')
+    +`<div class="ol-sec">${esc(CLIENT_LABEL)}</div><button class="${clOn&&!x.who?'on':''}" onclick="wsStepSetOwner('${key}',-1)"><i style="background:var(--client)"></i>${esc(CLIENT_LABEL)}</button><div class="ol-sep"></div><div class="pp-date"><label>Name a person at ${esc(CLIENT_LABEL)}</label><input type="text" value="${esc(x.who||'')}" placeholder="e.g. Garth Kay" onkeydown="if(event.key==='Enter'){wsStepSetOwner('${key}',-1,this.value)}"></div>`
+    +(cur?`<div class="ol-sep"></div><button onclick="wsStepSetOwner('${key}',-2)">Same as the task</button>`:''));};
+window.wsStepSetOwner=function(key,i,name){const x=stepObj(key);if(!x)return;
+  if(i===-2){delete x.o;delete x.who;return stepSaved('Step follows the task owner');}
+  if(i===-1){x.o=CLIENT_LABEL;name=String(name||'').trim();if(name)x.who=name;else delete x.who;return stepSaved('Step owner: '+stepOwn(x));}
+  x.o=SABEL_TEAM[i];delete x.who;stepSaved('Step owner: '+x.o);};
+window.wsStepDue=function(e,key){const x=stepObj(key);if(!x)return;const o=L(),now=currentWeek(),g=hnGoLive(),picks=[];
+  const fri=w=>{const dt=new Date(weekStartDate(w));dt.setDate(dt.getDate()+4);return dt;};
+  if(now>=1){picks.push(['Fri this week',isoDate(fri(now))]);picks.push(['Fri next week',isoDate(fri(now+1))]);}
+  if(g)picks.push(['Go-live',isoDate(g)]);
+  pvPop(e,`<div class="ol-sec">Step due date</div>`+picks.map(([l,v])=>`<button class="${x.due===v?'on':''}" onclick="wsStepSetDue('${key}','${v}')">${l}<span class="ol-r">${esc(o.fmtD(new Date(v+'T00:00:00')))}</span></button>`).join('')
+    +`<div class="ol-sep"></div><div class="pp-date"><label>Exact date</label><input type="date" value="${esc(x.due||'')}" onchange="wsStepSetDue('${key}',this.value)">${x.due?`<button onclick="wsStepSetDue('${key}','')">Same as the task</button>`:''}</div>`);};
+window.wsStepSetDue=function(key,iso){const x=stepObj(key);if(!x)return;if(iso)x.due=iso;else delete x.due;
+  stepSaved(iso?'Step due '+L().fmtD(new Date(iso+'T00:00:00')):'Step follows the task date');};
+function helpBlock(t,cid){if(!isClientTask(t,cid)||isPhased(t))return '';const l=linkOf(t,cid);
+  if(!wsStaff()&&!(typeof pvTools==='function'&&pvTools()&&typeof toolsOn!=='undefined'&&toolsOn))return l?`<div class="ws-lab">Help link</div><div class="ws-help"><a class="ws-hl" href="${esc(l)}" target="_blank" rel="noopener">Open the guide &#8599;</a></div>`:'';
+  return `<div class="ws-lab">Help link</div><div class="ws-help">${l?`<a class="ws-hl" href="${esc(l)}" target="_blank" rel="noopener">Open the guide &#8599;</a>`:''}<input type="url" value="${esc(l)}" placeholder="Paste the Intercom guide for this task" onchange="saveLink('${cid}',this.value.trim())" title="Shown on the task as Open the guide">${l?`<button onclick="saveLink('${cid}','')">Remove</button>`:''}</div>`;}
+window.wsDetFor=function(it){if(pvOpen.has(it.cid))X.add(it.t);return X.has(it.t)?det(it,false):'';};
+function det(it,inb){const t=it.t,cid=it.cid,o=L(),acc=`style="--wsa:${it.p.c}"`;
+  if(pvOpen.has(cid))return `<div class="ws-det full${inb?' inb':''}" data-cid="${cid}" ${acc}><div class="fl-open"><div class="wk-tags"><span class="ol-pchip"><span class="ol-pd" style="--pc:${it.p.c}"></span><span>${esc(it.p.l)} · editing</span></span><button class="wk-close" onclick="wsBack('${cid}')">Back to the summary</button></div>${cardWithPills(it.ph?qStaged(t,cid):qOpen(t,cid),t,cid,it)}</div></div>`;
+  const desc=t.desc||t.tip||'';
+  const dest=it.eff==='client'?`<span class="ws-dest" title="Client tasks live on this tracker"><i class="ti ti-user"></i>${esc(CLIENT_LABEL)} task, on this tracker</span>`:`<span class="ws-dest" title="Sabel tasks go to the Task Hub"><i class="ti ti-layout-kanban"></i>Sabel Task Hub</span>`;
+  let work='';
+  if(it.ph){const all=sdStages(t),td=o.today();
+    work=`<div class="ws-lab">Stages</div><div class="ws-steps">`+t.phases.map((s,i)=>{const st=all[i],dn=st.done,act=i===it.ai,items=s.sub||[],sd=sdDueDate(s),late=!dn&&sd&&sd<td;
+      return `<div class="ws-stage${dn?' sdone':''}${act?' act':''}"><div class="ws-sth"><span class="ol-stk">Stage ${i+1}/${t.phases.length}</span><b>${esc(s.l)}</b><span class="ws-dim">${esc(sdWho(t,st))}${sd?' · '+(late?'<span style="color:var(--status-blocked)">':'')+esc(o.fmtD(sd))+(late?'</span>':''):''}${act?' · now':dn?' · done':''}</span></div><div class="ws-steps">${items.map((x,j)=>stepBtn(x,`olTickStage(event,'${cid}',${i},${j})`,cid+':p:'+i+':'+j,{who:sdWho(t,st),d:sd,of:'stage'})).join('')}</div></div>`;}).join('')+`</div>`;}
+  else if(t.sub&&t.sub.length)work=`<div class="ws-lab">Steps · ${t.sub.filter(x=>x.s==='Complete').length} of ${t.sub.length}</div><div class="ws-steps">${t.sub.map((x,j)=>stepBtn(x,`olTickStep(event,'${cid}',${j})`,cid+':s:'+j,{who:it.who,d:wkDue(t),of:'task'})).join('')}</div>`;
+  return `<div class="ws-det${inb?' inb':''}" data-cid="${cid}" ${acc}><div class="ws-dl">${wsStaff()?`<div class="ws-dmeta"><span class="ol-id">${it.id}</span>${dest}<button class="ws-bbtn${t.bundle?' has':''}" onclick="wsBundleMenu(event,'${cid}')">${t.bundle?'Bundle: '+esc(t.bundle):'Add to a bundle'}</button></div>`:''}<div class="ws-dtitle">${esc(t.t)}</div>${desc?`<p class="ws-desc">${typeof gloss==='function'?gloss(esc(desc)):esc(desc)}</p>`:''}${typeof decLine==='function'?decLine(t,cid):''}${work}${helpBlock(t,cid)}<div class="ws-dact"><button onclick="toggleComplete(event,'${cid}')"><i class="ti ti-${it.done?'rotate':'check'}"></i>${it.done?'Reopen':'Mark done'}</button><button onclick="wsEdit('${cid}')"><i class="ti ti-pencil"></i>Edit task</button>${(typeof qFormBtn==='function'&&qFormBtn(t,'qlink'))||''}</div></div><div class="ws-dr">${t.notes?`<div class="ws-old">${esc(t.notes)}</div>`:''}${pvNotes(t,cid)}</div></div>`;}
+// Open and close in place: the row's panel is added or removed, nothing else is redrawn.
+// The clicked row is pinned: its top edge is measured before and after, and any shift is undone
+// (near the end of the page a closing panel shortens the page, so a spacer keeps the row where it was).
+let padH=0;
+function padSet(h){padH=Math.max(0,Math.round(h));const el=document.getElementById('ws-pad');if(el)el.style.height=padH+'px';}
+window.wsPadH=()=>padH;
+function pin(r,fn){if(!r){fn();return;}const se=document.scrollingElement,y=r.getBoundingClientRect().top;fn();
+  let dy=r.getBoundingClientRect().top-y;if(!dy)return;
+  se.scrollTop+=dy;dy=r.getBoundingClientRect().top-y;
+  if(dy>0){padSet(padH+dy+1);se.scrollTop+=dy;}}
+window.addEventListener('scroll',()=>{if(!padH)return;const el=document.getElementById('ws-pad');if(!el){padH=0;return;}
+  const vis=innerHeight-el.getBoundingClientRect().top;if(vis<padH)padSet(Math.max(0,vis));},{passive:true});
+window.wsRowClick=function(e,cid){if(e.target.closest('button,input,label,a,select,textarea'))return;wsTog(cid);};
+window.wsTog=function(cid,note){const r=rowEl(cid);pin(r,()=>wsTog0(cid,note,r));};
+function wsTog0(cid,note,r){const t=resolveTask(cid);if(!t)return;
+  if(X.has(t)&&!note){X.delete(t);pvOpen.delete(cid);if(typeof qEdit!=='undefined')qEdit.delete(cid);
+    if(r){r.classList.remove('x');const tw=r.querySelector('.ws-tw');if(tw){tw.textContent='▸';tw.setAttribute('aria-expanded','false');}
+      const d=r.nextElementSibling;if(d&&d.classList.contains('ws-det'))d.remove();}
+    return;}
+  if(!X.has(t)){X.add(t);
+    if(r){const it=itemsNow().find(i=>i.cid===cid);r.classList.add('x');const tw=r.querySelector('.ws-tw');if(tw){tw.textContent='▾';tw.setAttribute('aria-expanded','true');}
+      if(it)r.insertAdjacentHTML('afterend',det(it,r.classList.contains('inb')));}}
+  if(note)setTimeout(()=>{const ta=document.getElementById('note-in-'+cid);if(ta)ta.focus({preventScroll:true});},0);}
+window.wsEdit=function(cid){pvOpen.add(cid);if(typeof qEdit!=='undefined')qEdit.add(cid);renderMain();};
+window.wsBack=function(cid){const t=resolveTask(cid);if(t)X.add(t);pvOpen.delete(cid);if(typeof qEdit!=='undefined')qEdit.delete(cid);renderMain();};
+// ── Ticks and bundles ───────────────────────────────────────────────────────
+function selBar(){let el=document.getElementById('ws-selbar');
+  if(!el){el=document.createElement('div');el.id='ws-selbar';el.onclick=e=>e.stopPropagation();document.body.appendChild(el);}
+  const n=SEL.size,on=n>0&&cur==='flow'&&sheetOn();el.classList.toggle('on',on);if(!on)return;
+  const any=[...SEL].some(t=>t.bundle);
+  el.innerHTML=`<b>${n} ticked</b><button class="go" onclick="wsBundleMenu(event)">Bundle together</button>${any?'<button onclick="wsBundleSet(-2,null,true)">Remove from bundle</button>':''}<button class="q" onclick="wsClearSel()">Clear</button>`;}
+window.wsSelBar=selBar;
+window.wsPick=function(cid,on){const t=resolveTask(cid);if(!t)return;if(on)SEL.add(t);else SEL.delete(t);
+  const r=rowEl(cid);if(r)r.classList.toggle('sel',on);selBar();};
+window.wsPickBundle=function(i,on){const b=BN[i];itemsNow().filter(it=>it.t.bundle===b).forEach(it=>{if(on)SEL.add(it.t);else SEL.delete(it.t);});wsRenderBody();};
+window.wsClearSel=function(){SEL.clear();wsRenderBody();};
+window.wsBTog=function(i){const b=BN[i];if(BC.has(b))BC.delete(b);else BC.add(b);wsRenderBody();};
+window.wsBundleMenu=function(e,cid){const one=cid?resolveTask(cid):null,targets=one?[one]:[...SEL];if(!targets.length)return;
+  const items=itemsNow(),names=bundleNames(items);M={names,targets};
+  const cur=new Set(targets.map(t=>t.bundle).filter(Boolean));
+  pvPop(e,`<div class="ol-sec">${targets.length>1?'Bundle '+targets.length+' tasks into':'Add to a bundle'}</div>`
+    +names.map((n,i)=>`<button class="${cur.size===1&&cur.has(n)?'on':''}" onclick="wsBundleSet(${i})"><i style="background:var(--mut)"></i>${esc(n)}<span class="ol-r">${items.filter(it=>it.t.bundle===n).length}</span></button>`).join('')
+    +`${names.length?'<div class="ol-sep"></div>':''}<div class="pp-date"><label>New bundle</label><input id="ws-bnew" type="text" placeholder="Name it, then Enter" onkeydown="if(event.key==='Enter'){wsBundleSet(-1,this.value)}"></div>`
+    +(cur.size?`<div class="ol-sep"></div><button onclick="wsBundleSet(-2)">Remove from bundle</button>`:''));
+  setTimeout(()=>{const el=document.getElementById('ws-bnew');if(el&&!names.length)el.focus({preventScroll:true});},0);};
+window.wsBundleSet=function(i,name,fromSel){pvPopClose();const targets=fromSel?[...SEL]:M.targets;
+  const n=i===-2?'':(i===-1?String(name||'').trim().slice(0,60):M.names[i]);if(i!==-2&&!n)return;
+  targets.forEach(t=>{if(n)t.bundle=n;else delete t.bundle;});
+  SEL.clear();if(n)BC.delete(n);if(n&&!wsBundles){wsBundles=true;lsSet(LSB,'1');}
+  renderMain();scheduleAutoSave();showToast(n?targets.length+(targets.length===1?' task':' tasks')+' in "'+n+'"':'Removed from the bundle');};
+window.wsBundleRename=function(e,i){const b=BN[i];M={names:[b],targets:[]};
+  pvPop(e,`<div class="pp-date"><label>Rename the bundle</label><input id="ws-bnew" type="text" value="${esc(b)}" onkeydown="if(event.key==='Enter'){wsBundleRenameTo(this.value)}"></div>`);
+  setTimeout(()=>{const el=document.getElementById('ws-bnew');if(el){el.focus({preventScroll:true});el.select();}},0);};
+window.wsBundleRenameTo=function(v){pvPopClose();const old=M.names[0],n=String(v||'').trim().slice(0,60);if(!n||n===old)return;
+  P.forEach(p=>['client','sabel'].forEach(g=>(T[p.id][g]||[]).forEach(t=>{if(t.bundle===old)t.bundle=n;})));
+  if(BC.has(old)){BC.delete(old);BC.add(n);}renderMain();scheduleAutoSave();};
+window.wsBundleUngroup=function(i){const b=BN[i];if(!softConfirm('ws-unb-'+b,'Click Unbundle again to release these tasks. Nothing is deleted'))return;
+  P.forEach(p=>['client','sabel'].forEach(g=>(T[p.id][g]||[]).forEach(t=>{if(t.bundle===b)delete t.bundle;})));
+  BC.delete(b);renderMain();scheduleAutoSave();showToast('Bundle released');};
+// Add a task from the sheet (editing tools on): pick the pillar and side, then it opens in place.
+window.wsAddMenu=function(e){
+  pvPop(e,`<div class="ol-sec">Add a Sabel task to</div>`+P.map(p=>`<button onclick="wsAdd('${p.id}','sabel')"><i style="background:${p.c}"></i>${esc(p.l)}</button>`).join('')
+    +`<div class="ol-sep"></div><div class="ol-sec">Add a ${esc(CLIENT_LABEL)} task to</div>`+P.map(p=>`<button onclick="wsAdd('${p.id}','client')"><i style="background:${p.c}"></i>${esc(p.l)}</button>`).join(''));};
+window.wsAdd=function(pid,grp){pvPopClose();addTask(pid,grp);const a=T[pid][grp],t=a[a.length-1],cid=pid+'-'+(grp==='sabel'?'s':'c')+'-'+(a.length-1);
+  X.add(t);pvOpen.add(cid);if(typeof qEdit!=='undefined')qEdit.add(cid);renderMain();
+  setTimeout(()=>{const r=rowEl(cid);if(r)r.scrollIntoView({block:'center'});if(typeof pvEditTitle==='function')pvEditTitle(cid);},60);};
+// ── Scroll keeping ──────────────────────────────────────────────────────────
+function scrollers(){const out=[];let el=document.getElementById('main');while(el){out.push(el);el=el.parentElement;}
+  if(document.scrollingElement&&!out.includes(document.scrollingElement))out.push(document.scrollingElement);return out;}
+function keepScroll(fn){const s=scrollers().map(el=>[el,el.scrollTop]),wy=window.scrollY;const r=fn();
+  s.forEach(([el,y])=>{if(el.scrollTop!==y)el.scrollTop=y;});if(window.scrollY!==wy)window.scrollTo(window.scrollX,wy);return r;}
+window.wsKeepScroll=keepScroll;
+// ── Hook into the one-list page ─────────────────────────────────────────────
+const base=window.olPage;
+window.olPage=function(){return sheetOn()?wsPage():viewBar()+base()+`<div id="ws-pad" style="height:${padH}px"></div>`;};
+})();
+</script>
 </head>
 <body>
 <button id="sb-toggle" onclick="toggleSidebar()" title="Open the project menu"><i class="ti ti-menu-2" style="font-size:14px"></i>Menu</button>
@@ -5034,7 +5822,7 @@ function flowScroll(id){const el=document.getElementById(id);if(!el)return;
   const sc=el.closest('.mn'),ov=sc?getComputedStyle(sc).overflowY:'visible';
   if(sc&&(ov==='auto'||ov==='scroll'))sc.scrollTo({top:sc.scrollTop+el.getBoundingClientRect().top-sc.getBoundingClientRect().top-24,behavior:'smooth'});
   else window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-24,behavior:'smooth'});}
-function flowOpenAndScroll(pid){if(flowBy==='week'){flowBy='pillar';try{localStorage.setItem('flow-by-'+KEY,'pillar');}catch(e){}if(/^#flow/.test(location.hash))history.replaceState(null,'','#flow');}if(!flowOpen)flowOpen=new Set();flowOpen.add(pid);if(cur!=='flow'){flowPending=pid;setP('flow');return;}renderMain();setTimeout(()=>flowScroll('flow-'+pid),30);}
+function flowOpenAndScroll(pid){if(flowBy!=='pillar'){flowBy='pillar';try{localStorage.setItem('flow-by-'+KEY,'pillar');}catch(e){}if(/^#flow/.test(location.hash))history.replaceState(null,'','#flow');}if(!flowOpen)flowOpen=new Set();flowOpen.add(pid);if(cur!=='flow'){flowPending=pid;setP('flow');return;}renderMain();setTimeout(()=>flowScroll('flow-'+pid),30);}
 function flowAfterRender(){if(flowPending){const pid=flowPending;flowPending='';setTimeout(()=>flowScroll('flow-'+pid),60);}}
 // Editing tools on (12 Oct 2026): a blank task added from a flow block opens in place, ready to edit.
 let flowAddWrapped=false;
@@ -5044,7 +5832,7 @@ function flowWrapAdd(){if(flowAddWrapped||typeof addTask!=='function')return;flo
     renderMain();setTimeout(()=>{if(typeof pvEditTitle==='function')pvEditTitle(cid);},40);};}
 function flowView(){
   flowWrapAdd();
-  if(flowPending&&flowBy==='week')flowBy='pillar';
+  if(flowPending&&flowBy!=='pillar')flowBy='pillar';
   const now=currentWeek(),rows=P.map((p,i)=>flowPillar(p,i,now));
   if(!flowOpen){flowOpen=new Set();const first=rows.find(r=>r.state==='active')||rows.find(r=>r.state!=='done')||rows[0];if(first)flowOpen.add(first.p.id);}
   const allT=rows.reduce((a,r)=>a+r.total,0),allD=rows.reduce((a,r)=>a+r.done,0),needTotal=rows.reduce((a,r)=>a+r.need,0);
@@ -5095,14 +5883,14 @@ function flowView(){
   return `<div class="fl"><div class="fl-wrap">
     <div class="fl-hero"><div><div class="fl-eye"><i></i>Sabel × ${esc(CLIENT_NAME)} · ${ptype}</div>
         <h1 class="fl-h1">Your build,<br><span>start to finish.</span></h1>
-        <p class="fl-sub">${flowBy==='week'?"Everything due, most urgent first, whichever block it belongs to. What's on your side, what's on ours, and when. Click a task to work on it here.":"Every block of the project in one flow. Open any block to see the checklist — what's on your side, what's on ours. Click a task to work on it here."}</p></div>
+        <p class="fl-sub">${flowBy==='list'?"Every task on one list, yours and Sabel's, with whose turn it is on each row. Group it by due date, pillar, owner or court. Click a task to open it in place.":flowBy==='week'?"Everything due, most urgent first, whichever block it belongs to. What's on your side, what's on ours, and when. Click a task to work on it here.":"Every block of the project in one flow. Open any block to see the checklist — what's on your side, what's on ours. Click a task to work on it here."}</p></div>
       <div class="fl-prog"><div class="r"><span>Overall progress</span><b>${pct}%</b></div><div class="t"><i style="width:${pct}%"></i></div><div class="fl-pills">${pills.join('')}</div></div></div>
     <div class="fl-card"><div class="fl-cardh"><span class="fl-lab">Checkpoints · kick-off → handover</span><span class="fl-hint">Click a checkpoint to open that block</span></div>
       <div class="fl-chain"><div class="fl-track"></div><div class="fl-fill" style="width:${chainW}"></div><div class="fl-nodes${seq.length>14?' dense':''}">${nodes}</div></div></div>
-    <div class="fl-bh"><div class="wk-left">${wkToggle()}<span class="fl-lab">${flowBy==='week'?wkCount(rows,now):`${rows.length} blocks${nProg?' · '+nProg+' sessions':''} · in order`}</span></div>${(typeof toolsOn!=='undefined'&&toolsOn&&typeof sessNew==='function')?`<span class="fl-add"><button class="fl-hide" onclick="sessNew()" title="Add a light session: a training, check-in or ad hoc call">+ Add a session</button><button class="fl-hide" onclick="progNewForm()" title="Add a progression session between two blocks or at the end of a phase">+ Add a progression session</button></span>`:''}
+    <div class="fl-bh"><div class="wk-left">${wkToggle()}<button class="fl-hide fl-all" id="fl-all" onclick="flowAllTog()">Collapse all</button><span class="fl-lab">${flowBy==='list'?'Every task, one line each':flowBy==='week'?wkCount(rows,now):`${rows.length} blocks${nProg?' · '+nProg+' sessions':''} · in order`}</span></div>${(typeof toolsOn!=='undefined'&&toolsOn&&typeof sessNew==='function')?`<span class="fl-add"><button class="fl-hide" onclick="sessNew()" title="Add a light session: a training, check-in or ad hoc call">+ Add a session</button><button class="fl-hide" onclick="progNewForm()" title="Add a progression session between two blocks or at the end of a phase">+ Add a progression session</button></span>`:''}
       <div class="fl-legend"><button class="fl-hide${hideDone?' on':''}" onclick="toggleHideDone()"><span class="sw"></span>Hide completed</button>
         <span><i style="background:var(--k4ADE80,#4ADE80)"></i>Done</span><span><i style="background:var(--k60A5FA,#60A5FA)"></i>In progress</span><span><i style="border:1.5px dashed var(--kFF4D45,#FF4D45)"></i>Waiting on ${esc(CLIENT_NAME)}</span><span><i style="border:1.5px solid var(--k475569,#475569)"></i>Upcoming</span></div></div>
-    ${flowBy==='week'?wkBlocks(rows,now):`<div class="fl-blocks"><div class="fl-spine"></div>${blocks}</div>`}
+    ${flowBy==='list'?olPage():flowBy==='week'?wkBlocks(rows,now):`<div class="fl-blocks"><div class="fl-spine"></div>${blocks}</div>`}
   </div></div>`;}
 (function(){const orig=renderMain;renderMain=function(){
   if(cur==='flow'){const m=document.getElementById('main');if(m)m.innerHTML='<div class="mnw">'+flowView()+'</div>';if(typeof syncFormHost==='function')syncFormHost();flowAfterRender();return;}
@@ -5214,12 +6002,12 @@ function qStaged(t,cid){
 
 
 // ── Project tracker, By due date (5 Nov 2026) ──
-let flowBy=(()=>{try{return localStorage.getItem('flow-by-'+KEY)==='week'?'week':'pillar';}catch(e){return 'pillar';}})();
+let flowBy=(()=>{try{const v=localStorage.getItem('flow-by-'+KEY);return v==='week'||v==='list'?v:'pillar';}catch(e){return 'pillar';}})();
 let wkOpen=null,wkPil='';
 const WK_DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function flowSetBy(v){flowBy=v;try{localStorage.setItem('flow-by-'+KEY,v);}catch(e){}
-  if(/^#flow/.test(location.hash))history.replaceState(null,'',v==='week'?'#flow/week':'#flow');renderMain();}
-function wkToggle(){return `<div class="wk-tog" role="group" aria-label="Group tasks"><button class="${flowBy==='week'?'':'on'}" onclick="flowSetBy('pillar')" aria-pressed="${flowBy!=='week'}">By pillar</button><button class="${flowBy==='week'?'on':''}" onclick="flowSetBy('week')" aria-pressed="${flowBy==='week'}">By due date</button></div>`;}
+  if(/^#flow/.test(location.hash))history.replaceState(null,'',v==='week'?'#flow/week':v==='list'?'#flow/list':'#flow');renderMain();}
+function wkToggle(){return `<div class="wk-tog" role="group" aria-label="Group tasks"><button class="${flowBy==='pillar'?'on':''}" onclick="flowSetBy('pillar')" aria-pressed="${flowBy==='pillar'}">By pillar</button><button class="${flowBy==='week'?'on':''}" onclick="flowSetBy('week')" aria-pressed="${flowBy==='week'}">By due date</button><button class="${flowBy==='list'?'on':''}" onclick="flowSetBy('list')" aria-pressed="${flowBy==='list'}" title="Every task on one line: group, filter and edit in place">List</button></div>`;}
 function wkFmt(d){return WK_DAY[d.getDay()]+' '+hnFmt(d);}
 function wkToday(){const n=new Date();n.setHours(0,0,0,0);return n;}
 /* The date a task is due: staged tasks follow their active stage, go-live day tasks the go-live date. */
@@ -7658,7 +8446,7 @@ window.addEventListener('hashchange',()=>{applyHash();render();});
 function applyHash(){
   const raw=location.hash||'';
   if(raw==='#home'){cur='home';return;}
-  const flm=/^#flow(?:\/([\w-]+))?$/.exec(raw);if(flm){cur='flow';if(flm[1]==='week')flowBy='week';if(flm[1]&&P.some(p=>p.id===flm[1])){if(!flowOpen)flowOpen=new Set();flowOpen.add(flm[1]);flowPending=flm[1];}return;}
+  const flm=/^#flow(?:\/([\w-]+))?$/.exec(raw);if(flm){cur='flow';if(flm[1]==='week'||flm[1]==='list')flowBy=flm[1];if(flm[1]&&P.some(p=>p.id===flm[1])){if(!flowOpen)flowOpen=new Set();flowOpen.add(flm[1]);flowPending=flm[1];}return;}
   if(raw==='#tracker'){cur='tracker';return;}
   if(raw==='#summary'){cur='overview';return;}  // the old Project overview link
   const fm=/^#form\/([\w-]+)$/.exec(raw);
@@ -7831,6 +8619,79 @@ function phase2Task(e,cid){
   showToast('Moved to Phase 2');
   render(); scheduleAutoSave();
 }
+</script>
+<script id="work-sheet">
+// Work sheet, end of body: keep the scroll position across the engine's redraws while the sheet is
+// showing, keep the tick bar in step, then one repaint (the first render ran before this script).
+(function(){
+if(window.__workSheet)return;window.__workSheet=true;
+const rm=renderMain;
+renderMain=function(){
+  if(cur==='flow'&&(document.getElementById('ws')||document.getElementById('ol'))){const a=arguments,self=this;const r=wsKeepScroll(()=>rm.apply(self,a));wsSelBar();return r;}
+  const r=rm.apply(this,arguments);wsSelBar();return r;};
+if(cur==='flow'){try{renderMain();}catch(e){}}
+})();
+</script>
+<script id="rms-list-focus">
+// An edit from the list (15 Dec 2026, Nikki): the row moves to its new group straight away, stays at
+// the same place on screen, flashes, and the toast names the group. Set when a row's menu opens or a
+// step is ticked; used by the next redraw, then cleared.
+(function(){
+function rowOf(cid){return document.querySelector('.ol-row.top[data-cid="'+cid+'"],.ws-row[data-cid="'+cid+'"]');}
+function cidOf(t){let out='';P.forEach(p=>['client','sabel'].forEach(g=>(T[p.id]&&T[p.id][g]||[]).forEach((x,i)=>{if(!out&&x===t)out=p.id+'-'+(g==='sabel'?'s':'c')+'-'+i;})));return out;}
+function groupKey(t){const L=window.__ol;if(!L)return '';const now=currentWeek(),it=L.olItems(now).find(i=>i.t===t);if(!it)return '';
+  const g=window.olGroup;return g+':'+(g==='due'?L.olBox(it,now):g==='pillar'?it.p.id:g==='owner'?it.who:it.court);}
+window.olMark=function(cid){const t=resolveTask(cid),r=rowOf(cid);if(!t)return;
+  window.__olFocus={t,top:r?r.getBoundingClientRect().top:null,key:groupKey(t),at:Date.now()};};
+window.olApplyFocus=function(){const f=window.__olFocus;if(!f)return;
+  if(Date.now()-f.at>20000){window.__olFocus=null;return;}
+  if(cur!=='flow'||flowBy!=='list')return;
+  const cid=cidOf(f.t);if(!cid){window.__olFocus=null;return;}
+  const key=groupKey(f.t),moved=key!==f.key;
+  let r=rowOf(cid);
+  if(!r&&key&&window.__olState&&!document.getElementById('ws')){__olState.closed[key]=false;olRenderList();r=rowOf(cid);}
+  if(!r)return;
+  const y=r.getBoundingClientRect().top;
+  if(f.top!==null&&Math.abs(y-f.top)<1&&!moved){window.__olFocus=null;return;}  // nothing moved
+  window.__olFocus=null;
+  if(f.top!==null)document.scrollingElement.scrollTop+=y-f.top;else r.scrollIntoView({block:'center'});
+  window.olKeep.add(f.t);
+  r.classList.remove('ol-flash');void r.offsetWidth;r.classList.add('ol-flash');setTimeout(()=>r.classList.remove('ol-flash'),2400);
+  if(moved&&!document.getElementById('ws')){const sec=r.closest('section.ol-grp'),gt=sec&&sec.querySelector('.ol-gt');
+    const name=gt?[...gt.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim():'';
+    // After the engine's own toast (e.g. "Due 25 Dec"), so both read as one line.
+    if(name)setTimeout(()=>{const el=document.getElementById('toast');if(el&&el.classList.contains('toast-error'))return;
+      const prev=el&&el.classList.contains('show')?el.textContent.trim():'';
+      showToast(prev&&!/moved to/i.test(prev)?prev+' · moved to '+name:'Moved to '+name);},0);}};
+// Popovers the list opens get the list's date styling; every other popover keeps the tracker's.
+const op=pvPop;pvPop=function(){const el=document.getElementById('hn-pop');if(el)el.classList.remove('olp');return op.apply(this,arguments);};
+window.olPopTag=function(){const el=document.getElementById('hn-pop');if(el)el.classList.add('olp');};
+// Collapse all / Expand all (Nikki, 15 Dec): one button beside the view switch, in every view.
+// By pillar: the pillar blocks. By due date: the date blocks. List: every group and every open
+// row of steps. Work sheet: every open task and every bundle (Expand all unfolds the bundles).
+const OPEN_SEL='.fl-blocks .fl-blk.open,#ol-list section.ol-grp:not(.closed),#ol-list .ol-tg[aria-expanded="true"],.ws-det,.ws-bh:not(.closed)';
+const ANY_SEL='.fl-blocks .fl-blk,#ol-list section.ol-grp,.ws-det,.ws-bh';
+window.flowAllLabel=function(){const b=document.getElementById('fl-all');if(!b)return;
+  const any=!!document.querySelector(ANY_SEL),open=!!document.querySelector(OPEN_SEL);
+  b.style.display=any?'':'none';b.textContent=open?'Collapse all':'Expand all';
+  b.title=open?'Fold everything on this view':'Unfold every group on this view';};
+function bundles(){const s=new Set();P.forEach(p=>['client','sabel'].forEach(g=>(T[p.id]&&T[p.id][g]||[]).forEach(t=>{if(t.bundle)s.add(t.bundle);})));return s;}
+window.flowAllTog=function(){const fold=!!document.querySelector(OPEN_SEL);
+  if(flowBy==='pillar'){if(!flowOpen)flowOpen=new Set();if(fold)flowOpen.clear();else P.forEach(p=>flowOpen.add(p.id));renderMain();}
+  else if(flowBy==='week'){if(!wkOpen)wkOpen=new Set();if(fold)wkOpen.clear();else WK_BOX.forEach(k=>wkOpen.add(k));renderMain();}
+  else if(document.getElementById('ws')){const W=window.__wsState;
+    if(fold){[...W.X].forEach(t=>{const c=cidOfT(t);if(c){pvOpen.delete(c);if(typeof qEdit!=='undefined')qEdit.delete(c);}});W.X.clear();bundles().forEach(b=>W.BC.add(b));}
+    else W.BC.clear();
+    renderMain();}
+  else{document.querySelectorAll('#ol-list section.ol-grp[data-key]').forEach(x=>{__olState.closed[x.dataset.key]=fold;});
+    if(fold){const now=currentWeek();window.__ol.olItems(now).forEach(it=>__olState.x.delete(it.t));}
+    olRenderList();}
+  flowAllLabel();};
+function cidOfT(t){let out='';P.forEach(p=>['client','sabel'].forEach(g=>(T[p.id]&&T[p.id][g]||[]).forEach((x,i)=>{if(!out&&x===t)out=p.id+'-'+(g==='sabel'?'s':'c')+'-'+i;})));return out;}
+['olRenderList','wsRenderBody','wsTog'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);try{flowAllLabel();}catch(e){}return r;};});
+const rm=renderMain;renderMain=function(){const r=rm.apply(this,arguments);try{flowAllLabel();olApplyFocus();}catch(e){}return r;};
+if(cur==='flow'&&flowBy==='list'){try{render();}catch(e){}}else{try{flowAllLabel();}catch(e){}}
+})();
 </script>
 </body>
 </html>
