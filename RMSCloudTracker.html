@@ -6005,7 +6005,7 @@ function qStaged(t,cid){
 
 
 // ── Project tracker, By due date (5 Nov 2026) ──
-let flowBy=(()=>{try{const v=localStorage.getItem('flow-by-'+KEY);return v==='week'||v==='list'?v:'pillar';}catch(e){return 'pillar';}})();
+let flowBy=(()=>{try{const v=localStorage.getItem('flow-by-'+KEY);return v==='week'||(v==='list'&&toolsOn)?v:'pillar';}catch(e){return 'pillar';}})();  // List is remembered for staff only (Nikki, 15 Dec): clients always land on By pillar
 let wkOpen=null,wkPil='';
 const WK_DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function flowSetBy(v){flowBy=v;try{localStorage.setItem('flow-by-'+KEY,v);}catch(e){}
