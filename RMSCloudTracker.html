@@ -2182,7 +2182,10 @@ body.on-home #main .mnw{max-width:1344px!important;margin:0 auto!important}
 .ol-grp.pc .ol-gh{background:var(--olpt);box-shadow:inset 3px 0 0 var(--olpc);border-bottom-color:var(--olpb)}
 .ol-grp.pc .ol-gh:hover{background:color-mix(in srgb,var(--olpt) 100%,var(--panel2) 40%)}
 .ol-grp.pc .ol-cnt{color:var(--olpc)}
-.fl-bh .fl-all{padding:5px 12px;margin-left:8px;white-space:nowrap}
+.fl-bh .fl-all{display:inline-flex;gap:6px;margin-left:8px}
+.fl-bh .fl-all button{padding:5px 12px;white-space:nowrap;gap:6px}
+.fl-bh .fl-all button i{font-size:14px}
+.fl-bh .fl-all button:disabled{opacity:.45;cursor:default}
 .ol-flash{animation:olflash 2.4s ease}
 @keyframes olflash{0%{box-shadow:inset 0 0 0 2px rgba(251,146,60,.95);background:rgba(251,146,60,.14)}60%{box-shadow:inset 0 0 0 2px rgba(251,146,60,.45)}100%{box-shadow:inset 0 0 0 0 rgba(251,146,60,0)}}
 </style>
@@ -5887,7 +5890,7 @@ function flowView(){
       <div class="fl-prog"><div class="r"><span>Overall progress</span><b>${pct}%</b></div><div class="t"><i style="width:${pct}%"></i></div><div class="fl-pills">${pills.join('')}</div></div></div>
     <div class="fl-card"><div class="fl-cardh"><span class="fl-lab">Checkpoints · kick-off → handover</span><span class="fl-hint">Click a checkpoint to open that block</span></div>
       <div class="fl-chain"><div class="fl-track"></div><div class="fl-fill" style="width:${chainW}"></div><div class="fl-nodes${seq.length>14?' dense':''}">${nodes}</div></div></div>
-    <div class="fl-bh"><div class="wk-left">${wkToggle()}<button class="fl-hide fl-all" id="fl-all" onclick="flowAllTog()">Collapse all</button><span class="fl-lab">${flowBy==='list'?'Every task, one line each':flowBy==='week'?wkCount(rows,now):`${rows.length} blocks${nProg?' · '+nProg+' sessions':''} · in order`}</span></div>${(typeof toolsOn!=='undefined'&&toolsOn&&typeof sessNew==='function')?`<span class="fl-add"><button class="fl-hide" onclick="sessNew()" title="Add a light session: a training, check-in or ad hoc call">+ Add a session</button><button class="fl-hide" onclick="progNewForm()" title="Add a progression session between two blocks or at the end of a phase">+ Add a progression session</button></span>`:''}
+    <div class="fl-bh"><div class="wk-left">${wkToggle()}<span class="fl-all"><button class="fl-hide" id="fl-col" onclick="flowAllTog(true)"><i class="ti ti-fold"></i>Collapse all</button><button class="fl-hide" id="fl-exp" onclick="flowAllTog(false)"><i class="ti ti-fold-down"></i>Expand all</button></span><span class="fl-lab">${flowBy==='list'?'Every task, one line each':flowBy==='week'?wkCount(rows,now):`${rows.length} blocks${nProg?' · '+nProg+' sessions':''} · in order`}</span></div>${(typeof toolsOn!=='undefined'&&toolsOn&&typeof sessNew==='function')?`<span class="fl-add"><button class="fl-hide" onclick="sessNew()" title="Add a light session: a training, check-in or ad hoc call">+ Add a session</button><button class="fl-hide" onclick="progNewForm()" title="Add a progression session between two blocks or at the end of a phase">+ Add a progression session</button></span>`:''}
       <div class="fl-legend"><button class="fl-hide${hideDone?' on':''}" onclick="toggleHideDone()"><span class="sw"></span>Hide completed</button>
         <span><i style="background:var(--k4ADE80,#4ADE80)"></i>Done</span><span><i style="background:var(--k60A5FA,#60A5FA)"></i>In progress</span><span><i style="border:1.5px dashed var(--kFF4D45,#FF4D45)"></i>Waiting on ${esc(CLIENT_NAME)}</span><span><i style="border:1.5px solid var(--k475569,#475569)"></i>Upcoming</span></div></div>
     ${flowBy==='list'?olPage():flowBy==='week'?wkBlocks(rows,now):`<div class="fl-blocks"><div class="fl-spine"></div>${blocks}</div>`}
@@ -8666,17 +8669,18 @@ window.olApplyFocus=function(){const f=window.__olFocus;if(!f)return;
 // Popovers the list opens get the list's date styling; every other popover keeps the tracker's.
 const op=pvPop;pvPop=function(){const el=document.getElementById('hn-pop');if(el)el.classList.remove('olp');return op.apply(this,arguments);};
 window.olPopTag=function(){const el=document.getElementById('hn-pop');if(el)el.classList.add('olp');};
-// Collapse all / Expand all (Nikki, 15 Dec): one button beside the view switch, in every view.
-// By pillar: the pillar blocks. By due date: the date blocks. List: every group and every open
-// row of steps. Work sheet: every open task and every bundle (Expand all unfolds the bundles).
+// Collapse all and Expand all (Nikki, 15 Dec): two buttons beside the view switch, in every view.
+// By pillar: the pillar blocks. By due date: the date blocks. List: every group (Collapse all also
+// closes open rows of steps). Work sheet: Collapse all closes open tasks and folds bundles; Expand
+// all unfolds the bundles. A button with nothing to do is greyed, with a tooltip saying why.
 const OPEN_SEL='.fl-blocks .fl-blk.open,#ol-list section.ol-grp:not(.closed),#ol-list .ol-tg[aria-expanded="true"],.ws-det,.ws-bh:not(.closed)';
-const ANY_SEL='.fl-blocks .fl-blk,#ol-list section.ol-grp,.ws-det,.ws-bh';
-window.flowAllLabel=function(){const b=document.getElementById('fl-all');if(!b)return;
-  const any=!!document.querySelector(ANY_SEL),open=!!document.querySelector(OPEN_SEL);
-  b.style.display=any?'':'none';b.textContent=open?'Collapse all':'Expand all';
-  b.title=open?'Fold everything on this view':'Unfold every group on this view';};
+const SHUT_SEL='.fl-blocks .fl-blk:not(.open),#ol-list section.ol-grp.closed,.ws-bh.closed';
+window.flowAllLabel=function(){const c=document.getElementById('fl-col'),x=document.getElementById('fl-exp');if(!c||!x)return;
+  const open=!!document.querySelector(OPEN_SEL),shut=!!document.querySelector(SHUT_SEL),sheet=!!document.getElementById('ws');
+  c.disabled=!open;c.title=open?'Fold everything on this view':'Everything is already folded';
+  x.disabled=!shut;x.title=shut?(sheet?'Unfold every bundle':'Unfold every group on this view'):(sheet&&!document.querySelector('.ws-bh')?'No bundles to unfold on the work sheet':'Everything is already open');};
 function bundles(){const s=new Set();P.forEach(p=>['client','sabel'].forEach(g=>(T[p.id]&&T[p.id][g]||[]).forEach(t=>{if(t.bundle)s.add(t.bundle);})));return s;}
-window.flowAllTog=function(){const fold=!!document.querySelector(OPEN_SEL);
+window.flowAllTog=function(fold){fold=!!fold;
   if(flowBy==='pillar'){if(!flowOpen)flowOpen=new Set();if(fold)flowOpen.clear();else P.forEach(p=>flowOpen.add(p.id));renderMain();}
   else if(flowBy==='week'){if(!wkOpen)wkOpen=new Set();if(fold)wkOpen.clear();else WK_BOX.forEach(k=>wkOpen.add(k));renderMain();}
   else if(document.getElementById('ws')){const W=window.__wsState;
