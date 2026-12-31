@@ -3126,17 +3126,19 @@ function leadHTML(mine){
   const ms=d=>d?d.getTime():9e15;
   g.slip.sort((a,b)=>ms(a.slipFrom)-ms(b.slipFrom));g.today.sort(byDue);g.next.sort(byDue);g.nikki.sort(byDue);g.wait.sort(byDue);
   g.unsched.sort((a,b)=>(ms(a.slipFrom)-ms(b.slipFrom))||(ms(a.trkEnd)-ms(b.trkEnd))||String(a.id).localeCompare(String(b.id)));
+  const wkEnd=addD(today(),7),wk=g.today.length+g.slip.length+g.next.filter(t=>t.end&&t.end<wkEnd).length;
   const own=g.today.length+g.slip.length+g.next.length,all=mine.filter(t=>!isDone(t)).length;
   const tile=(k,n,sub,cls)=>'<button type="button" class="mct'+(n?(cls?' '+cls:''):' zero')+'" data-act="lp" data-p="'+k+'"><b>'+n+'</b><span>'+LEAD_G[k]+'</span><small>'+sub+'</small></button>';
   let h='<div class="mc"><p class="mcsub">'+own+' of '+all+' open task'+(all===1?'':'s')+' ha'+(own===1?'s':'ve')+' a day and '+(own===1?'is':'are')+' '+esc(S.who)+'’s to do. The rest are not scheduled yet.</p><div class="mcg">'+
     tile('today',g.today.length,'Planned for today.','amb')+
     tile('slip',g.slip.length,'Planned for an earlier day and not done. Still yours. '+COORD+' can see these.','hot')+
     tile('next',g.next.length,'Has a day after today.','')+
+    '<button type="button" class="mct'+(wk?'':' zero')+'" data-act="mode" data-m="week"><b>'+wk+'</b><span>Week ahead</span><small>Your next 7 days laid out day by day. Drag a task to move its day.</small></button>'+
     tile('nikki',g.nikki.length,'Parked with '+COORD+', or answered and handed back.','amb')+
     tile('wait',g.wait.length,'Held until the client has done their part.','')+
     tile('unsched',g.unsched.length,'With '+COORD+' for triage. Nothing to do on these yet.','')+
     '</div><div class="mcn">Still to come, once Hermes reports to the Task Hub: which tasks need you in person, and what Hermes is doing with each task.</div>'+
-    '<div class="mco"><button type="button" class="lk" data-act="lp" data-p="done">Done today ('+g.done.length+')</button><span>Other views:</span><button type="button" class="lk" data-act="mode" data-m="week">Week planner</button><button type="button" class="lk" data-act="mode" data-m="list">Full list</button></div></div>';
+    '<div class="mco"><button type="button" class="lk" data-act="lp" data-p="done">Done today ('+g.done.length+')</button><span>Other views:</span><button type="button" class="lk" data-act="mode" data-m="list">Full list</button></div></div>';
   const k=S.lp;if(!k||!g[k])return h;
   const SUB={today:'Planned for today.',slip:'Planned for an earlier day and not done. Each stays here until it is done or given a new day.',next:'Has a day after today, soonest first.',
     nikki:'Parked with '+COORD+', or answered and handed back to you.',wait:'Held until the client has done their part.',
