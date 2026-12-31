@@ -330,6 +330,26 @@ html.light .av{background:rgba(16,24,40,.08);color:var(--body)}
 .mch h3{font-family:Archivo,sans-serif;font-weight:800;font-size:19px;color:var(--text);margin:0}
 .mch small{flex:1;font-size:13px;color:var(--mute)}
 .mcb{overflow:auto}
+.mcn{font-size:13px;color:var(--mute);border:1px dashed var(--line2);border-radius:12px;padding:12px 16px}
+.mcsub{font-size:14px;color:var(--soft);margin:-6px 0 0}
+.lcd{padding:14px 20px;border-top:1px solid var(--line)}
+.lcd.late{box-shadow:inset 3px 0 0 var(--red2)}
+.lch{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.lch .t{flex:1 1 360px;min-width:0}
+.lch .t b{display:block;font-size:15px;font-weight:600;color:var(--text)}
+.lcm{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:12.5px;color:var(--mute)}
+.lca{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lca label{font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.lca input[type=date]{font:inherit;font-size:13px;color:var(--text);background:var(--raise);border:1px solid var(--line2);border-radius:8px;padding:5px 8px}
+.lcs{margin:10px 0 0;display:flex;flex-direction:column;gap:2px}
+.lcs .step{font-size:14px}
+.plg{margin-top:8px;font-size:12.5px;color:var(--mute);display:flex;flex-direction:column;gap:2px}
+.plg b{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.plg em{font-style:normal;color:var(--redsoft)}
+.bli .t .plg b{font-size:11.5px;font-weight:700;color:var(--faint)}
+.bli .t .plg span{font-size:12.5px}
+.lcd .det{margin-top:12px;padding-left:20px;border-radius:10px}
+.mcb .held{margin:18px 22px}
 .toast{z-index:70}
 .blank{border:1px dashed var(--line2);border-radius:14px;padding:40px;text-align:center;color:var(--soft)}
 .blank b{display:block;font-family:Archivo,sans-serif;font-weight:700;font-size:20px;color:var(--text);margin-bottom:4px}
@@ -761,12 +781,13 @@ const PK='sabel-taskhub-v1';
 const S={who:'Everyone',mode:'home',open:null,draft:'',tag:false,audit:false,deskOpen:{},deskDraft:{},full:{},flt:'',editNote:null,delNote:'',rem:{title:'',note:'',due:'',to:[]},clEdit:'',clDraft:'',needQ:false,timeDraft:'',tab:'home',period:'week',group:'person',csel:{},cOpen:false,more:{},lgroup:'client',hideLater:false,laterOpen:false};   // csel: person -> [client keys] they have filtered to   // flt: ''|'late'|'today'|'coord'; client: ''|trackerKey|'none'
 try{const p=JSON.parse(localStorage.getItem(PK)||'{}');['who','mode','open','audit','tab','period','group','csel','lgroup','hideLater','laterOpen'].forEach(k=>{if(p[k]!==undefined)S[k]=p[k];});
   if(!p.hv){S.mode='home';S.tab='home';}   /* first visit since Home existed: land on it once */
+  if(!p.lv)S.mode='tiles';                 /* first visit since the tiles replaced Home, List and Board (31 Dec 2026) */
 }catch(e){}
-if(['home','week','list','board'].indexOf(S.mode)<0)S.mode='home';
+if(['tiles','week','list'].indexOf(S.mode)<0)S.mode='tiles';
 if(['client','date'].indexOf(S.lgroup)<0)S.lgroup='client';
 if(['mc','done','clients','summary'].indexOf(S.tab)<0)S.tab='mc';
 if(!S.csel||typeof S.csel!=='object')S.csel={};
-function save(){try{localStorage.setItem(PK,JSON.stringify({hv:1,who:S.who,mode:S.mode,open:S.open,audit:S.audit,tab:S.tab,period:S.period,group:S.group,csel:S.csel,lgroup:S.lgroup,hideLater:S.hideLater,laterOpen:S.laterOpen}));}catch(e){}}
+function save(){try{localStorage.setItem(PK,JSON.stringify({hv:1,lv:1,who:S.who,mode:S.mode,open:S.open,audit:S.audit,tab:S.tab,period:S.period,group:S.group,csel:S.csel,lgroup:S.lgroup,hideLater:S.hideLater,laterOpen:S.laterOpen}));}catch(e){}}
 const WHO=TEAM.concat([COORD]);   /* "Everyone" dropped 31 Dec 2026; the coordinator's button reads Admin */
 const hashWho=()=>{const h=decodeURIComponent((location.hash||'').slice(1).split('?')[0]).toLowerCase();return WHO.find(n=>n.toLowerCase()===h)||null;};
 /* A chase sent from Open Loops: #nikki?chase=<JSON {t,to,c,u,s,k,n}>. It fills the
@@ -854,6 +875,9 @@ function mergeOv(a,b){
     /* Working day set in My week: newest move wins, whichever copy has the newer status. */
     const pl=[x.plan,y.plan].filter(Boolean).sort((p,q)=>(q.at||0)-(p.at||0))[0];
     if(pl)m.plan=pl;else delete m.plan;
+    /* Day history: every change of working day, by id. Entries are never edited, so a union is enough. */
+    const pg={};(x.plog||[]).concat(y.plog||[]).forEach(n=>{if(n&&n.id&&!pg[n.id])pg[n.id]=n;});
+    if(Object.keys(pg).length)m.plog=Object.keys(pg).map(k=>pg[k]).sort((p,q)=>p.at-q.at).slice(-30);else delete m.plog;
     /* Triage call (coordinator): newest wins; st:'' is a cleared call, kept so a merge cannot bring the old one back. */
     const tr=[x.tri,y.tri].filter(Boolean).sort((p,q)=>(q.at||0)-(p.at||0))[0];
     if(tr)m.tri=tr;else delete m.tri;
@@ -1612,16 +1636,27 @@ function setCap(v){
 
 /* Move a task to a working day (a Date), back to its tracker date (null), or off the week
    and back to the Clients list ('list', Nikki 1 Dec 2026: for a task put on a day by mistake). */
+/* Day history (31 Dec 2026): each change of a task's working day is kept on the task as
+   plog=[{id,from,to,trk,slip,by,at}], so the coordinator can see who moved what, and when.
+   from/to: an ISO day, 'list' (the queue) or '' (the tracker date). slip: the day it left had passed. */
+function logPlan(id,t,to){
+  const o=ov(id),from=(o.plan&&o.plan.day)||'';
+  if(from===to)return;
+  const was=from&&from!=='list'?dOf(from):(!from&&t&&t.trkEnd?t.trkEnd:null);
+  o.plog=(o.plog||[]).concat([{id:nid(),from:from,to:to,trk:t&&t.trkEnd?isoOf(t.trkEnd):'',slip:!!(was&&was<today()),by:author(),at:Date.now()}]).slice(-30);
+}
 function planTo(id,day){
   const t=findTask(id);if(!t)return;
   if(day==='list'){
     if(t.unplanned)return;
+    logPlan(id,t,'list');
     ov(id).plan={day:'list',by:author(),at:Date.now()};
-    commit();toast('Back on the Clients list, no day set');return;
+    commit();toast('Back in the queue, no day set');return;
   }
   const tr=t.trkEnd?isoOf(t.trkEnd):'';
   let iso=day?isoOf(day):'';
-  if(iso===tr)iso='';   // back on the tracker date: nothing to remember
+  /* A day chosen here is kept even when it equals the tracker date: only a chosen day makes the task the lead's (31 Dec 2026). */
+  logPlan(id,t,iso);
   const o=ov(id);o.plan={day:iso,by:author(),at:Date.now()};
   commit();
   toast(iso?'Moved to '+DOW[day.getDay()]+' '+fD(day):'Back on the tracker date'+(t.trkEnd?' ('+fD(t.trkEnd)+')':''));
@@ -1859,10 +1894,10 @@ function planMany(ids,v,name){
   const now=Date.now();let n=0,day=null;
   ids.forEach(id=>{
     const t=findTask(id);if(!t||isDone(t))return;
-    if(v==='list'){if(!t.unplanned){ov(id).plan={day:'list',by:author(),at:now};n++;}return;}
+    if(v==='list'){if(!t.unplanned){logPlan(id,t,'list');ov(id).plan={day:'list',by:author(),at:now};n++;}return;}
     const d=v==='later'?laterDay(t):dOf(v);if(!d)return;
-    const tr=t.trkEnd?isoOf(t.trkEnd):'';let iso=isoOf(d);if(iso===tr)iso='';
-    ov(id).plan={day:iso,by:author(),at:now};n++;day=d;
+    const tr=t.trkEnd?isoOf(t.trkEnd):'';let iso=isoOf(d);
+    logPlan(id,t,iso);ov(id).plan={day:iso,by:author(),at:now};n++;day=d;
   });
   if(!n)return;
   commit();
@@ -2575,11 +2610,12 @@ const draftTA=()=>'<textarea data-ta="draft"'+(S.needQ?' class="need"':'')+' pla
 /* ── header + title ─────────────────────────────────────────────────────── */
 function headerHTML(){
   const a=allTasks().filter(t=>isTeam(t.owner));
-  const n={};TEAM.forEach(p=>{n[p]=a.filter(t=>t.owner===p&&!isDone(t)).length;});
+  /* A lead's count is what is theirs to do: tasks with a day (today, slipped or coming up). */
+  const n={};TEAM.forEach(p=>{n[p]=a.filter(t=>t.owner===p&&!isDone(t)&&['today','slip','next'].indexOf(leadGroup(t))>-1).length;});
   n.Everyone=a.filter(t=>!isDone(t)).length;n[COORD]=triNew().length+a.filter(t=>t.status==='Parked').length;
   return '<header class="top"><span class="sq"></span><span class="word">SABEL</span><span class="div"></span>'+
     '<span class="ch">Task list'+(onDesk()?'<em>· Admin</em>':'')+'</span>'+
-    (onDesk()?(S.tab==='mc'?'':'<div class="seg"><button type="button" data-act="tab" data-t="mc">Back to mission control</button></div>'):'<div class="seg"><button type="button" data-act="mode" data-m="home" class="'+(S.mode==='home'?'on':'')+'">Home</button><button type="button" data-act="mode" data-m="week" class="'+(S.mode==='week'?'on':'')+'">'+(S.who==='Everyone'?'Week':'My week')+'</button><button type="button" data-act="mode" data-m="list" class="'+(S.mode==='list'?'on':'')+'">List</button><button type="button" data-act="mode" data-m="board" class="'+(S.mode==='board'?'on':'')+'">Board</button></div>')+
+    (onDesk()?(S.tab==='mc'?'':'<div class="seg"><button type="button" data-act="tab" data-t="mc">Back to mission control</button></div>'):(S.mode==='tiles'?'':'<div class="seg"><button type="button" data-act="mode" data-m="tiles">Back to '+esc(S.who)+'’s tiles</button></div>'))+
     '<div class="who">'+WHO.map(p=>'<button type="button" data-act="who" data-who="'+p+'" class="'+(S.who===p?'on':'')+(p===COORD?' co':'')+'">'+(p===COORD?'Admin':p)+'<small>'+n[p]+'</small></button>').join('')+'</div>'+
     '<button type="button" class="theme" data-act="theme" title="'+(LIGHT?'Switch to dark mode':'Switch to light mode')+'" aria-label="'+(LIGHT?'Switch to dark mode':'Switch to light mode')+'">'+(LIGHT?'&#9790;':'&#9728;')+'</button></header>';
 }
@@ -2618,6 +2654,8 @@ function titleHTML(mine){
       const p=mine.filter(t=>t.status==='Parked').length;
       stats='<span class="stat amb">'+p+' task'+(p===1?'':'s')+' parked with you</span>';
     }
+  }else if(S.mode==='tiles'){
+    title=esc(name)+'’s work';
   }else{
     title=esc(name)+'’s '+(S.mode==='board'?'board':S.mode==='home'?'home':S.mode==='week'?'week':'day');
     const open=byClient(mine).filter(t=>!isDone(t)),late=open.filter(t=>isLate(t)&&t.status!=='Parked').length;   /* parked tasks count under the with-coordinator pill, not overdue */
@@ -2662,7 +2700,7 @@ function rowHTML(t){
   if(t.parked&&t.parked.question)meta+='<span class="q">'+quote(t.parked.question)+'</span>';
   if(n)meta+='<span>'+n+' note'+(n===1?'':'s')+'</span>';
   meta+=runHTML(t)+(logged(t)?'<span>'+fMins(logged(t))+' logged</span>':'');
-  const canF=isTeam(S.who)&&!onDesk(),fz=canF&&inFocus(t),zone=!!t._zone;
+  const canF=false,fz=false,zone=!!t._zone;   /* Focus Zone retired 31 Dec 2026 */
   let h='<div class="row'+(isLate(t)?' late':'')+(isDone(t)?' isdone':'')+(open?' open':'')+(canF?' dr':'')+(zone?' inz':'')+'" data-id="'+esc(t.id)+'"><div class="rh">'+
     (canF?'<span class="grip" draggable="true" title="Drag to the Focus Zone, or to reorder it" aria-hidden="true">&#8942;&#8942;</span>':'')+
     (zone?'<span class="fzn">'+t._zone+'</span>':'')+
@@ -2948,7 +2986,8 @@ const triHot=t=>t.trkEnd<=workday(addD(today(),1));
 function triDay(id,iso){
   const t=findTask(id),d=dOf(iso);if(!t||!d)return;
   if(d<today()){toast('Pick today or a later day');render();return;}
-  const day=workday(d),o=ov(id);
+  const day=workday(d);logPlan(id,t,isoOf(day));
+  const o=ov(id);
   o.plan={day:isoOf(day),by:author(),at:Date.now()};
   if(o.tri)o.tri={st:'',by:author(),at:Date.now()};
   commit();
@@ -3005,6 +3044,118 @@ function triageHTML(){
   return h+'</div>';
 }
 
+/* ── Lead view (Chris, Richard, Greg; 31 Dec 2026) ──────────────────────────
+   Same shape as mission control: one screen of count tiles, each opening its list in a pop-out (S.lp).
+   Only a task with a working day counts as the lead's own: Today, Slipped (the day passed, still
+   theirs, and shown to the coordinator), Coming up. Everything else sits behind Not scheduled yet,
+   which is the coordinator's to triage. Replaces Home, List and Board; the week planner and the
+   full list stay reachable from the links under the tiles. */
+const leadDay=t=>t.plan&&!t.unplanned?(t.slipFrom||t.end):t.rem?(t.slipFrom||t.end||today()):null;
+function leadGroup(t){
+  if(t.status==='Parked'||t.back)return 'nikki';
+  if(t.waiting)return 'wait';
+  const d=leadDay(t);if(!d)return 'unsched';
+  if(t.slipFrom)return 'slip';
+  return d.getTime()<=today().getTime()?'today':'next';
+}
+const LEAD_G={today:'Today',slip:'Slipped',next:'Coming up',nikki:'Questions and replies',wait:'Waiting on the client',unsched:'Not scheduled yet',done:'Done today'};
+const slippedTasks=()=>allTasks().filter(t=>isTeam(t.owner)&&!isDone(t)&&leadGroup(t)==='slip');
+function leadSetDay(id,iso){
+  const t=findTask(id),d=dOf(iso);if(!t||!d)return;
+  if(d<today()){toast('Pick today or a later day');render();return;}
+  const day=workday(d);logPlan(id,t,isoOf(day));
+  ov(id).plan={day:isoOf(day),by:author(),at:Date.now()};
+  commit();
+  toast('Moved to '+DOW[day.getDay()]+' '+fD(day)+(isoOf(day)!==isoOf(d)?' (off the weekend)':'')+', now under '+(isoOf(day)===isoOf(today())?'Today':'Coming up')+'. '+COORD+' can see the change.');
+}
+function planLogHTML(t){
+  const o=OV.tasks[t.id],pg=(o&&o.plog)||[];
+  const lab=(v,trk)=>v==='list'?'the queue':v?DOW[dOf(v).getDay()]+' '+fD(dOf(v)):(trk?'its tracker date ('+fD(dOf(trk))+')':'no day');
+  if(!pg.length){
+    if(t.plan&&t.plan.day&&t.plan.day!=='list'&&t.plan.at)return '<div class="plg"><b>Day history</b><span>'+fStamp(t.plan.at)+' · '+esc(t.plan.by||'Someone')+' set the day to '+lab(t.plan.day)+'</span></div>';
+    return '';
+  }
+  return '<div class="plg"><b>Day history</b>'+pg.slice().reverse().map(e=>'<span>'+fStamp(e.at)+' · '+esc(e.by||'Someone')+' moved it from '+lab(e.from,e.trk)+' to '+lab(e.to,e.trk)+(e.slip?' <em>after it slipped</em>':'')+'</span>').join('')+'</div>';
+}
+function leadStepsHTML(t){
+  if(t.stages){
+    const g=t.stages.find(x=>x.now);if(!g||!g.sub.length)return '';
+    return '<div class="lcs"><small>Current stage: '+esc(g.l)+'</small>'+stepsHTML(t,g.sub,g.o)+clientStepsNote(g)+'</div>';
+  }
+  if(!(t.sub||[]).length)return '';
+  return '<div class="lcs">'+t.sub.map(s=>{
+    const d=s.s==='Complete',ours=isTeam(s.o||t.owner),body='<i></i><span>'+esc(s.t)+(ours?(s.o?'<small>'+esc(who(s.o))+'</small>':''):'<small>client’s step, ticked on their tracker</small>')+'</span>';
+    return ours&&!t.src?'<button type="button" class="step tick'+(d?' d':'')+'" data-act="step" data-step="'+esc(norm(s.t))+'" aria-pressed="'+d+'">'+body+'</button>':'<div class="step'+(d?' d':'')+'">'+body+'</div>';
+  }).join('')+'</div>';
+}
+function leadCardHTML(t,kind){
+  const open=S.open===t.id,os=isDone(t)?[]:openSteps(t),mine=kind==='today'||kind==='slip'||kind==='next';
+  let meta=t.pillar?'<span class="tag blue" title="Where this task sits on the client tracker">Pillar: '+esc(t.pillar)+'</span>':'';
+  if(kind==='slip')meta+='<span class="tag red">Planned for '+DOW[t.slipFrom.getDay()]+' '+fD(t.slipFrom)+', not done</span><span class="tag">Flagged to '+COORD+'</span>';
+  if(kind==='today')meta+='<span>Planned for today</span>';
+  if(kind==='next')meta+='<span>Planned for '+DOW[t.end.getDay()]+' '+fD(t.end)+'</span>';
+  if(kind==='unsched')meta+=(t.slipFrom?'<span class="tag red">Overdue on the tracker since '+fD(t.slipFrom)+'</span>':t.trkEnd?'<span>Tracker date '+DOW[t.trkEnd.getDay()]+' '+fD(t.trkEnd)+'</span>':'<span>No tracker date</span>')+'<span class="tag">With '+COORD+' for triage</span>';
+  if(kind==='done')meta+='<span class="tag green">Done today</span>';
+  meta+=tagsHTML(t);
+  let acts='';
+  if(kind==='done')acts='<button type="button" class="pb" data-act="done">Reopen</button>';
+  else if(mine&&!open){
+    if(!isChase(t))acts+='<button type="button" class="pb blue" data-act="start">'+(t.status==='In Progress'?'Pause':'Start')+'</button>';
+    acts+=os.length?'<button type="button" class="pb lock" data-act="done" aria-disabled="true" title="Tick every step first">Mark done · '+os.length+' step'+(os.length===1?'':'s')+' open</button>'
+      :t.stages?'':'<button type="button" class="pb green" data-act="done">'+(isChase(t)?'Replied':'Mark done')+'</button>';
+  }
+  if(mine)acts+='<label>New day <input type="date" data-sel="lead-day" min="'+isoOf(today())+'" aria-label="New working day for '+esc(t.title)+'"></label>';
+  acts+='<button type="button" class="pb sm" data-act="open">'+(open?'Hide details':'Notes and details')+'</button>';
+  let h='<div class="lcd'+(kind==='slip'?' late':'')+'" data-id="'+esc(t.id)+'"><div class="lch"><div class="t"><b>'+esc(t.title)+'</b><div class="lcm">'+meta+'</div>'+
+    (t.parked&&t.parked.question?'<div class="lcm"><span class="q">'+quote(t.parked.question)+'</span></div>':'')+'</div><div class="lca">'+acts+'</div></div>'+
+    (open?'':leadStepsHTML(t))+planLogHTML(t);
+  if(open)h+='<div class="det"><div>'+actionsHTML(t)+aboutHTML(t)+kvHTML(t)+rtFeedHTML(t)+timeHTML(t)+linksHTML(t)+'</div>'+
+    '<div><div class="dl" style="margin-top:0">Notes</div>'+notesHTML(t)+'<div class="comp">'+draftTA()+composerBtns(t)+'</div>'+
+    '<div class="hint">Notes here are internal. The client does not see them.</div></div></div>';
+  return h+'</div>';
+}
+/* Rows under a dark banner per client, in the order given. */
+function byClientRows(rows,rowFn){
+  const ks=[],by={};rows.forEach(t=>{const k=clientOf(t);if(!by[k]){by[k]=[];ks.push(k);}by[k].push(t);});
+  return '<div class="tri"><div class="bl">'+ks.map(k=>'<div class="tric">'+esc(k)+'<small>'+by[k].length+' task'+(by[k].length===1?'':'s')+'</small></div>'+by[k].map(rowFn).join('')).join('')+'</div></div>';
+}
+function leadHTML(mine){
+  const g={today:[],slip:[],next:[],nikki:[],wait:[],unsched:[]};
+  mine.filter(t=>!isDone(t)).forEach(t=>g[leadGroup(t)].push(t));
+  g.done=mine.filter(doneToday);
+  const ms=d=>d?d.getTime():9e15;
+  g.slip.sort((a,b)=>ms(a.slipFrom)-ms(b.slipFrom));g.today.sort(byDue);g.next.sort(byDue);g.nikki.sort(byDue);g.wait.sort(byDue);
+  g.unsched.sort((a,b)=>(ms(a.slipFrom)-ms(b.slipFrom))||(ms(a.trkEnd)-ms(b.trkEnd))||String(a.id).localeCompare(String(b.id)));
+  const own=g.today.length+g.slip.length+g.next.length,all=mine.filter(t=>!isDone(t)).length;
+  const tile=(k,n,sub,cls)=>'<button type="button" class="mct'+(n?(cls?' '+cls:''):' zero')+'" data-act="lp" data-p="'+k+'"><b>'+n+'</b><span>'+LEAD_G[k]+'</span><small>'+sub+'</small></button>';
+  let h='<div class="mc"><p class="mcsub">'+own+' of '+all+' open task'+(all===1?'':'s')+' ha'+(own===1?'s':'ve')+' a day and '+(own===1?'is':'are')+' '+esc(S.who)+'’s to do. The rest are not scheduled yet.</p><div class="mcg">'+
+    tile('today',g.today.length,'Planned for today.','amb')+
+    tile('slip',g.slip.length,'Planned for an earlier day and not done. Still yours. '+COORD+' can see these.','hot')+
+    tile('next',g.next.length,'Has a day after today.','')+
+    tile('nikki',g.nikki.length,'Parked with '+COORD+', or answered and handed back.','amb')+
+    tile('wait',g.wait.length,'Held until the client has done their part.','')+
+    tile('unsched',g.unsched.length,'With '+COORD+' for triage. Nothing to do on these yet.','')+
+    '</div><div class="mcn">Still to come, once Hermes reports to the Task Hub: which tasks need you in person, and what Hermes is doing with each task.</div>'+
+    '<div class="mco"><button type="button" class="lk" data-act="lp" data-p="done">Done today ('+g.done.length+')</button><span>Other views:</span><button type="button" class="lk" data-act="mode" data-m="week">Week planner</button><button type="button" class="lk" data-act="mode" data-m="list">Full list</button></div></div>';
+  const k=S.lp;if(!k||!g[k])return h;
+  const SUB={today:'Planned for today.',slip:'Planned for an earlier day and not done. Each stays here until it is done or given a new day.',next:'Has a day after today, soonest first.',
+    nikki:'Parked with '+COORD+', or answered and handed back to you.',wait:'Held until the client has done their part.',
+    unsched:'With '+COORD+' for triage. Overdue on the tracker first, then by tracker date.',done:'Marked done today. Reopen one if it was ticked by mistake.'}[k];
+  const body=g[k].length?byClientRows(g[k],t=>leadCardHTML(t,k)):'<div class="tri"><div class="blank"><b>Nothing here.</b></div></div>';
+  return h+'<div class="mcs" data-act="lp" data-p=""></div><div class="mcp" role="dialog" aria-label="'+LEAD_G[k]+'"><div class="mch"><h3>'+LEAD_G[k]+'</h3><small>'+SUB+'</small><button type="button" class="pb" data-act="lp" data-p="">Close</button></div><div class="mcb">'+body+'</div></div>';
+}
+/* Admin rows for the two day tiles: a slipped task, or a task whose day a lead moved. */
+const MOVE_DAYS=14;
+const dayMoves=()=>allTasks().filter(t=>{const o=OV.tasks[t.id];return isTeam(t.owner)&&o&&(o.plog||[]).some(e=>e.by!==COORD&&e.at>Date.now()-MOVE_DAYS*864e5);});
+function dayRowHTML(t,slip){
+  const now=isDone(t)?'Done':t.unplanned?'In the queue, no day':t.plan?(t.slipFrom?'Planned for '+DOW[t.slipFrom.getDay()]+' '+fD(t.slipFrom)+', not done':'Planned for '+DOW[t.end.getDay()]+' '+fD(t.end)):'No day';
+  return '<div class="bli'+(slip?' hot':'')+'" data-id="'+esc(t.id)+'"><div class="t"><b>'+esc(t.title)+'</b><span>'+
+    (t.pillar?'<span class="tag blue" title="Where this task sits on the client tracker">Pillar: '+esc(t.pillar)+'</span> ':'<span class="tag">Reminder</span> ')+av(t.owner,true)+' '+esc(t.owner)+' · '+now+'</span>'+planLogHTML(t)+'</div><div class="tria">'+
+    (slip?'<label>Day <input type="date" data-sel="tri-day" min="'+isoOf(today())+'" aria-label="Working day for '+esc(t.title)+'"></label>'+
+      (t.rem?'':'<button type="button" class="pb" data-act="sl-back" title="Takes it off '+esc(t.owner)+'’s days and puts it back in the queue for you to triage">Back to triage</button>'):'')+
+    (isDone(t)?'':'<button type="button" class="pb blue" data-act="goto">Open the task</button>')+'</div></div>';
+}
+
 /* ── Mission control (coordinator, 31 Dec 2026) ──────────────────────────────
    Nikki holds no tasks: her view is one screen of big tiles, each a count of something to act on.
    A tile opens its list in a pop-out over the same screen (S.mc), so she never changes view.
@@ -3023,15 +3174,19 @@ function missionHTML(mine){
   const g={new:[],client:[],later:[]};triItems().forEach(t=>g[triState(t)].push(t));
   const hot=g.new.filter(triHot),oos=outOfStep(),reo=reopenedTasks();
   const parked=mine.filter(t=>t.status==='Parked'),blocked=mine.filter(t=>t.status==='Blocked'),batch=(S.batch||[]).length;
+  const slp=slippedTasks().sort((a,b)=>a.slipFrom-b.slipFrom),mov=dayMoves();
   const tile=(k,n,l,sub,cls)=>'<button type="button" class="mct'+(n?(cls?' '+cls:''):' zero')+'" data-act="mc" data-p="'+k+'"><b>'+n+'</b><span>'+l+'</span><small>'+sub+'</small></button>';
   let h='<div class="mc"><div class="mcg">'+
     tile('hot',hot.length,'Due now or overdue','Tracker date today, next working day, or gone. No day chosen.','hot')+
     tile('new',g.new.length,'To triage','Due in the next '+TRI_DAYS+' days with no working day chosen.','amb')+
     tile('client',g.client.length,'Waiting on the client','Chase, then give it a day.','')+
     tile('later',g.later.length,'Set aside','Comes back by itself.','')+
+    tile('slip',slp.length,'Slipped past their day','Had a day, the day passed, not done. Still on the owner’s list.','hot')+
+    tile('moves',mov.length,'Day changes','Days moved by Chris, Richard or Greg in the last '+MOVE_DAYS+' days.','amb')+
     tile('step',oos.length+reo.length,'Tracker out of step','Done here but not on the tracker'+(reo.length?', or reopened with steps open.':'.'),'hot')+
     tile('parked',parked.length+blocked.length,'Questions for you','Parked with you by the team, or blocked.','amb')+
-    '<button type="button" class="mct'+(batch?' amb':'')+'" data-act="mc" data-p="remind"><b>'+(batch||'+')+'</b><span>Send a reminder</span><small>'+(batch?'Chases from Open Loops waiting to send.':'Push a one-off task to Chris, Richard or Greg.')+'</small></button>'+
+    tile('held',HELD.length,'Clients on hold','Their tasks are paused and do not show or count.','')+
+    '<button type="button" class="mct'+(batch?' amb':'')+'" data-act="mc" data-p="remind"><b>'+(batch||'+')+'</b><span>Send a reminder</span><small>'+(batch?'Chases waiting to send.':'Push a one-off task to Chris, Richard or Greg.')+'</small></button>'+
     '</div><div class="mco"><span>Older pages:</span><button type="button" class="lk" data-act="tab" data-t="clients">What clients owe us</button><button type="button" class="lk" data-act="tab" data-t="done">Everything done</button><button type="button" class="lk" data-act="tab" data-t="summary">Team summary</button></div></div>';
   if(!S.mc)return h;
   const none=m=>'<div class="tri"><div class="blank"><b>Nothing here.</b>'+m+'</div></div>';
@@ -3043,8 +3198,11 @@ function missionHTML(mine){
     step:['Tracker out of step','Where the Task Hub and the client tracker disagree.',(oos.length||reo.length)?'<div class="tri">'+
       (oos.length?'<div class="trih"><span class="flab">Done here, not on the tracker</span></div><div class="bl">'+oos.map(t=>stepRowHTML(t,false)).join('')+'</div>':'')+
       (reo.length?'<div class="trih"><span class="flab">Reopened: steps still open</span><small>Marked done here earlier, but the tracker still has open steps. Back on the owner’s list.</small></div><div class="bl">'+reo.map(t=>stepRowHTML(t,true)).join('')+'</div>':'')+'</div>':none('The Task Hub and the trackers agree.')],
+    slip:['Slipped past their day','Each had a working day that has passed. It stays on the owner’s list. Give it a new day here, or take it back to triage.',slp.length?byClientRows(slp,t=>dayRowHTML(t,true)):none('Every task with a day is on or ahead of it.')],
+    moves:['Day changes','Tasks whose working day was moved by Chris, Richard or Greg in the last '+MOVE_DAYS+' days, with the full history of each.',mov.length?byClientRows(mov,t=>dayRowHTML(t,false)):none('Nobody has moved a day in the last '+MOVE_DAYS+' days. Changes are recorded from 31 Dec 2026.')],
+    held:['Clients on hold','Resume a client in Internal Ops to bring its tasks back.',HELD.length?heldHTML():none('No client is on hold.')],
     parked:['Questions for you','Tasks the team parked with you, and tasks blocked at source.',deskHTML(mine)],
-    remind:['Send a reminder','A one-off task pushed to a teammate’s Home. Chases from Open Loops land here.','<div class="desk">'+batchHTML()+reminderTileHTML(mine)+'</div>']
+    remind:['Send a reminder','A one-off task pushed to a teammate. It shows under their Today.','<div class="desk">'+batchHTML()+reminderTileHTML(mine)+'</div>']
   }[S.mc];
   if(!P)return h;
   return h+'<div class="mcs" data-act="mc" data-p=""></div><div class="mcp" role="dialog" aria-label="'+P[0]+'"><div class="mch"><h3>'+P[0]+'</h3><small>'+P[1]+'</small><button type="button" class="pb" data-act="mc" data-p="">Close</button></div><div class="mcb">'+P[2]+'</div></div>';
@@ -3304,16 +3462,16 @@ function render(){
   const hd=app.querySelector('.health');if(hd)S.healthOpen=hd.open;
   const hn=app.querySelector('.hnr');if(hn)S.nrOpen=hn.open;
   const y=window.scrollY,db=app.querySelector('.db'),dby=db?db.scrollTop:0,mb=app.querySelector('.mcb'),mby=mb?mb.scrollTop:0;
-  if(!FIRST&&S.pendingOpen){const pt=findTask(S.pendingOpen);if(pt){S.open=pt.id;S.scrollOpen=true;}S.pendingOpen=null;}
+  if(!FIRST&&S.pendingOpen){const pt=findTask(S.pendingOpen);if(pt){S.open=pt.id;S.scrollOpen=true;if(!onDesk()&&S.mode==='tiles')S.lp=isDone(pt)?'done':leadGroup(pt);}S.pendingOpen=null;}
   if(S.open&&!findTask(S.open))S.open=null;
   let h=headerHTML();
   if(FIRST){
     h+='<div class="trow"><div><div class="eye">Loading the trackers</div><h2>One moment</h2></div></div><div class="list"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
   }else{
     const mine=scope();
-    h+=bannerHTML()+(!onDesk()&&S.mode==='week'?'':titleHTML(mine)+typeKeyHTML(mine))+(S.audit&&!onDesk()&&S.mode==='list'?auditBarHTML():'');
+    h+=bannerHTML()+(!onDesk()&&S.mode==='week'?'':titleHTML(mine)+(!onDesk()&&S.mode==='tiles'?'':typeKeyHTML(mine)))+(S.audit&&!onDesk()&&S.mode==='list'?auditBarHTML():'');
     h+=onDesk()?(S.tab==='summary'?summaryHTML(mine):S.tab==='done'?doneTabHTML(mine):S.tab==='clients'?owedTabHTML():missionHTML(mine))
-      :S.mode==='board'?zoneTop(mine)+boardHTML(narrowed(mine)):S.mode==='week'?weekHTML(byClient(mine)):S.mode==='home'?homeHTML(byClient(mine)):zoneTop(mine)+listHTML(narrowed(mine));
+      :S.mode==='week'?weekHTML(byClient(mine)):S.mode==='list'?listHTML(narrowed(mine)):leadHTML(mine);
     if(S.open&&((!onDesk()&&(S.mode==='board'||S.mode==='week'))||(onDesk()&&S.tab==='done')))h+=drawerHTML(findTask(S.open));
   }
   app.innerHTML=h+footHTML();
@@ -3321,7 +3479,7 @@ function render(){
   const nd=app.querySelector('.db');if(nd)nd.scrollTop=dby;
   const nm=app.querySelector('.mcb');if(nm)nm.scrollTop=mby;
   window.scrollTo(0,y);
-  if(S.scrollOpen){S.scrollOpen=false;const el=[].slice.call(document.querySelectorAll('.row,.card')).find(r=>r.getAttribute('data-id')===S.open);if(el)el.scrollIntoView({block:'center'});}
+  if(S.scrollOpen){S.scrollOpen=false;const el=[].slice.call(document.querySelectorAll('.lcd,.row,.card')).find(r=>r.getAttribute('data-id')===S.open);if(el)el.scrollIntoView({block:'center'});}
 }
 function renderFail(){
   document.getElementById('app').innerHTML=headerHTML()+'<div class="trow"><div><div class="eye">Could not load</div><h2>No answer</h2></div></div><div class="list"><div class="blank"><b>The tracker registry did not answer.</b>Check your connection and press Refresh.</div></div>'+footHTML();
@@ -3356,6 +3514,8 @@ document.addEventListener('click',e=>{
     case 'cclear':delete S.csel[S.who];S.open=null;save();render();break;
     case 'more':S.more[a.getAttribute('data-k')]=true;render();break;
     case 'tab':S.tab=a.getAttribute('data-t');S.mc='';S.open=null;save();history.replaceState(null,'',S.tab==='summary'?'#summary':S.tab==='done'?'#done':S.tab==='clients'?'#clients':S.tab==='triage'?'#triage':'#'+COORD.toLowerCase());render();window.scrollTo(0,0);break;
+    case 'lp':S.lp=a.getAttribute('data-p')||'';S.open=null;S.draft='';render();break;
+    case 'sl-back':if(id)planTo(id,'list');break;
     case 'mc':S.mc=a.getAttribute('data-p')||'';render();break;
     case 'tri-flt':S.triF=a.getAttribute('data-f')||'';render();break;
     case 'tri-client':if(id)triSet(id,'client');break;
@@ -3372,15 +3532,15 @@ document.addEventListener('click',e=>{
     case 'rv-show':S.rvShow=!S.rvShow;render();break;
     case 'period':S.period=a.getAttribute('data-p');save();render();break;
     case 'group':S.group=a.getAttribute('data-g');save();render();break;
-    case 'goto':if(t){S.who=t.owner;S.mode='list';S.flt='';S.open=id;
+    case 'goto':if(t){S.who=t.owner;S.mode=isDone(t)?'list':'tiles';S.lp=isDone(t)?'':leadGroup(t);S.scrollOpen=true;S.flt='';S.open=id;
       if(selClients().length&&selClients().indexOf(ckey(t))<0)delete S.csel[S.who];   // their client filter would hide it
       S.mc='';S.draft='';save();history.replaceState(null,'','#'+S.who.toLowerCase());render();
       const el=[].slice.call(document.querySelectorAll('.row')).find(r=>r.getAttribute('data-id')===id);if(el)el.scrollIntoView({block:'center'});}break;
     case 'timer':toggleTimer(id);break;
     case 'time-add':addTime(id);break;
     case 'time-del':delTime(id,a.closest('[data-eid]').getAttribute('data-eid'));break;
-    case 'who':S.needQ=false;S.timeDraft='';S.who=a.getAttribute('data-who');S.flt='';S.cOpen=false;S.more={};S.open=null;S.draft='';S.tag=false;history.replaceState(null,'','#'+S.who.toLowerCase());save();render();window.scrollTo(0,0);break;
-    case 'mode':S.mode=a.getAttribute('data-m');S.flt='';S.more={};S.open=null;S.draft='';S.tag=false;save();render();break;
+    case 'who':S.lp='';S.needQ=false;S.timeDraft='';S.who=a.getAttribute('data-who');S.flt='';S.cOpen=false;S.more={};S.open=null;S.draft='';S.tag=false;history.replaceState(null,'','#'+S.who.toLowerCase());save();render();window.scrollTo(0,0);break;
+    case 'mode':S.lp='';S.mode=a.getAttribute('data-m');S.flt='';S.more={};S.open=null;S.draft='';S.tag=false;save();render();break;
     case 'cl-edit':S.clEdit=id;S.clNew=false;S.clDraft='';render();break;
     case 'cl-cancel':S.clEdit='';S.clNew=false;S.clDraft='';render();break;
     case 'cl-save':{const n=S.clDraft.trim();if(!n){toast('Type the client’s name first');break;}setClient(id,'',n);break;}
@@ -3482,6 +3642,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.getAttribute&&e.target.getAttribute('data-ta')==='time'){e.preventDefault();const host=e.target.closest('[data-id]');if(host)addTime(host.getAttribute('data-id'));return;}
   if(e.key==='Escape'&&S.cOpen){S.cOpen=false;render();return;}
   if(e.key==='Escape'&&onDesk()&&S.mc){S.mc='';render();return;}
+  if(e.key==='Escape'&&!onDesk()&&S.lp&&!typing()){S.lp='';S.open=null;render();return;}
   if(e.key==='Escape'&&S.open&&(S.mode==='board'||S.mode==='week')&&!onDesk()){S.open=null;save();render();return;}
   if(e.key!=='Enter'||!(e.metaKey||e.ctrlKey))return;
   const ta=e.target.getAttribute&&e.target.getAttribute('data-ta');
@@ -3491,6 +3652,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('change',e=>{
   if(e.target.getAttribute&&e.target.getAttribute('data-sel')==='rdue'){S.rem.due=e.target.value;return;}
   if(e.target.getAttribute&&e.target.getAttribute('data-sel')==='cap'){setCap(e.target.value);return;}
+  if(e.target.getAttribute&&e.target.getAttribute('data-sel')==='lead-day'){const h=e.target.closest('[data-id]');if(h&&e.target.value)leadSetDay(h.getAttribute('data-id'),e.target.value);return;}
   if(e.target.getAttribute&&e.target.getAttribute('data-sel')==='tri-day'){const h=e.target.closest('[data-id]');if(h&&e.target.value)triDay(h.getAttribute('data-id'),e.target.value);return;}
   if(e.target.getAttribute&&e.target.getAttribute('data-sel')==='cl'){
     const id=e.target.closest('[data-id]').getAttribute('data-id'),val=e.target.value;
