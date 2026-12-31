@@ -311,6 +311,26 @@ html.light .av{background:rgba(16,24,40,.08);color:var(--body)}
 .tri .tria{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .tri .tria label{font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:6px}
 .tri .tria input[type=date]{font:inherit;font-size:13px;color:var(--text);background:var(--raise);border:1px solid var(--line2);border-radius:8px;padding:5px 8px}
+.pb.lock{border-style:dashed;color:var(--mute);background:none;cursor:not-allowed}
+.hint.warn{color:var(--amber);font-weight:600}
+.mc{padding:22px 22px 28px;display:flex;flex-direction:column;gap:18px}
+.mcg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.mct{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:20px 22px;min-height:138px;border:1px solid var(--line2);border-radius:16px;background:var(--surface);color:var(--body);cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.mct:hover{background:var(--raise);transform:translateY(-2px)}
+.mct b{font-family:Archivo,sans-serif;font-weight:800;font-size:46px;line-height:1;color:var(--text)}
+.mct span{font-family:Archivo,sans-serif;font-weight:700;font-size:15px;color:var(--text)}
+.mct small{font-size:12.5px;color:var(--mute)}
+.mct.hot{border-color:rgba(225,6,0,.6);background:rgba(225,6,0,.1)}.mct.hot b{color:var(--redsoft)}
+.mct.amb{border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.08)}.mct.amb b{color:var(--amber)}
+.mct.zero b{color:var(--faint)}
+.mco{font-size:12.5px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.mcs{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6)}
+.mcp{position:fixed;z-index:61;top:5vh;left:50%;transform:translateX(-50%);width:min(1120px,94vw);max-height:90vh;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line2);border-radius:16px;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.mch{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.mch h3{font-family:Archivo,sans-serif;font-weight:800;font-size:19px;color:var(--text);margin:0}
+.mch small{flex:1;font-size:13px;color:var(--mute)}
+.mcb{overflow:auto}
+.toast{z-index:70}
 .blank{border:1px dashed var(--line2);border-radius:14px;padding:40px;text-align:center;color:var(--soft)}
 .blank b{display:block;font-family:Archivo,sans-serif;font-weight:700;font-size:20px;color:var(--text);margin-bottom:4px}
 .skel{height:64px;border-radius:14px;background:var(--surface);border:1px solid var(--line);animation:pulse 1.2s ease-in-out infinite}
@@ -744,10 +764,10 @@ try{const p=JSON.parse(localStorage.getItem(PK)||'{}');['who','mode','open','aud
 }catch(e){}
 if(['home','week','list','board'].indexOf(S.mode)<0)S.mode='home';
 if(['client','date'].indexOf(S.lgroup)<0)S.lgroup='client';
-if(['home','desk','done','clients','summary'].indexOf(S.tab)<0)S.tab='home';
+if(['mc','done','clients','summary'].indexOf(S.tab)<0)S.tab='mc';
 if(!S.csel||typeof S.csel!=='object')S.csel={};
 function save(){try{localStorage.setItem(PK,JSON.stringify({hv:1,who:S.who,mode:S.mode,open:S.open,audit:S.audit,tab:S.tab,period:S.period,group:S.group,csel:S.csel,lgroup:S.lgroup,hideLater:S.hideLater,laterOpen:S.laterOpen}));}catch(e){}}
-const WHO=TEAM.concat(['Everyone',COORD]);
+const WHO=TEAM.concat([COORD]);   /* "Everyone" dropped 31 Dec 2026; the coordinator's button reads Admin */
 const hashWho=()=>{const h=decodeURIComponent((location.hash||'').slice(1).split('?')[0]).toLowerCase();return WHO.find(n=>n.toLowerCase()===h)||null;};
 /* A chase sent from Open Loops: #nikki?chase=<JSON {t,to,c,u,s,k,n}>. It fills the
    "Don't forget…" form on Nikki's Home; nothing is saved until she presses Send. */
@@ -777,11 +797,11 @@ if(hashWho())S.who=hashWho();
 if(/^#summary$/i.test(location.hash||'')){S.who=COORD;S.tab='summary';}
 if(/^#done$/i.test(location.hash||'')){S.who=COORD;S.tab='done';}
 if(/^#clients$/i.test(location.hash||'')){S.who=COORD;S.tab='clients';}
-if(/^#triage$/i.test(location.hash||'')){S.who=COORD;S.tab='triage';}
+if(/^#triage$/i.test(location.hash||'')){S.who=COORD;S.tab='mc';S.mc='new';}
 /* A task link from a Slack ping: #greg?task=<id> opens that task once the trackers have loaded. */
 {const m=/[?&]task=([^&]*)/.exec(location.hash||'');if(m){try{S.pendingOpen=decodeURIComponent(m[1]);S.flt='';}catch(e){}try{history.replaceState(null,'','#'+(hashWho()||S.who).toLowerCase());}catch(e){}}}
-{const ch=readChase();if(ch){S.who=COORD;S.tab='home';if(ch.batch)S.batch=ch.batch;else S.rem=ch;S.fromLoops=true;try{history.replaceState(null,'','#'+COORD.toLowerCase());}catch(e){}}}
-if(WHO.indexOf(S.who)<0)S.who='Everyone';
+{const ch=readChase();if(ch){S.who=COORD;S.tab='mc';S.mc='remind';if(ch.batch)S.batch=ch.batch;else S.rem=ch;S.fromLoops=true;try{history.replaceState(null,'','#'+COORD.toLowerCase());}catch(e){}}}
+if(WHO.indexOf(S.who)<0)S.who=COORD;
 
 let CTYPE={key:{},name:{}};
 let TASKS=[],OTHER=[],RAW=[],OWED=[],CLIENTS={},HEALTH=[],HELD=[],LOADED_AT=0,HOURS_AT=0,FIRST=true,LIVE=['busy','Loading'];
@@ -1964,7 +1984,10 @@ function project(){
            only when it has moved on to something new since we acted. */
         const reached=!!o.wrote&&o.wrote===o.status;
         const moved=reached?base!==o.status:(o.base!==undefined&&base!==o.base&&base!==o.wrote&&base!==o.status);
-        if(!moved){
+        /* Done here, never reached the tracker, and steps are still open there: it was not done. Show it open. */
+        const stuck=o.status==='Complete'&&base!=='Complete'&&!t.stages&&x.sub.some(s=>s.s!=='Complete');
+        if(stuck)x.reopened=true;
+        if(!moved&&!stuck){
           x.status=o.status;x.waiting=false;x.sAt=o.sAt||0;x.sBy=o.by||'';
           /* A hub "Blocked" from before flagging became parking: it is back with its owner. */
           if(o.status==='Blocked'&&o.flagged&&base!=='Blocked')x.status='Pending';
@@ -2042,6 +2065,13 @@ function setClient(id,key,name){
   const o=ov(id);o.title=t.title;
   o.client={key:key||'',name:name||(key&&CLIENTS[key]?CLIENTS[key].name:''),by:author(),at:Date.now()};
   S.clEdit='';S.clDraft='';commit();
+}
+/* Sub-task gate (31 Dec 2026): a task with steps cannot be marked done while any step is open,
+   ours or the client's. Staged deliverables already complete themselves from their steps. */
+const openSteps=t=>t&&!t.stages?(t.sub||[]).filter(s=>s.s!=='Complete'):[];
+function stepBlockMsg(t){
+  const os=openSteps(t),cl=os.filter(s=>!isTeam(s.o||t.owner)).length;
+  return os.length+' step'+(os.length===1?' is':'s are')+' still open'+(cl?' ('+cl+' for the client to tick on their tracker)':'')+'. Tick '+(os.length===1?'it':'them')+' first.';
 }
 const doneToday=t=>isDone(t)&&String(t.doneAt||'').slice(0,10)===isoOf(today());
 const stepsOf=t=>t.stages?[].concat.apply([],t.stages.map(g=>g.sub)):(t.sub||[]);
@@ -2181,6 +2211,7 @@ function delTime(id,eid){
 /* Status change + the matching write to the client tracker, where there is one. */
 function act(id,status,by){
   const raw=rawOf(id);if(!raw)return;
+  if(status==='Complete'){const t0=findTask(id);if(openSteps(t0).length){toast('Not marked done: '+stepBlockMsg(t0));return;}}
   const tk=findTask(id),o=setStatus(id,status,by);if(!o)return;
   /* Start runs the clock, anything else stops it. A change made from the desk never starts one. */
   if(status==='In Progress'&&by!==COORD&&tk)startRun(id,clockOf(tk));else stopAll(o);
@@ -2447,11 +2478,14 @@ function actionsHTML(t){
     (isDone(t)||t.status==='Parked'?'':'<button type="button" class="pb amber" data-act="notmine">Not mine</button>')+'</div>'+
     '<div class="hint">Reply to the client in the thread, then press Replied. Not mine sends it back to '+COORD+' to reassign.</div>';
   let h='<div class="acts"><button type="button" class="pb blue" data-act="start">'+(t.status==='In Progress'?'Pause':'Start')+'</button>';
-  if(!t.stages||isDone(t))h+='<button type="button" class="pb green" data-act="done">'+(isDone(t)?'Reopen':'Mark done')+'</button>';
+  const os=isDone(t)?[]:openSteps(t);
+  if(os.length)h+='<button type="button" class="pb lock" data-act="done" aria-disabled="true" title="Tick every step first">Mark done · '+os.length+' step'+(os.length===1?'':'s')+' open</button>';
+  else if(!t.stages||isDone(t))h+='<button type="button" class="pb green" data-act="done">'+(isDone(t)?'Reopen':'Mark done')+'</button>';
   h+='<button type="button" class="pb red" data-act="flag">Blocked · flag '+COORD+'</button>'+
     (SLACK_ID[t.owner]&&!isDone(t)?'<button type="button" class="pb sm" data-act="ping">Ping in Slack</button>':'')+
     (t.back&&t.status!=='Parked'&&!isDone(t)?'<button type="button" class="pb sm" data-act="clearback" title="Take it out of '+COORD+' replied and back into the list">Clear '+COORD+' replied</button>':'')+'</div>';
   if(t.stages&&!isDone(t))h+='<div class="hint">Staged deliverable: it completes when every step, Sabel’s and the client’s, is ticked.</div>';
+  if(os.length)h+='<div class="hint warn">'+(t.reopened?'Reopened: it was marked done here but ':'This task cannot be marked done yet: ')+stepBlockMsg(t)+'</div>';
   h+=pingHTML(t);
   return h;
 }
@@ -2542,11 +2576,11 @@ const draftTA=()=>'<textarea data-ta="draft"'+(S.needQ?' class="need"':'')+' pla
 function headerHTML(){
   const a=allTasks().filter(t=>isTeam(t.owner));
   const n={};TEAM.forEach(p=>{n[p]=a.filter(t=>t.owner===p&&!isDone(t)).length;});
-  n.Everyone=a.filter(t=>!isDone(t)).length;n[COORD]=a.filter(t=>t.status==='Parked').length;
+  n.Everyone=a.filter(t=>!isDone(t)).length;n[COORD]=triNew().length+a.filter(t=>t.status==='Parked').length;
   return '<header class="top"><span class="sq"></span><span class="word">SABEL</span><span class="div"></span>'+
-    '<span class="ch">Task list'+(onDesk()?'<em>· '+COORD+'’s desk</em>':'')+'</span>'+
-    (onDesk()?'<div class="seg"><button type="button" data-act="tab" data-t="home" class="'+(S.tab==='home'?'on':'')+'">Home</button><button type="button" data-act="tab" data-t="triage" class="'+(S.tab==='triage'?'on':'')+'">Triage'+(triNew().length?' · '+triNew().length:'')+'</button><button type="button" data-act="tab" data-t="desk" class="'+(S.tab==='desk'?'on':'')+'">Desk</button><button type="button" data-act="tab" data-t="done" class="'+(S.tab==='done'?'on':'')+'">Done'+(toReview(scope()).length?' · '+toReview(scope()).length:'')+'</button><button type="button" data-act="tab" data-t="clients" class="'+(S.tab==='clients'?'on':'')+'">Clients'+(owedLate().length?' · '+owedLate().length:'')+'</button><button type="button" data-act="tab" data-t="summary" class="'+(S.tab==='summary'?'on':'')+'">Summary</button></div>':'<div class="seg"><button type="button" data-act="mode" data-m="home" class="'+(S.mode==='home'?'on':'')+'">Home</button><button type="button" data-act="mode" data-m="week" class="'+(S.mode==='week'?'on':'')+'">'+(S.who==='Everyone'?'Week':'My week')+'</button><button type="button" data-act="mode" data-m="list" class="'+(S.mode==='list'?'on':'')+'">List</button><button type="button" data-act="mode" data-m="board" class="'+(S.mode==='board'?'on':'')+'">Board</button></div>')+
-    '<div class="who">'+WHO.map(p=>'<button type="button" data-act="who" data-who="'+p+'" class="'+(S.who===p?'on':'')+(p===COORD?' co':'')+'">'+p+'<small>'+n[p]+'</small></button>').join('')+'</div>'+
+    '<span class="ch">Task list'+(onDesk()?'<em>· Admin</em>':'')+'</span>'+
+    (onDesk()?(S.tab==='mc'?'':'<div class="seg"><button type="button" data-act="tab" data-t="mc">Back to mission control</button></div>'):'<div class="seg"><button type="button" data-act="mode" data-m="home" class="'+(S.mode==='home'?'on':'')+'">Home</button><button type="button" data-act="mode" data-m="week" class="'+(S.mode==='week'?'on':'')+'">'+(S.who==='Everyone'?'Week':'My week')+'</button><button type="button" data-act="mode" data-m="list" class="'+(S.mode==='list'?'on':'')+'">List</button><button type="button" data-act="mode" data-m="board" class="'+(S.mode==='board'?'on':'')+'">Board</button></div>')+
+    '<div class="who">'+WHO.map(p=>'<button type="button" data-act="who" data-who="'+p+'" class="'+(S.who===p?'on':'')+(p===COORD?' co':'')+'">'+(p===COORD?'Admin':p)+'<small>'+n[p]+'</small></button>').join('')+'</div>'+
     '<button type="button" class="theme" data-act="theme" title="'+(LIGHT?'Switch to dark mode':'Switch to light mode')+'" aria-label="'+(LIGHT?'Switch to dark mode':'Switch to light mode')+'">'+(LIGHT?'&#9790;':'&#9728;')+'</button></header>';
 }
 /* The "All clients" filter menu. Counts come from everything open, so a client stays listed while filtered out. */
@@ -2565,7 +2599,7 @@ function titleHTML(mine){
   const name=S.who==='Everyone'?'Everyone':S.who;
   let stats='',title;
   if(onDesk()){
-    title=S.tab==='summary'?'Team summary':S.tab==='done'?'What got done':S.tab==='clients'?'What clients owe us':S.tab==='triage'?'Triage':S.tab==='home'?esc(name)+'’s home':esc(name)+'’s desk';
+    title=S.tab==='summary'?'Team summary':S.tab==='done'?'What got done':S.tab==='clients'?'What clients owe us':'Mission control';
     if(S.tab==='clients'){
       const late=owedLate(),cs={};late.forEach(o=>{cs[o.key]=1;});
       const wk=OWED.filter(o=>!o.waiting&&dueIn(o)!==null&&dueIn(o)>=0&&dueIn(o)<=7).length;
@@ -2577,7 +2611,8 @@ function titleHTML(mine){
     }
     if(S.tab==='triage'){
       const nw=triNew(),hot=nw.filter(triHot).length,rest=triItems().length-nw.length;
-      stats='<span class="stat'+(hot?' hot':'')+'"><b>'+hot+'</b>due now or overdue</span><span class="stat"><b>'+nw.length+'</b>to triage</span><span class="stat"><b>'+rest+'</b>waiting or set aside</span>';
+      const tp=(f,n,l,h)=>'<button type="button" class="stat'+(h?' hot':'')+((S.triF||'')===f?' on':'')+'" data-act="tri-flt" data-f="'+f+'" aria-pressed="'+((S.triF||'')===f)+'"><b>'+n+'</b>'+l+'</button>';
+      stats=tp('hot',hot,'due now or overdue',hot>0)+tp('',nw.length,'to triage')+'<span class="stat"><b>'+rest+'</b>waiting or set aside</span>';
     }
     if(S.tab==='desk'){
       const p=mine.filter(t=>t.status==='Parked').length;
@@ -2955,12 +2990,64 @@ function triGroupHTML(rows,st){
 }
 function triageHTML(){
   const all=triItems(),g={new:[],client:[],later:[]};all.forEach(t=>g[triState(t)].push(t));
+  /* "Due now or overdue" pill: only what cannot wait (tracker date today, the next working day, or gone). */
+  const hotOnly=S.triF==='hot';
+  if(hotOnly){
+    const hot=g.new.filter(triHot);
+    return '<div class="tri"><div class="trih"><span class="flab">Due now or overdue</span><small>Tracker date today, the next working day, or already gone. '+(g.new.length-hot.length)+' more to triage after these.</small><button type="button" class="lk" data-act="tri-flt" data-f="">Show everything</button></div>'+
+      (hot.length?triGroupHTML(hot,'new'):'<div class="blank"><b>Nothing due now or overdue.</b>'+(g.new.length?g.new.length+' task'+(g.new.length===1?'':'s')+' due later in the next '+TRI_DAYS+' days still need a day.':'Nothing else is waiting either.')+'</div>')+'</div>';
+  }
   let h='<div class="tri">';
   h+='<div class="trih"><span class="flab">To triage</span><small>Sabel tasks due on a tracker in the next '+TRI_DAYS+' days, or overdue, with no working day chosen. Give each a day to put it on the owner’s week.</small></div>';
   h+=g.new.length?triGroupHTML(g.new,'new'):'<div class="blank"><b>Nothing to triage.</b>Every task coming due has a working day, is waiting on the client, or is set aside.</div>';
   if(g.client.length)h+='<div class="trih"><span class="flab">Waiting on the client</span><small>Chase, then give it a day once the client has done their part.</small></div>'+triGroupHTML(g.client,'client');
   if(g.later.length)h+='<div class="trih"><span class="flab">Set aside</span><small>Each comes back to To triage on the date shown, or sooner if its tracker date moves.</small></div>'+triGroupHTML(g.later,'later');
   return h+'</div>';
+}
+
+/* ── Mission control (coordinator, 31 Dec 2026) ──────────────────────────────
+   Nikki holds no tasks: her view is one screen of big tiles, each a count of something to act on.
+   A tile opens its list in a pop-out over the same screen (S.mc), so she never changes view.
+   Replaces the Home / Triage / Desk / Done / Clients / Summary tabs. The older Done, Clients and
+   Summary pages are still reachable from the links under the tiles. */
+const outOfStep=()=>allTasks().filter(t=>isTeam(t.owner)&&t.status==='Complete'&&trackerState(t,CLIENTS[t.key])[0]==='red');
+const reopenedTasks=()=>allTasks().filter(t=>isTeam(t.owner)&&t.reopened&&!isDone(t));
+function stepRowHTML(t,re){
+  const fix=trackerState(t,CLIENTS[t.key])[2];
+  return '<div class="bli" data-id="'+esc(t.id)+'"><div class="t"><b>'+esc(t.title)+'</b><span>'+av(t.owner,true)+' '+esc(t.owner)+' · '+esc(clientOf(t))+(t.pillar?' · '+esc(t.pillar):'')+
+    (re?' · '+stepBlockMsg(t):' · done here '+(t.doneAt?fD(dOf(String(t.doneAt).slice(0,10))):'')+' · tracker says '+esc(t.srcSt))+'</span></div><div class="tria">'+
+    (re?'<button type="button" class="pb blue" data-act="goto">Open the task</button>'
+      :(fix?'<button type="button" class="pb green" data-act="rv-fix">Mark done on the tracker</button>':'<span class="tag">Tick it on the tracker</span>')+'<button type="button" class="pb" data-act="done">Reopen here</button>')+'</div></div>';
+}
+function missionHTML(mine){
+  const g={new:[],client:[],later:[]};triItems().forEach(t=>g[triState(t)].push(t));
+  const hot=g.new.filter(triHot),oos=outOfStep(),reo=reopenedTasks();
+  const parked=mine.filter(t=>t.status==='Parked'),blocked=mine.filter(t=>t.status==='Blocked'),batch=(S.batch||[]).length;
+  const tile=(k,n,l,sub,cls)=>'<button type="button" class="mct'+(n?(cls?' '+cls:''):' zero')+'" data-act="mc" data-p="'+k+'"><b>'+n+'</b><span>'+l+'</span><small>'+sub+'</small></button>';
+  let h='<div class="mc"><div class="mcg">'+
+    tile('hot',hot.length,'Due now or overdue','Tracker date today, next working day, or gone. No day chosen.','hot')+
+    tile('new',g.new.length,'To triage','Due in the next '+TRI_DAYS+' days with no working day chosen.','amb')+
+    tile('client',g.client.length,'Waiting on the client','Chase, then give it a day.','')+
+    tile('later',g.later.length,'Set aside','Comes back by itself.','')+
+    tile('step',oos.length+reo.length,'Tracker out of step','Done here but not on the tracker'+(reo.length?', or reopened with steps open.':'.'),'hot')+
+    tile('parked',parked.length+blocked.length,'Questions for you','Parked with you by the team, or blocked.','amb')+
+    '<button type="button" class="mct'+(batch?' amb':'')+'" data-act="mc" data-p="remind"><b>'+(batch||'+')+'</b><span>Send a reminder</span><small>'+(batch?'Chases from Open Loops waiting to send.':'Push a one-off task to Chris, Richard or Greg.')+'</small></button>'+
+    '</div><div class="mco"><span>Older pages:</span><button type="button" class="lk" data-act="tab" data-t="clients">What clients owe us</button><button type="button" class="lk" data-act="tab" data-t="done">Everything done</button><button type="button" class="lk" data-act="tab" data-t="summary">Team summary</button></div></div>';
+  if(!S.mc)return h;
+  const none=m=>'<div class="tri"><div class="blank"><b>Nothing here.</b>'+m+'</div></div>';
+  const P={
+    hot:['Due now or overdue','Give each a day, or say the client has to act first.',hot.length?'<div class="tri">'+triGroupHTML(hot,'new')+'</div>':none('Nothing is due now or overdue without a day.')],
+    new:['To triage','Sabel tasks due on a tracker in the next '+TRI_DAYS+' days, or overdue, with no working day chosen.',g.new.length?'<div class="tri">'+triGroupHTML(g.new,'new')+'</div>':none('Every task coming due has a day, is waiting on the client, or is set aside.')],
+    client:['Waiting on the client','Chase, then give it a day once the client has done their part.',g.client.length?'<div class="tri">'+triGroupHTML(g.client,'client')+'</div>':none('No task is waiting on a client.')],
+    later:['Set aside','Each comes back to To triage on the date shown, or sooner if its tracker date moves.',g.later.length?'<div class="tri">'+triGroupHTML(g.later,'later')+'</div>':none('Nothing is set aside.')],
+    step:['Tracker out of step','Where the Task Hub and the client tracker disagree.',(oos.length||reo.length)?'<div class="tri">'+
+      (oos.length?'<div class="trih"><span class="flab">Done here, not on the tracker</span></div><div class="bl">'+oos.map(t=>stepRowHTML(t,false)).join('')+'</div>':'')+
+      (reo.length?'<div class="trih"><span class="flab">Reopened: steps still open</span><small>Marked done here earlier, but the tracker still has open steps. Back on the owner’s list.</small></div><div class="bl">'+reo.map(t=>stepRowHTML(t,true)).join('')+'</div>':'')+'</div>':none('The Task Hub and the trackers agree.')],
+    parked:['Questions for you','Tasks the team parked with you, and tasks blocked at source.',deskHTML(mine)],
+    remind:['Send a reminder','A one-off task pushed to a teammate’s Home. Chases from Open Loops land here.','<div class="desk">'+batchHTML()+reminderTileHTML(mine)+'</div>']
+  }[S.mc];
+  if(!P)return h;
+  return h+'<div class="mcs" data-act="mc" data-p=""></div><div class="mcp" role="dialog" aria-label="'+P[0]+'"><div class="mch"><h3>'+P[0]+'</h3><small>'+P[1]+'</small><button type="button" class="pb" data-act="mc" data-p="">Close</button></div><div class="mcb">'+P[2]+'</div></div>';
 }
 
 /* ── view 6: Clients (coordinator). What every client owes us across the active trackers: their open
@@ -3090,6 +3177,7 @@ function setReviewed(ids,on){
 }
 function fixTracker(id){
   const raw=rawOf(id);if(!raw)return;
+  {const t0=findTask(id);if(openSteps(t0).length){toast('Tracker not changed: '+stepBlockMsg(t0));return;}}
   toast('Updating the client tracker…');
   writeThrough(raw,'Complete').then(r=>{
     if(r.skip)return toast('This task cannot be updated from here. Tick it on the tracker itself.');
@@ -3215,7 +3303,7 @@ function render(){
   const ae=document.activeElement,ta=ae&&ae.getAttribute&&ae.getAttribute('data-ta'),pos=ta?[ae.selectionStart,ae.selectionEnd]:null;
   const hd=app.querySelector('.health');if(hd)S.healthOpen=hd.open;
   const hn=app.querySelector('.hnr');if(hn)S.nrOpen=hn.open;
-  const y=window.scrollY,db=app.querySelector('.db'),dby=db?db.scrollTop:0;
+  const y=window.scrollY,db=app.querySelector('.db'),dby=db?db.scrollTop:0,mb=app.querySelector('.mcb'),mby=mb?mb.scrollTop:0;
   if(!FIRST&&S.pendingOpen){const pt=findTask(S.pendingOpen);if(pt){S.open=pt.id;S.scrollOpen=true;}S.pendingOpen=null;}
   if(S.open&&!findTask(S.open))S.open=null;
   let h=headerHTML();
@@ -3224,13 +3312,14 @@ function render(){
   }else{
     const mine=scope();
     h+=bannerHTML()+(!onDesk()&&S.mode==='week'?'':titleHTML(mine)+typeKeyHTML(mine))+(S.audit&&!onDesk()&&S.mode==='list'?auditBarHTML():'');
-    h+=onDesk()?(S.tab==='summary'?summaryHTML(mine):S.tab==='done'?doneTabHTML(mine):S.tab==='clients'?owedTabHTML():S.tab==='triage'?triageHTML():S.tab==='home'?coordHomeHTML(mine):deskHTML(mine))
+    h+=onDesk()?(S.tab==='summary'?summaryHTML(mine):S.tab==='done'?doneTabHTML(mine):S.tab==='clients'?owedTabHTML():missionHTML(mine))
       :S.mode==='board'?zoneTop(mine)+boardHTML(narrowed(mine)):S.mode==='week'?weekHTML(byClient(mine)):S.mode==='home'?homeHTML(byClient(mine)):zoneTop(mine)+listHTML(narrowed(mine));
     if(S.open&&((!onDesk()&&(S.mode==='board'||S.mode==='week'))||(onDesk()&&S.tab==='done')))h+=drawerHTML(findTask(S.open));
   }
   app.innerHTML=h+footHTML();
   if(ta){const el=app.querySelector('[data-ta="'+ta.replace(/"/g,'')+'"]');if(el){el.focus();try{el.setSelectionRange(pos[0],pos[1]);}catch(e){}}}
   const nd=app.querySelector('.db');if(nd)nd.scrollTop=dby;
+  const nm=app.querySelector('.mcb');if(nm)nm.scrollTop=mby;
   window.scrollTo(0,y);
   if(S.scrollOpen){S.scrollOpen=false;const el=[].slice.call(document.querySelectorAll('.row,.card')).find(r=>r.getAttribute('data-id')===S.open);if(el)el.scrollIntoView({block:'center'});}
 }
@@ -3266,7 +3355,9 @@ document.addEventListener('click',e=>{
       S.open=null;save();render();break;}
     case 'cclear':delete S.csel[S.who];S.open=null;save();render();break;
     case 'more':S.more[a.getAttribute('data-k')]=true;render();break;
-    case 'tab':S.tab=a.getAttribute('data-t');S.open=null;save();history.replaceState(null,'',S.tab==='summary'?'#summary':S.tab==='done'?'#done':S.tab==='clients'?'#clients':S.tab==='triage'?'#triage':'#'+COORD.toLowerCase());render();window.scrollTo(0,0);break;
+    case 'tab':S.tab=a.getAttribute('data-t');S.mc='';S.open=null;save();history.replaceState(null,'',S.tab==='summary'?'#summary':S.tab==='done'?'#done':S.tab==='clients'?'#clients':S.tab==='triage'?'#triage':'#'+COORD.toLowerCase());render();window.scrollTo(0,0);break;
+    case 'mc':S.mc=a.getAttribute('data-p')||'';render();break;
+    case 'tri-flt':S.triF=a.getAttribute('data-f')||'';render();break;
     case 'tri-client':if(id)triSet(id,'client');break;
     case 'tri-later':if(id)triSet(id,'later');break;
     case 'tri-back':if(id)triSet(id,'');break;
@@ -3389,6 +3480,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.getAttribute&&e.target.getAttribute('data-ta')==='clname'){e.preventDefault();const host=e.target.closest('[data-id]');const n=S.clDraft.trim();if(host&&n)setClient(host.getAttribute('data-id'),'',n);return;}
   if(e.key==='Enter'&&e.target.getAttribute&&e.target.getAttribute('data-ta')==='time'){e.preventDefault();const host=e.target.closest('[data-id]');if(host)addTime(host.getAttribute('data-id'));return;}
   if(e.key==='Escape'&&S.cOpen){S.cOpen=false;render();return;}
+  if(e.key==='Escape'&&onDesk()&&S.mc){S.mc='';render();return;}
   if(e.key==='Escape'&&S.open&&(S.mode==='board'||S.mode==='week')&&!onDesk()){S.open=null;save();render();return;}
   if(e.key!=='Enter'||!(e.metaKey||e.ctrlKey))return;
   const ta=e.target.getAttribute&&e.target.getAttribute('data-ta');
@@ -3408,7 +3500,7 @@ document.addEventListener('change',e=>{
   const f=e.target.getAttribute&&e.target.getAttribute('data-aud');if(!f)return;
   setAudit(e.target.closest('.row').getAttribute('data-id'),f,e.target.value);
 });
-window.addEventListener('hashchange',()=>{if(/^#triage$/i.test(location.hash)){S.who=COORD;S.tab='triage';save();render();return;}if(/^#summary$/i.test(location.hash)){S.who=COORD;S.tab='summary';save();render();return;}if(/^#done$/i.test(location.hash)){S.who=COORD;S.tab='done';save();render();return;}if(/^#clients$/i.test(location.hash)){S.who=COORD;S.tab='clients';save();render();return;}const w=hashWho();if(w&&w!==S.who){S.who=w;S.open=null;save();render();}});
+window.addEventListener('hashchange',()=>{if(/^#triage$/i.test(location.hash)){S.who=COORD;S.tab='mc';S.mc='new';save();render();return;}if(/^#summary$/i.test(location.hash)){S.who=COORD;S.tab='summary';save();render();return;}if(/^#done$/i.test(location.hash)){S.who=COORD;S.tab='done';save();render();return;}if(/^#clients$/i.test(location.hash)){S.who=COORD;S.tab='clients';save();render();return;}const w=hashWho();if(w&&w!==S.who){S.who=w;S.open=null;save();render();}});
 
 /* ── drag and drop into and within the Focus Zone ───────────────────────────
    Only the ⋮⋮ grip starts a drag, so text in a row still selects normally. The
