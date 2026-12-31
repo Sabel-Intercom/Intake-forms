@@ -299,6 +299,18 @@ html.light .av{background:rgba(16,24,40,.08);color:var(--body)}
 .bli .t{flex:1;min-width:0}
 .bli .t b{display:block;font-size:14px;font-weight:600;color:var(--text)}
 .bli .t span{font-size:12.5px;color:var(--mute)}
+.tri{padding:22px 22px 28px;display:flex;flex-direction:column;gap:14px}
+.tri .trih{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tri .trih small{font-size:13px;color:var(--mute)}
+.tri .tric{font-family:Archivo,sans-serif;font-weight:700;font-size:13px;color:var(--text);padding:9px 20px;background:var(--surface2);border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.tri .tric:first-child{border-top:none}
+.tri .tric small{font-family:'Source Sans 3',sans-serif;font-weight:500;font-size:12.5px;color:var(--mute)}
+.tri .bli{flex-wrap:wrap}
+.tri .bli.hot{box-shadow:inset 3px 0 0 var(--red2)}
+.tri .bli .t{flex:1 1 320px}
+.tri .tria{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tri .tria label{font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.tri .tria input[type=date]{font:inherit;font-size:13px;color:var(--text);background:var(--raise);border:1px solid var(--line2);border-radius:8px;padding:5px 8px}
 .blank{border:1px dashed var(--line2);border-radius:14px;padding:40px;text-align:center;color:var(--soft)}
 .blank b{display:block;font-family:Archivo,sans-serif;font-weight:700;font-size:20px;color:var(--text);margin-bottom:4px}
 .skel{height:64px;border-radius:14px;background:var(--surface);border:1px solid var(--line);animation:pulse 1.2s ease-in-out infinite}
@@ -765,6 +777,7 @@ if(hashWho())S.who=hashWho();
 if(/^#summary$/i.test(location.hash||'')){S.who=COORD;S.tab='summary';}
 if(/^#done$/i.test(location.hash||'')){S.who=COORD;S.tab='done';}
 if(/^#clients$/i.test(location.hash||'')){S.who=COORD;S.tab='clients';}
+if(/^#triage$/i.test(location.hash||'')){S.who=COORD;S.tab='triage';}
 /* A task link from a Slack ping: #greg?task=<id> opens that task once the trackers have loaded. */
 {const m=/[?&]task=([^&]*)/.exec(location.hash||'');if(m){try{S.pendingOpen=decodeURIComponent(m[1]);S.flt='';}catch(e){}try{history.replaceState(null,'','#'+(hashWho()||S.who).toLowerCase());}catch(e){}}}
 {const ch=readChase();if(ch){S.who=COORD;S.tab='home';if(ch.batch)S.batch=ch.batch;else S.rem=ch;S.fromLoops=true;try{history.replaceState(null,'','#'+COORD.toLowerCase());}catch(e){}}}
@@ -821,6 +834,9 @@ function mergeOv(a,b){
     /* Working day set in My week: newest move wins, whichever copy has the newer status. */
     const pl=[x.plan,y.plan].filter(Boolean).sort((p,q)=>(q.at||0)-(p.at||0))[0];
     if(pl)m.plan=pl;else delete m.plan;
+    /* Triage call (coordinator): newest wins; st:'' is a cleared call, kept so a merge cannot bring the old one back. */
+    const tr=[x.tri,y.tri].filter(Boolean).sort((p,q)=>(q.at||0)-(p.at||0))[0];
+    if(tr)m.tri=tr;else delete m.tri;
     out.tasks[id]=m;
   });
   /* Focus Zone: each person's ordered list of task ids. Newest change wins. */
@@ -2529,7 +2545,7 @@ function headerHTML(){
   n.Everyone=a.filter(t=>!isDone(t)).length;n[COORD]=a.filter(t=>t.status==='Parked').length;
   return '<header class="top"><span class="sq"></span><span class="word">SABEL</span><span class="div"></span>'+
     '<span class="ch">Task list'+(onDesk()?'<em>· '+COORD+'’s desk</em>':'')+'</span>'+
-    (onDesk()?'<div class="seg"><button type="button" data-act="tab" data-t="home" class="'+(S.tab==='home'?'on':'')+'">Home</button><button type="button" data-act="tab" data-t="desk" class="'+(S.tab==='desk'?'on':'')+'">Desk</button><button type="button" data-act="tab" data-t="done" class="'+(S.tab==='done'?'on':'')+'">Done'+(toReview(scope()).length?' · '+toReview(scope()).length:'')+'</button><button type="button" data-act="tab" data-t="clients" class="'+(S.tab==='clients'?'on':'')+'">Clients'+(owedLate().length?' · '+owedLate().length:'')+'</button><button type="button" data-act="tab" data-t="summary" class="'+(S.tab==='summary'?'on':'')+'">Summary</button></div>':'<div class="seg"><button type="button" data-act="mode" data-m="home" class="'+(S.mode==='home'?'on':'')+'">Home</button><button type="button" data-act="mode" data-m="week" class="'+(S.mode==='week'?'on':'')+'">'+(S.who==='Everyone'?'Week':'My week')+'</button><button type="button" data-act="mode" data-m="list" class="'+(S.mode==='list'?'on':'')+'">List</button><button type="button" data-act="mode" data-m="board" class="'+(S.mode==='board'?'on':'')+'">Board</button></div>')+
+    (onDesk()?'<div class="seg"><button type="button" data-act="tab" data-t="home" class="'+(S.tab==='home'?'on':'')+'">Home</button><button type="button" data-act="tab" data-t="triage" class="'+(S.tab==='triage'?'on':'')+'">Triage'+(triNew().length?' · '+triNew().length:'')+'</button><button type="button" data-act="tab" data-t="desk" class="'+(S.tab==='desk'?'on':'')+'">Desk</button><button type="button" data-act="tab" data-t="done" class="'+(S.tab==='done'?'on':'')+'">Done'+(toReview(scope()).length?' · '+toReview(scope()).length:'')+'</button><button type="button" data-act="tab" data-t="clients" class="'+(S.tab==='clients'?'on':'')+'">Clients'+(owedLate().length?' · '+owedLate().length:'')+'</button><button type="button" data-act="tab" data-t="summary" class="'+(S.tab==='summary'?'on':'')+'">Summary</button></div>':'<div class="seg"><button type="button" data-act="mode" data-m="home" class="'+(S.mode==='home'?'on':'')+'">Home</button><button type="button" data-act="mode" data-m="week" class="'+(S.mode==='week'?'on':'')+'">'+(S.who==='Everyone'?'Week':'My week')+'</button><button type="button" data-act="mode" data-m="list" class="'+(S.mode==='list'?'on':'')+'">List</button><button type="button" data-act="mode" data-m="board" class="'+(S.mode==='board'?'on':'')+'">Board</button></div>')+
     '<div class="who">'+WHO.map(p=>'<button type="button" data-act="who" data-who="'+p+'" class="'+(S.who===p?'on':'')+(p===COORD?' co':'')+'">'+p+'<small>'+n[p]+'</small></button>').join('')+'</div>'+
     '<button type="button" class="theme" data-act="theme" title="'+(LIGHT?'Switch to dark mode':'Switch to light mode')+'" aria-label="'+(LIGHT?'Switch to dark mode':'Switch to light mode')+'">'+(LIGHT?'&#9790;':'&#9728;')+'</button></header>';
 }
@@ -2549,7 +2565,7 @@ function titleHTML(mine){
   const name=S.who==='Everyone'?'Everyone':S.who;
   let stats='',title;
   if(onDesk()){
-    title=S.tab==='summary'?'Team summary':S.tab==='done'?'What got done':S.tab==='clients'?'What clients owe us':S.tab==='home'?esc(name)+'’s home':esc(name)+'’s desk';
+    title=S.tab==='summary'?'Team summary':S.tab==='done'?'What got done':S.tab==='clients'?'What clients owe us':S.tab==='triage'?'Triage':S.tab==='home'?esc(name)+'’s home':esc(name)+'’s desk';
     if(S.tab==='clients'){
       const late=owedLate(),cs={};late.forEach(o=>{cs[o.key]=1;});
       const wk=OWED.filter(o=>!o.waiting&&dueIn(o)!==null&&dueIn(o)>=0&&dueIn(o)<=7).length;
@@ -2558,6 +2574,10 @@ function titleHTML(mine){
     if(S.tab==='done'){
       const d=mine.filter(isDone),nw=toReview(mine);
       stats='<span class="stat'+(nw.length?' hot':'')+'"><b>'+nw.length+'</b>to review</span><span class="stat"><b>'+d.length+'</b>completed, all time</span>';
+    }
+    if(S.tab==='triage'){
+      const nw=triNew(),hot=nw.filter(triHot).length,rest=triItems().length-nw.length;
+      stats='<span class="stat'+(hot?' hot':'')+'"><b>'+hot+'</b>due now or overdue</span><span class="stat"><b>'+nw.length+'</b>to triage</span><span class="stat"><b>'+rest+'</b>waiting or set aside</span>';
     }
     if(S.tab==='desk'){
       const p=mine.filter(t=>t.status==='Parked').length;
@@ -2865,6 +2885,84 @@ function coordHomeHTML(all){
   return h+'<div class="hfoot"><span>Everything the team has completed, with what is new since you last looked, is on the Done tab. Time by period is on Summary.</span><button type="button" class="lk" data-act="tab" data-t="done">Open Done</button></div></div>';
 }
 
+/* ── view 7: Triage (coordinator, 31 Dec 2026) ───────────────────────────────
+   A lead's Hermes acts on a working day set in this hub, so a tracker task that is coming due
+   with no day chosen waits here for the coordinator first: give it a day (it goes on the
+   owner's week), say the client has to act first, or set it aside for a week.
+   In it: a Sabel task on a client tracker, open, not parked, tracker date overdue or within
+   TRI_DAYS, and no working day chosen (never planned, or sent back to the Clients list).
+   The call is kept in our store as OV.tasks[id].tri={st:'client'|'later'|'',until,trk,by,at}.
+   trk is the tracker date the call was made against: when the tracker date moves, the task
+   comes back to be looked at again. Nothing here writes to a client tracker. */
+const TRI_DAYS=14;
+function triItems(){
+  const lim=addD(today(),TRI_DAYS);
+  return TASKS.filter(t=>isTeam(t.owner)&&!t.rem&&!isDone(t)&&t.status!=='Parked'&&t.trkEnd&&t.trkEnd<=lim&&(!t.plan||t.unplanned));
+}
+function triState(t){
+  const o=OV.tasks[t.id],r=o&&o.tri;
+  if(r&&r.st&&r.trk===isoOf(t.trkEnd)){
+    if(r.st==='client')return 'client';
+    if(r.st==='later'&&r.until>isoOf(today()))return 'later';
+  }
+  return t.waiting?'client':'new';
+}
+const triNew=()=>triItems().filter(t=>triState(t)==='new');
+/* Red: the tracker date is today, the next working day, or already gone. */
+const triHot=t=>t.trkEnd<=workday(addD(today(),1));
+function triDay(id,iso){
+  const t=findTask(id),d=dOf(iso);if(!t||!d)return;
+  if(d<today()){toast('Pick today or a later day');render();return;}
+  const day=workday(d),o=ov(id);
+  o.plan={day:isoOf(day),by:author(),at:Date.now()};
+  if(o.tri)o.tri={st:'',by:author(),at:Date.now()};
+  commit();
+  toast('On '+t.owner+'’s week: '+DOW[day.getDay()]+' '+fD(day)+(isoOf(day)!==isoOf(d)?' (moved off the weekend)':''));
+}
+function triSet(id,st){
+  const t=findTask(id);if(!t||!t.trkEnd)return;
+  const until=st==='later'?isoOf(workday(addD(today(),7))):'';
+  ov(id).tri={st:st,until:until,trk:isoOf(t.trkEnd),by:author(),at:Date.now()};
+  commit();
+  toast(st==='client'?'Moved to Waiting on the client':st==='later'?'Set aside until '+fD(dOf(until)):'Back in To triage');
+}
+function triRowHTML(t,st){
+  const late=t.trkEnd<today(),o=OV.tasks[t.id],r=o&&o.tri,n=noteCount(t);
+  const when=late?'Overdue on the tracker since '+fD(t.trkEnd):'Tracker date '+DOW[t.trkEnd.getDay()]+' '+fD(t.trkEnd);
+  let tags='';
+  if(st==='new'&&triHot(t))tags+='<span class="tag red">'+(late?'Overdue':'Due '+(isoOf(t.trkEnd)===isoOf(today())?'today':'next working day'))+'</span>';
+  if(t.status==='In Progress')tags+='<span class="tag blue">In progress</span>';
+  if(t.unplanned)tags+='<span class="tag">On the Clients list</span>';
+  if(st==='client'&&t.waiting&&!(r&&r.st==='client'))tags+='<span class="tag amber">Waiting on the tracker</span>';
+  if(st==='later')tags+='<span class="tag">Back '+fD(dOf(r.until))+'</span>';
+  const mine=r&&r.st&&r.trk===isoOf(t.trkEnd);
+  return '<div class="bli'+(st==='new'&&triHot(t)?' hot':'')+'" data-id="'+esc(t.id)+'"><div class="t"><b>'+esc(t.title)+'</b>'+
+    '<span>'+av(t.owner,true)+' '+esc(t.owner)+(t.pillar?' · '+esc(t.pillar):'')+' · '+when+(n?' · '+n+' note'+(n===1?'':'s'):'')+'</span></div>'+
+    '<div class="tria">'+tags+
+    '<label>Day <input type="date" data-sel="tri-day" min="'+isoOf(today())+'" aria-label="Working day for '+esc(t.title)+'"></label>'+
+    (st==='new'?'<button type="button" class="pb amber" data-act="tri-client" title="The client has to act or send us something before this can start">Client first</button>'+
+      '<button type="button" class="pb" data-act="tri-later" title="Hide it from this list for a week">Not yet</button>'
+      :mine?'<button type="button" class="pb" data-act="tri-back">Back to triage</button>':'')+
+    '</div></div>';
+}
+function triGroupHTML(rows,st){
+  const by={};rows.forEach(t=>{(by[t.key]=by[t.key]||[]).push(t);});
+  const first=k=>by[k].reduce((a,t)=>Math.min(a,t.trkEnd.getTime()),9e15);
+  return '<div class="bl">'+Object.keys(by).sort((a,b)=>first(a)-first(b)).map(k=>{
+    const l=by[k].sort((a,b)=>(a.trkEnd.getTime()-b.trkEnd.getTime())||String(a.id).localeCompare(String(b.id)));
+    return '<div class="tric">'+esc(clientOf(l[0]))+'<small>'+l.length+' task'+(l.length===1?'':'s')+'</small></div>'+l.map(t=>triRowHTML(t,st)).join('');
+  }).join('')+'</div>';
+}
+function triageHTML(){
+  const all=triItems(),g={new:[],client:[],later:[]};all.forEach(t=>g[triState(t)].push(t));
+  let h='<div class="tri">';
+  h+='<div class="trih"><span class="flab">To triage</span><small>Sabel tasks due on a tracker in the next '+TRI_DAYS+' days, or overdue, with no working day chosen. Give each a day to put it on the owner’s week.</small></div>';
+  h+=g.new.length?triGroupHTML(g.new,'new'):'<div class="blank"><b>Nothing to triage.</b>Every task coming due has a working day, is waiting on the client, or is set aside.</div>';
+  if(g.client.length)h+='<div class="trih"><span class="flab">Waiting on the client</span><small>Chase, then give it a day once the client has done their part.</small></div>'+triGroupHTML(g.client,'client');
+  if(g.later.length)h+='<div class="trih"><span class="flab">Set aside</span><small>Each comes back to To triage on the date shown, or sooner if its tracker date moves.</small></div>'+triGroupHTML(g.later,'later');
+  return h+'</div>';
+}
+
 /* ── view 6: Clients (coordinator). What every client owes us across the active trackers: their open
    tasks and the client-owned steps a staged deliverable is waiting on. Built in load.js (OWED). Nothing
    here is written to a tracker; "Chased" logs the chase in our own store (OV.owed) so the next look
@@ -3126,7 +3224,7 @@ function render(){
   }else{
     const mine=scope();
     h+=bannerHTML()+(!onDesk()&&S.mode==='week'?'':titleHTML(mine)+typeKeyHTML(mine))+(S.audit&&!onDesk()&&S.mode==='list'?auditBarHTML():'');
-    h+=onDesk()?(S.tab==='summary'?summaryHTML(mine):S.tab==='done'?doneTabHTML(mine):S.tab==='clients'?owedTabHTML():S.tab==='home'?coordHomeHTML(mine):deskHTML(mine))
+    h+=onDesk()?(S.tab==='summary'?summaryHTML(mine):S.tab==='done'?doneTabHTML(mine):S.tab==='clients'?owedTabHTML():S.tab==='triage'?triageHTML():S.tab==='home'?coordHomeHTML(mine):deskHTML(mine))
       :S.mode==='board'?zoneTop(mine)+boardHTML(narrowed(mine)):S.mode==='week'?weekHTML(byClient(mine)):S.mode==='home'?homeHTML(byClient(mine)):zoneTop(mine)+listHTML(narrowed(mine));
     if(S.open&&((!onDesk()&&(S.mode==='board'||S.mode==='week'))||(onDesk()&&S.tab==='done')))h+=drawerHTML(findTask(S.open));
   }
@@ -3168,7 +3266,10 @@ document.addEventListener('click',e=>{
       S.open=null;save();render();break;}
     case 'cclear':delete S.csel[S.who];S.open=null;save();render();break;
     case 'more':S.more[a.getAttribute('data-k')]=true;render();break;
-    case 'tab':S.tab=a.getAttribute('data-t');S.open=null;save();history.replaceState(null,'',S.tab==='summary'?'#summary':S.tab==='done'?'#done':S.tab==='clients'?'#clients':'#'+COORD.toLowerCase());render();window.scrollTo(0,0);break;
+    case 'tab':S.tab=a.getAttribute('data-t');S.open=null;save();history.replaceState(null,'',S.tab==='summary'?'#summary':S.tab==='done'?'#done':S.tab==='clients'?'#clients':S.tab==='triage'?'#triage':'#'+COORD.toLowerCase());render();window.scrollTo(0,0);break;
+    case 'tri-client':if(id)triSet(id,'client');break;
+    case 'tri-later':if(id)triSet(id,'later');break;
+    case 'tri-back':if(id)triSet(id,'');break;
     case 'ofl':S.ofl=a.getAttribute('data-f');render();break;
     case 'ow-log':logChase(a.closest('[data-oid]').getAttribute('data-oid'));break;
     case 'ow-copy':copyChase(a.closest('[data-oid]').getAttribute('data-oid'));break;
@@ -3297,6 +3398,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('change',e=>{
   if(e.target.getAttribute&&e.target.getAttribute('data-sel')==='rdue'){S.rem.due=e.target.value;return;}
   if(e.target.getAttribute&&e.target.getAttribute('data-sel')==='cap'){setCap(e.target.value);return;}
+  if(e.target.getAttribute&&e.target.getAttribute('data-sel')==='tri-day'){const h=e.target.closest('[data-id]');if(h&&e.target.value)triDay(h.getAttribute('data-id'),e.target.value);return;}
   if(e.target.getAttribute&&e.target.getAttribute('data-sel')==='cl'){
     const id=e.target.closest('[data-id]').getAttribute('data-id'),val=e.target.value;
     if(val==='__new'){S.clNew=true;render();const el=document.querySelector('[data-ta="clname"]');if(el)el.focus();return;}
@@ -3306,7 +3408,7 @@ document.addEventListener('change',e=>{
   const f=e.target.getAttribute&&e.target.getAttribute('data-aud');if(!f)return;
   setAudit(e.target.closest('.row').getAttribute('data-id'),f,e.target.value);
 });
-window.addEventListener('hashchange',()=>{if(/^#summary$/i.test(location.hash)){S.who=COORD;S.tab='summary';save();render();return;}if(/^#done$/i.test(location.hash)){S.who=COORD;S.tab='done';save();render();return;}if(/^#clients$/i.test(location.hash)){S.who=COORD;S.tab='clients';save();render();return;}const w=hashWho();if(w&&w!==S.who){S.who=w;S.open=null;save();render();}});
+window.addEventListener('hashchange',()=>{if(/^#triage$/i.test(location.hash)){S.who=COORD;S.tab='triage';save();render();return;}if(/^#summary$/i.test(location.hash)){S.who=COORD;S.tab='summary';save();render();return;}if(/^#done$/i.test(location.hash)){S.who=COORD;S.tab='done';save();render();return;}if(/^#clients$/i.test(location.hash)){S.who=COORD;S.tab='clients';save();render();return;}const w=hashWho();if(w&&w!==S.who){S.who=w;S.open=null;save();render();}});
 
 /* ── drag and drop into and within the Focus Zone ───────────────────────────
    Only the ⋮⋮ grip starts a drag, so text in a row still selects normally. The
