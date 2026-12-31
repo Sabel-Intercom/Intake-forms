@@ -3050,12 +3050,18 @@ function triageHTML(){
    theirs, and shown to the coordinator), Coming up. Everything else sits behind Not scheduled yet,
    which is the coordinator's to triage. Replaces Home, List and Board; the week planner and the
    full list stay reachable from the links under the tiles. */
+const trkNote=t=>t.rem?(t.trkEnd?'Reminder due '+DOW[t.trkEnd.getDay()]+' '+fD(t.trkEnd):''):t.trkEnd?'Tracker date '+DOW[t.trkEnd.getDay()]+' '+fD(t.trkEnd):'No date on the tracker';
+function reopenTag(t){
+  const o=OV.tasks[t.id],d=o&&o.doneAt?dOf(o.doneAt):null,n=openSteps(t).length;
+  return '<span class="tag amber">Reopened: marked done here'+(d?' on '+fD(d):'')+', '+n+' step'+(n===1?'':'s')+' still open</span>';
+}
 const leadDay=t=>t.plan&&!t.unplanned?(t.slipFrom||t.end):t.rem?(t.slipFrom||t.end||today()):null;
 function leadGroup(t){
   if(t.status==='Parked'||t.back)return 'nikki';
   if(t.waiting)return 'wait';
   const d=leadDay(t);if(!d)return 'unsched';
-  if(t.slipFrom)return 'slip';
+  /* Reopened (marked done here, steps still open on the tracker): it was not sitting undone since its day, so it is not a slip. */
+  if(t.slipFrom&&!t.reopened)return 'slip';
   return d.getTime()<=today().getTime()?'today':'next';
 }
 const LEAD_G={today:'Today',slip:'Slipped',next:'Coming up',nikki:'Questions and replies',wait:'Waiting on the client',unsched:'Not scheduled yet',done:'Done today'};
@@ -3091,8 +3097,8 @@ function leadStepsHTML(t){
 function leadCardHTML(t,kind){
   const open=S.open===t.id,os=isDone(t)?[]:openSteps(t),mine=kind==='today'||kind==='slip'||kind==='next';
   let meta=t.pillar?'<span class="tag blue" title="Where this task sits on the client tracker">Pillar: '+esc(t.pillar)+'</span>':'';
-  if(kind==='slip')meta+='<span class="tag red">Planned for '+DOW[t.slipFrom.getDay()]+' '+fD(t.slipFrom)+', not done</span><span class="tag">Flagged to '+COORD+'</span>';
-  if(kind==='today')meta+='<span>Planned for today</span>';
+  if(kind==='slip')meta+='<span class="tag red">Planned for '+DOW[t.slipFrom.getDay()]+' '+fD(t.slipFrom)+', not done</span><span class="tag">Flagged to '+COORD+'</span><span>Day set in the hub'+(trkNote(t)?' · '+trkNote(t):'')+'</span>';
+  if(kind==='today')meta+=t.reopened?reopenTag(t)+'<span>'+trkNote(t)+'</span>':'<span>Planned for today</span>';
   if(kind==='next')meta+='<span>Planned for '+DOW[t.end.getDay()]+' '+fD(t.end)+'</span>';
   if(kind==='unsched')meta+=(t.slipFrom?'<span class="tag red">Overdue on the tracker since '+fD(t.slipFrom)+'</span>':t.trkEnd?'<span>Tracker date '+DOW[t.trkEnd.getDay()]+' '+fD(t.trkEnd)+'</span>':'<span>No tracker date</span>')+'<span class="tag">With '+COORD+' for triage</span>';
   if(kind==='done')meta+='<span class="tag green">Done today</span>';
@@ -3144,7 +3150,7 @@ function leadHTML(mine){
     nikki:'Parked with '+COORD+', or answered and handed back to you.',wait:'Held until the client has done their part.',
     unsched:'With '+COORD+' for triage. Overdue on the tracker first, then by tracker date.',done:'Marked done today. Reopen one if it was ticked by mistake.'}[k];
   const rows=k==='today'?g.slip.concat(g.today):g[k];
-  const body=rows.length?byClientRows(rows,t=>leadCardHTML(t,k==='today'&&t.slipFrom?'slip':k)):'<div class="tri"><div class="blank"><b>Nothing here.</b></div></div>';
+  const body=rows.length?byClientRows(rows,t=>leadCardHTML(t,k==='today'&&leadGroup(t)==='slip'?'slip':k)):'<div class="tri"><div class="blank"><b>Nothing here.</b></div></div>';
   return h+'<div class="mcs" data-act="lp" data-p=""></div><div class="mcp" role="dialog" aria-label="'+LEAD_G[k]+'"><div class="mch"><h3>'+LEAD_G[k]+'</h3><small>'+SUB+'</small><button type="button" class="pb" data-act="lp" data-p="">Close</button></div><div class="mcb">'+body+'</div></div>';
 }
 /* Admin rows for the two day tiles: a slipped task, or a task whose day a lead moved. */
@@ -3153,7 +3159,7 @@ const dayMoves=()=>allTasks().filter(t=>{const o=OV.tasks[t.id];return isTeam(t.
 function dayRowHTML(t,slip){
   const now=isDone(t)?'Done':t.unplanned?'In the queue, no day':t.plan?(t.slipFrom?'Planned for '+DOW[t.slipFrom.getDay()]+' '+fD(t.slipFrom)+', not done':'Planned for '+DOW[t.end.getDay()]+' '+fD(t.end)):'No day';
   return '<div class="bli'+(slip?' hot':'')+'" data-id="'+esc(t.id)+'"><div class="t"><b>'+esc(t.title)+'</b><span>'+
-    (t.pillar?'<span class="tag blue" title="Where this task sits on the client tracker">Pillar: '+esc(t.pillar)+'</span> ':'<span class="tag">Reminder</span> ')+av(t.owner,true)+' '+esc(t.owner)+' · '+now+'</span>'+planLogHTML(t)+'</div><div class="tria">'+
+    (t.pillar?'<span class="tag blue" title="Where this task sits on the client tracker">Pillar: '+esc(t.pillar)+'</span> ':'<span class="tag">Reminder</span> ')+av(t.owner,true)+' '+esc(t.owner)+' · '+now+(trkNote(t)?' · '+trkNote(t):'')+'</span>'+planLogHTML(t)+'</div><div class="tria">'+
     (slip?'<label>Day <input type="date" data-sel="tri-day" min="'+isoOf(today())+'" aria-label="Working day for '+esc(t.title)+'"></label>'+
       (t.rem?'':'<button type="button" class="pb" data-act="sl-back" title="Takes it off '+esc(t.owner)+'’s days and puts it back in the queue for you to triage">Back to triage</button>'):'')+
     (isDone(t)?'':'<button type="button" class="pb blue" data-act="goto">Open the task</button>')+'</div></div>';
@@ -3201,7 +3207,7 @@ function missionHTML(mine){
     step:['Tracker out of step','Where the Task Hub and the client tracker disagree.',(oos.length||reo.length)?'<div class="tri">'+
       (oos.length?'<div class="trih"><span class="flab">Done here, not on the tracker</span></div><div class="bl">'+oos.map(t=>stepRowHTML(t,false)).join('')+'</div>':'')+
       (reo.length?'<div class="trih"><span class="flab">Reopened: steps still open</span><small>Marked done here earlier, but the tracker still has open steps. Back on the owner’s list.</small></div><div class="bl">'+reo.map(t=>stepRowHTML(t,true)).join('')+'</div>':'')+'</div>':none('The Task Hub and the trackers agree.')],
-    slip:['Slipped past their day','Each had a working day that has passed. It stays on the owner’s list. Give it a new day here, or take it back to triage.',slp.length?byClientRows(slp,t=>dayRowHTML(t,true)):none('Every task with a day is on or ahead of it.')],
+    slip:['Slipped past their day','Each had a working day set in the Task Hub, and that day has passed. The tracker date can be later, or missing. It stays on the owner’s list. Give it a new day here, or take it back to triage.',slp.length?byClientRows(slp,t=>dayRowHTML(t,true)):none('Every task with a day is on or ahead of it.')],
     moves:['Day changes','Tasks whose working day was moved by Chris, Richard or Greg in the last '+MOVE_DAYS+' days, with the full history of each.',mov.length?byClientRows(mov,t=>dayRowHTML(t,false)):none('Nobody has moved a day in the last '+MOVE_DAYS+' days. Changes are recorded from 31 Dec 2026.')],
     held:['Clients on hold','Resume a client in Internal Ops to bring its tasks back.',HELD.length?heldHTML():none('No client is on hold.')],
     parked:['Questions for you','Tasks the team parked with you, and tasks blocked at source.',deskHTML(mine)],
