@@ -2967,12 +2967,12 @@ function triRowHTML(t,st){
   let tags='';
   if(st==='new'&&triHot(t))tags+='<span class="tag red">'+(late?'Overdue':'Due '+(isoOf(t.trkEnd)===isoOf(today())?'today':'next working day'))+'</span>';
   if(t.status==='In Progress')tags+='<span class="tag blue">In progress</span>';
-  if(t.unplanned)tags+='<span class="tag">On the Clients list</span>';
+  if(t.unplanned)tags+='<span class="tag">Pending triage</span>';
   if(st==='client'&&t.waiting&&!(r&&r.st==='client'))tags+='<span class="tag amber">Waiting on the tracker</span>';
   if(st==='later')tags+='<span class="tag">Back '+fD(dOf(r.until))+'</span>';
   const mine=r&&r.st&&r.trk===isoOf(t.trkEnd);
   return '<div class="bli'+(st==='new'&&triHot(t)?' hot':'')+'" data-id="'+esc(t.id)+'"><div class="t"><b>'+esc(t.title)+'</b>'+
-    '<span>'+av(t.owner,true)+' '+esc(t.owner)+(t.pillar?' · '+esc(t.pillar):'')+' · '+when+(n?' · '+n+' note'+(n===1?'':'s'):'')+'</span></div>'+
+    '<span>'+(t.pillar?'<span class="tag blue" title="Where this task sits on the client tracker">Pillar: '+esc(t.pillar)+'</span> ':'<span class="tag">No pillar</span> ')+av(t.owner,true)+' '+esc(t.owner)+' · '+when+(n?' · '+n+' note'+(n===1?'':'s'):'')+'</span></div>'+
     '<div class="tria">'+tags+
     '<label>Day <input type="date" data-sel="tri-day" min="'+isoOf(today())+'" aria-label="Working day for '+esc(t.title)+'"></label>'+
     (st==='new'?'<button type="button" class="pb amber" data-act="tri-client" title="The client has to act or send us something before this can start">Client first</button>'+
