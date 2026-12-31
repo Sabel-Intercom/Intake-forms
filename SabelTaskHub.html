@@ -3130,8 +3130,8 @@ function leadHTML(mine){
   const own=g.today.length+g.slip.length+g.next.length,all=mine.filter(t=>!isDone(t)).length;
   const tile=(k,n,sub,cls)=>'<button type="button" class="mct'+(n?(cls?' '+cls:''):' zero')+'" data-act="lp" data-p="'+k+'"><b>'+n+'</b><span>'+LEAD_G[k]+'</span><small>'+sub+'</small></button>';
   let h='<div class="mc"><p class="mcsub">'+own+' of '+all+' open task'+(all===1?'':'s')+' ha'+(own===1?'s':'ve')+' a day and '+(own===1?'is':'are')+' '+esc(S.who)+'’s to do. The rest are not scheduled yet.</p><div class="mcg">'+
-    tile('today',g.today.length,'Planned for today.','amb')+
-    tile('slip',g.slip.length,'Planned for an earlier day and not done. Still yours. '+COORD+' can see these.','hot')+
+    tile('today',g.today.length+g.slip.length,g.slip.length?'On your plate today, including '+g.slip.length+' slipped from an earlier day.':'Planned for today.','amb')+
+    tile('slip',g.slip.length,'Planned for an earlier day and not done. Also counted in Today. '+COORD+' can see these.','hot')+
     tile('next',g.next.length,'Has a day after today.','')+
     '<button type="button" class="mct'+(wk?'':' zero')+'" data-act="mode" data-m="week"><b>'+wk+'</b><span>Week ahead</span><small>Your next 7 days laid out day by day. Drag a task to move its day.</small></button>'+
     tile('nikki',g.nikki.length,'Parked with '+COORD+', or answered and handed back.','amb')+
@@ -3140,10 +3140,11 @@ function leadHTML(mine){
     '</div><div class="mcn">Still to come, once Hermes reports to the Task Hub: which tasks need you in person, and what Hermes is doing with each task.</div>'+
     '<div class="mco"><button type="button" class="lk" data-act="lp" data-p="done">Done today ('+g.done.length+')</button><span>Other views:</span><button type="button" class="lk" data-act="mode" data-m="list">Full list</button></div></div>';
   const k=S.lp;if(!k||!g[k])return h;
-  const SUB={today:'Planned for today.',slip:'Planned for an earlier day and not done. Each stays here until it is done or given a new day.',next:'Has a day after today, soonest first.',
+  const SUB={today:'Everything on your plate today. Slipped tasks come first, then the ones planned for today.',slip:'Planned for an earlier day and not done. Each stays here until it is done or given a new day.',next:'Has a day after today, soonest first.',
     nikki:'Parked with '+COORD+', or answered and handed back to you.',wait:'Held until the client has done their part.',
     unsched:'With '+COORD+' for triage. Overdue on the tracker first, then by tracker date.',done:'Marked done today. Reopen one if it was ticked by mistake.'}[k];
-  const body=g[k].length?byClientRows(g[k],t=>leadCardHTML(t,k)):'<div class="tri"><div class="blank"><b>Nothing here.</b></div></div>';
+  const rows=k==='today'?g.slip.concat(g.today):g[k];
+  const body=rows.length?byClientRows(rows,t=>leadCardHTML(t,k==='today'&&t.slipFrom?'slip':k)):'<div class="tri"><div class="blank"><b>Nothing here.</b></div></div>';
   return h+'<div class="mcs" data-act="lp" data-p=""></div><div class="mcp" role="dialog" aria-label="'+LEAD_G[k]+'"><div class="mch"><h3>'+LEAD_G[k]+'</h3><small>'+SUB+'</small><button type="button" class="pb" data-act="lp" data-p="">Close</button></div><div class="mcb">'+body+'</div></div>';
 }
 /* Admin rows for the two day tiles: a slipped task, or a task whose day a lead moved. */
