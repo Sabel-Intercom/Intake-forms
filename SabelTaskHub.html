@@ -3373,7 +3373,8 @@ document.addEventListener('click',e=>{
     case 'period':S.period=a.getAttribute('data-p');save();render();break;
     case 'group':S.group=a.getAttribute('data-g');save();render();break;
     case 'goto':if(t){S.who=t.owner;S.mode='list';S.flt='';S.open=id;
-      if(selClients().length&&selClients().indexOf(ckey(t))<0)delete S.csel[S.who];   // their client filter would hide itS.draft='';save();history.replaceState(null,'','#'+S.who.toLowerCase());render();
+      if(selClients().length&&selClients().indexOf(ckey(t))<0)delete S.csel[S.who];   // their client filter would hide it
+      S.mc='';S.draft='';save();history.replaceState(null,'','#'+S.who.toLowerCase());render();
       const el=[].slice.call(document.querySelectorAll('.row')).find(r=>r.getAttribute('data-id')===id);if(el)el.scrollIntoView({block:'center'});}break;
     case 'timer':toggleTimer(id);break;
     case 'time-add':addTime(id);break;
